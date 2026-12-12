@@ -17,6 +17,35 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
 There is no production registry or general-purpose CLI.
 
+## Use an LDL in an application
+
+After installing the library's skill, a developer could give the agent one request.
+
+> Review our dashboard against the sales LDL. Show the status and latest note.
+> Update the manifest, check dependencies and adapt the existing code and tests.
+
+The [proposed consumer workflow](https://ldlspec.com/#consumer) has eight steps.
+
+1. **Install the skill.** Add the publisher's reviewed consumer skill to the application repository.
+2. **Discover applicable rules.** The agent compares existing code or new requirements with the library catalog.
+3. **Update the manifest.** The agent preserves existing entries and proposes the operations, targets and resource bindings the app needs.
+4. **Generate the Resolved LDL.** The CLI follows the selected operations across pinned libraries and collects their dependencies, rules, tests and constraints for each target.
+5. **Validate compatibility.** The CLI checks platforms, versions and permissions. The agent compares the requirements with installed packages and available resources.
+6. **Prepare dependencies.** The agent installs or updates approved packages and configures bindings. Recheck the plan and stop on unresolved conflicts.
+7. **Implement or update the code.** The translator derives a brief and Gherkin scenarios from the Resolved LDL. The agent uses both to write native code and test adapters.
+8. **Verify and integrate.** Run the scenarios and application tests, review the diff and commit the approved files. Routine builds check for drift offline without calling an agent.
+
+The [manifest](docs/examples/consumer.json) requests one entry, `sales.reviews.summary`.
+The **Resolved LDL** includes that entry and the internal status and note readers.
+It excludes the editor and approval handler. The **lockfile** records the exact
+versions and hashes needed to reproduce the selection.
+
+The PowerShell prototype demonstrates [selection](docs/examples/Get-ReviewPlan.ps1),
+[translation and drift checks](docs/enterprise.md) for this example. Dependency
+installation and native code generation are proposed parts of the agent workflow.
+
+## Explore the design
+
 - [Whole applications](docs/applications.md) shows how to extract a dashboard,
   isolate browser and server permissions and assess the limits of a port.
 - [Enterprise walkthrough](docs/enterprise.md) follows extraction, a publisher-built
