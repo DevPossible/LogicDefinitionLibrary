@@ -32,6 +32,23 @@ The initial board has To Do, In Progress, In Review and Done. Add Refined and Pl
 before In Progress and Accepted before Done, map each to a board column, verify transitions
 including return from review, and complete the mappings in the config (R-41, R-43).
 
+## Verify the public mirror
+
+Maintainers push source changes to GitLab. The push mirror publishes protected
+branches to [GitHub](https://github.com/DevPossible/LogicDefinitionLibrary).
+After a change to main, check the source pipeline and compare the two commit IDs
+from a GitLab checkout.
+
+```powershell
+git ls-remote origin refs/heads/main
+git ls-remote https://github.com/DevPossible/LogicDefinitionLibrary.git refs/heads/main
+```
+
+Confirm the mirror reports a successful update after the source push. A manual
+copy can make the IDs match even when automation is broken. If the histories
+diverge, review the commits on both sides before retrying. The mirror preserves
+divergent refs.
+
 ## Website
 
 The [public working draft](https://ldlspec.com/spec) is deployed from a separate
