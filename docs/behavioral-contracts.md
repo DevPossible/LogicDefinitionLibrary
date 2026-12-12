@@ -1,0 +1,114 @@
+# From a test assertion to a requirement
+
+**Draft · LDL-1 · F-008 through F-010** · [Decision 0015](decisions/0015-test-evidence.md) · [Task list fixture](examples/tasks.acceptance.json)
+
+Suppose an existing test accepts 3999 as a Roman numeral input. It establishes
+one expected result. To propose an upper bound, inspect the policy and the
+implementation, then try 4000. Record the original assertion, the observed
+response and the proposed limit separately. Only the owner can settle a
+disagreement about what consumers should rely on.
+
+## F-008 · Make conditions and their consequences explicit
+
+A behavioral constraint describes what must hold. A validation names when to
+check it and what happens on failure. Both have stable IDs. Platform constraints
+still describe where the code can run. Keep them separate during resolution.
+
+| Contract element | Example | Where to check |
+| --- | --- | --- |
+| Value constraint | A task contains at least one character outside Unicode White_Space | At each binding that uses the value |
+| Precondition | The selected occurrence exists | Before a toggle or removal |
+| Validation | Reject blank input with `BLANK`, retain the draft and perform no writes | Before any mutation |
+| Postcondition | A successful add appends one unchecked item and clears the draft | After success |
+| Invariant | Unrelated items retain their content, completion and relative order | After every step, including rejection and recovery |
+
+For a reusable numeric example, the following fragment makes the inclusive
+endpoints explicit. Bind `C-range` to other parameters only if the same limits
+and units apply. Use separate validations if different operations handle failure
+differently.
+
+```json
+{
+  "behavioralConstraints": {
+    "C-range": {"kind":"integerRange","minimum":1,"maximum":3999,"inclusive":true}
+  },
+  "validations": [
+    {"id":"V-range","constraint":"C-range","subject":"input","actions":["encode"],
+     "when":"beforeExecution","failure":{"error":"RANGE","stop":true,"effects":[]}}
+  ]
+}
+```
+
+Evaluate applicable checks at the declared phase in array order. A stopping
+failure reports its error and skips later checks and work. Declare any allowed
+effects explicitly. An empty list forbids effects. Specify the result when
+several conditions fail, including whether earlier work is rolled back.
+An invariant or postcondition violation fails conformance. It does not invent
+a new public error or imply automatic recovery.
+
+Bind shared constraints by qualified ID at the type, operation, workflow step
+or surface. A client can explain an input problem early. The owning operation
+still enforces it. The Resolved LDL carries the referenced conditions, validation
+order, failure semantics and cases. Keep conditions data-only. Prose requires
+review and native assertions. An unsupported check remains a gap.
+
+## F-009 · Preserve what the original tests actually assert
+
+1. **Inventory first.** Pin the source revision, selected entries, test files,
+   fixtures, configuration and known exclusions. Expand parameter rows and
+   record each assertion, including expected errors, prohibited calls and
+   indirect checks. Preserve skipped tests and unresolved dynamic inputs.
+2. **Trace both ways.** Give each source assertion a durable evidence ID, test
+   symbol and row key. Link it to one or more draft cases and their rule,
+   validation or constraint IDs. Several rows can support one rule. Keep
+   separate assertions even if they share a portable case.
+3. **Account for every row.** Mark it `mapped`, `disputed`, `unresolved` or
+   `excluded`. A mapped row needs a case and a requirement. Give every other
+   row a reason and record the owner of any open question. A private helper's
+   null test may need a decision about the public input domain.
+4. **Probe gaps.** An unmatched assertion suggests a missing requirement.
+   Propose it as Draft with the evidence. Exercise boundaries on both sides,
+   combined failures and forbidden effects. Label new probes separately.
+   Preserve exact text, null, missing values and numeric types at the adapter.
+5. **Review before publication.** Compare the declared expectation with actual
+   source results and policy. Keep disagreements outside the conformance suite
+   until resolved. Explain exclusions. Report missing or duplicate rows, broken
+   links, requirements without cases and untested branches separately. Block
+   a complete coverage claim for any in-scope gap. A passing example is evidence
+   for that input alone.
+
+Keep source paths and sensitive fixtures in a private ledger. Publish sanitized
+case IDs and evidence references. Include upstream tests or data only with the
+necessary rights and notices. Preserve IDs and reviewed changes on re-extraction.
+The [task example](examples/tasks.acceptance.json) has synthetic evidence E1–E3
+to show a mapping, a dispute and an exclusion. Its dispute deliberately keeps
+the example in draft. The missing-target validation V2 has a successful use,
+but its failure path still needs a separate case.
+
+## F-010 · Replay a journey one observation at a time
+
+The [task fixture](examples/tasks.acceptance.json) follows two tasks named
+“Mail” and a third with significant outer spaces. The test assigns aliases
+`a`, `b` and `c` when the items appear. These local names let an adapter
+select an occurrence without prescribing database keys or UI selectors.
+
+| Step | Action | Ordered aliases | Checked aliases |
+| --- | --- | --- | --- |
+| padded | Append the third item | a, b, c | none |
+| complete | Toggle b | a, b, c | b |
+| removeFirst | Remove a | b, c | b |
+| reopen | Restart against the same store | b, c | b |
+| undo | Toggle b | b, c | none |
+
+Start from the declared clean state. Give the implementation only the command
+and its inputs. The adapter resolves aliases, observes returned state and effects
+and records the actual lifecycle boundary. The independent comparator checks
+the ordered step IDs, content, completion, input draft and declared effects.
+Fail on missing, extra, duplicate or reordered observations, including a missing
+restart. Report the first mismatch even if the final empty list matches.
+
+Record a model round trip, a process restart and an application relaunch as
+distinct evidence. A snapshot check alone cannot verify a restart. The public
+PowerShell pilot checks the illustrative list, references and deliberately
+faulty cases offline with `./test.ps1 -Filter 'Acceptance*'`. It simulates a
+snapshot only. A real client still needs its own adapter.

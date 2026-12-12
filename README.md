@@ -57,7 +57,7 @@ Install the extraction skill where the code lives. Ask the agent to trace one pu
 1. **Install the extraction skill.** Add the reviewed `ldl-extract` skill to the existing project. Keep the draft in a separate directory.
 2. **Choose the operation.** Ask the agent to trace the summary at a fixed revision. Identify callers and exclude unrelated features such as editing notes.
 3. **Trace dependencies and effects.** Follow calls through both readers. Record data access, permissions, versions, side effects and any unknown provider behavior.
-4. **Capture observed behavior.** Replay normal, boundary and failure cases with synthetic data. Record returned values, errors and calls in order.
+4. **Capture observed behavior.** Inventory source tests down to each assertion and parameter row. Replay them and label additional probes separately. Record results, errors and calls in order.
 5. **Draft rules and scenarios.** Link each proposed rule and Gherkin case to evidence from code, tests or requirements. Flag contradictions and missing examples.
 6. **Resolve discrepancies.** Decide which behavior consumers should rely on. Document intentional changes and retain the original observations.
 7. **Hand off the reviewed draft.** Bring the approved draft and cases to the publisher project. Install the publisher skill there to validate and package the library.
@@ -109,6 +109,10 @@ The PowerShell prototype demonstrates [selection](docs/examples/Get-ReviewPlan.p
 installation and native code generation are proposed parts of the agent workflow.
 
 ## Explore the design
+
+- [From an assertion to a requirement](docs/behavioral-contracts.md) links
+  tests to constraints and validations. Follow [two tasks with the same name](docs/examples/tasks.acceptance.json)
+  through deletion and restart, then try `./test.ps1 -Filter 'Acceptance*'`.
 
 - [UX intent](docs/ux-intent.md) shows how to brief an agent like a designer.
   A reviewer needs to retry the current review without seeing someone else's

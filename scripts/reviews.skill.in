@@ -23,6 +23,10 @@ also supplies a UX brief, design the experience with its local conventions and
 design system. Verify the linked journeys through the client separately. The
 bundled translator covers operation cases only.
 
+Preserve any selected validation order, failure effects, case IDs and step IDs.
+Report an unsupported check or missing lifecycle boundary as a coverage gap.
+Keep publisher expectations separate from the implementation.
+
 ## Adopt or update
 
 1. Check the approved skill package and the file digests below before running its tools.

@@ -38,6 +38,19 @@ See [the application draft](references/draft.md) for the handoff fields.
 
 ## Trace before proposing rules
 
+For both libraries and applications, inventory the original tests before
+generating probes. Expand fixtures and parameter rows. Account for every
+assertion, including skipped, indirect and negative checks. Preserve a stable
+source identity, expected result, actual observation and evidence for each.
+Follow the [coverage ledger](references/draft.md) even when a harness is easier
+to run than the original tests.
+
+For an assertion without a rule, propose a draft requirement or constraint.
+Test the boundary and counterexamples. Separate conditions from validation
+timing, precedence and failure effects. Never infer an exclusive limit from
+a single accepted value. For stateful cases use ordered steps, fixture aliases,
+intermediate observations and explicit restart or resume boundaries.
+
 1. Record the input revision, selected roots and configuration variant. Read the public
    interface, representative callers, tests and relevant requirements. Trace branches,
    imports, injected services, generated mappings and handlers. Follow data access into
@@ -74,6 +87,7 @@ See [the application draft](references/draft.md) for the handoff fields.
 ## Hand off for review
 
 Deliver the draft document, derived features and evidence ledger together. Summarize
+unmapped assertions, untested requirements and missing validation branches. Report
 coverage, unresolved dependencies, conflicts, compatibility limitations and the decisions
 needed for promotion. Re-extraction must preserve stable IDs and reviewed edits. Show a
 diff and retire removed cases explicitly. Leave incomplete work marked Draft. Publishing,

@@ -70,6 +70,23 @@ Feature: Reward eligibility
 
 ## Evidence ledger
 
+Record the revision, test symbol, fixture or row key and assertion identity.
+Map each source assertion to a stable case and rule or condition. Label each
+row mapped, disputed, unresolved or excluded. Require a reason for every
+unmapped row. Keep generated probes separate from source expectations.
+Report duplicate or missing rows and reverse gaps from requirements to cases.
+Do not claim complete coverage while in-scope gaps remain.
+
+Give each behavioral constraint an ID and subject. A validation references
+the condition and specifies phase, order, error, stopping behavior and effects.
+Distinguish preconditions, successful postconditions and invariants. Record
+typed values without coercing date-like strings, nulls or missing fields.
+
+For a journey, name the initial state, actor, ordered step IDs, action inputs,
+created aliases, targets and expected observations. Describe rejected writes,
+state after errors and required lifecycle events. Keep expected results outside
+the implementation. Report the boundary actually exercised by each adapter.
+
 For every rule and case identify the source revision and symbol, test or requirement,
 evidence class, observed outcome, unresolved questions and verification result. Separate
 the behavior currently observed from the behavior proposed for approval. For example,

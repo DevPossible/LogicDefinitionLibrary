@@ -38,6 +38,10 @@ equality. Specify ranges, precision, units, time zones, collection ordering, uni
 and validation errors where relevant. Define a portable serialization for exchanged
 values. An absent field and a present field containing null have distinct meanings.
 
+Use [behavioral constraints and validations](behavioral-contracts.md) to give
+those conditions stable IDs. Bind them at the point of use. Specify failure
+precedence, permitted effects, postconditions and invariants across steps.
+
 In [checkout](examples/checkout.ldl.json), `Money` is an integer number of cents from
 0 through 1,000,000 inclusive. The two fields of `QuoteTotals` are required.
 `submittedQuote: QuoteTotals?` requires a field whose value may be null. A draft

@@ -33,6 +33,10 @@ trace the data they touch and identify behavior the tests leave ambiguous.
 The [draft format](../skills/ldl-extract/references/draft.md) shows how to retain
 case identities and separate evidence from contractual promises.
 
+Inventory every in-scope assertion and parameter row before adding probes.
+The [extraction and coverage example](behavioral-contracts.md) shows how to
+account for an assertion that exposes a missing or disputed requirement.
+
 A discrepancy at a boundary is a decision for the rule owner. For a requirement
 that says “at least 100” and an implementation that returns false for 100, preserve
 the observed outcome, the written rule and the test that distinguishes them. Keep the

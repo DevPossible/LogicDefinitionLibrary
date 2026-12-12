@@ -69,6 +69,10 @@ Scenario: Deny a review before reading the database
 
 ## Extract and verify
 
+For a multi-step journey, share [ordered acceptance cases](behavioral-contracts.md)
+across adapters. Name fixture entities independently of labels. Compare each
+intermediate state and report which recovery boundaries were actually crossed.
+
 Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
 Ask the agent to map a named application and identify gaps in its coverage. See
 the [migration walkthrough](https://ldlspec.com/#migration).

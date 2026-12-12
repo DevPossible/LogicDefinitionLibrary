@@ -36,6 +36,9 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
    usage terms and inherited obligations. Reject an empty mandatory target set.
    Separate tested targets from untested candidates.
 5. **Write and validate acceptance cases.** Include success, boundary and error cases.
+   [Trace source assertions](behavioral-contracts.md) to the rules they support.
+   Include validation order, rejected effects and intermediate observations.
+   Report missing coverage in both directions.
    The publisher skill checks for uncovered rules, ambiguous strings,
    missing bounds, unstated environmental assumptions and contradictory examples.
    A proposed `ldl validate` checks syntax, unique IDs, references and exact pins.
