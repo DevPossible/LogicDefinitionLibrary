@@ -24,16 +24,17 @@ Selecting a plain function never imports an enclosing application.
 | --- | --- |
 | Scope | Identity, release, source revision, deployment variants, flags, ownership and explicitly excluded behavior |
 | Surfaces | Screens, routes, APIs, CLI commands, background workers, schedules, startup, shutdown and recovery |
+| UX intent | Audience, purpose, information priorities, relationships and actions linked to journeys |
 | Journeys | Actors, actions, visible states, accessibility, validation, timing, errors and expected effects |
 | Boundaries | Per-target roots, versioned interfaces, payloads, identity, authorization, failure mapping and retry policy |
 | State | Ownership, storage, lifecycle, retention, migrations, compatibility with old clients and in-flight workflows |
 | Operations | Required providers, offline behavior, capacity and latency thresholds, telemetry, rollout and rollback |
 | Evidence | Stable scenario IDs, linked module cases, provenance and gaps per surface, actor, target and variant |
 
-Preserve required UI semantics and interactions. Specify exact visual assets or
-layout constraints only when part of the promise and available for reuse. A new
-platform can use its own navigation and controls. Keep environment-specific secrets,
-production records and private source evidence outside the published release.
+Write [a brief for the implementing agent](ux-intent.md) on user-facing surfaces.
+Explain what people need to understand and accomplish. The consumer supplies
+the design system and chooses layouts, controls and navigation for its platform.
+Keep screenshots, source evidence, secrets and production records private.
 
 ## Follow one request across two targets
 

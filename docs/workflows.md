@@ -58,8 +58,10 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
 Ask the agent to [convert a library](enterprise.md#extract-an-existing-library)
 or [extract an application](applications.md#extract-and-verify). The former traces
-a public operation. The latter also captures interfaces, journeys and deployment
-boundaries. Both produce drafts that require review before publication.
+a public operation. The latter also captures interfaces, journeys, deployment
+boundaries and [UX intent](ux-intent.md). Review what users need to understand
+and accomplish separately from the original design. Both paths produce drafts
+that require review before publication.
 
 ## Consumer
 
@@ -91,7 +93,9 @@ proposed tooling. The [sales example](enterprise.md) exercises a subset in Power
 7. **Implement or update the code.** Translate the Resolved LDL into an implementation
    brief and Gherkin scenarios. The agent uses both and local conventions to write
    native code and test adapters in staging. Never modify upstream cases or unrelated
-   application code. Reject undeclared packages, effects, generated build tasks
+   application code. For selected user-facing surfaces the agent uses the
+   brief and local design system to design the experience and test the journeys.
+   Reject undeclared packages, effects, generated build tasks
    or changes outside the plan.
 8. **Verify and integrate.** The host runner passes case ID and arguments to the adapter.
    It keeps expected results separate and fails on missing, extra, duplicate, skipped

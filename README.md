@@ -71,9 +71,9 @@ Install the extraction skill in the original application. Ask the agent to map w
 1. **Install the extraction skill.** Add `ldl-extract` to the source project. Ask the agent for an application profile and a separate coverage report.
 2. **Inventory the application.** Pin the revision and configuration. List roles, screens, routes, jobs, events, feature flags and recovery paths.
 3. **Trace user journeys.** Follow each action through the UI, API and data layer. Capture loading, success, denial, timeout and recovery.
-4. **Draft the application profile.** Map shared rules, target boundaries, interfaces and permissions. Write Gherkin scenarios and link them to evidence.
+4. **Draft the application profile.** Map shared rules, target boundaries, interfaces and permissions. Describe [UX intent](docs/ux-intent.md) for each user-facing surface. Link actions to journeys and Gherkin scenarios to evidence.
 5. **Review the migration scope.** Choose what to keep or replace. Resolve gaps in scope, record exclusions and publish the reviewed profile with its libraries.
-6. **Build the replacement.** Install the consumer skill in the destination project. Resolve each target separately and implement the selected journeys.
+6. **Build the replacement.** Install the consumer skill in the destination project. Resolve each target separately. The agent designs the experience using local conventions and implements the selected journeys.
 7. **Compare both applications.** Replay the same fixtures. Compare visible states, permissions and side effects. Rehearse data migration and rollback where applicable.
 8. **Roll out in stages.** Approve a limited rollout. Watch for errors and unexpected behavior. Restore the previous version if the agreed checks fail.
 
@@ -110,6 +110,9 @@ installation and native code generation are proposed parts of the agent workflow
 
 ## Explore the design
 
+- [UX intent](docs/ux-intent.md) shows how to brief an agent like a designer.
+  A reviewer needs to retry the current review without seeing someone else's
+  note. Each client can choose its own controls and layout.
 - [Whole applications](docs/applications.md) shows how to extract a dashboard,
   isolate browser and server permissions and assess the limits of a port.
 - [Enterprise walkthrough](docs/enterprise.md) follows extraction, a publisher-built

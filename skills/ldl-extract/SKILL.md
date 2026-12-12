@@ -19,6 +19,12 @@ screens, routes, commands, APIs, jobs, schedules, events and recovery paths.
 Give each surface a stable ID. Record every item as in scope, unresolved or
 explicitly excluded with a reason. Include inaccessible paths in the ledger.
 
+For each user-facing surface, write a short UX brief as you would for a
+designer. Identify the audience, purpose, information priorities, related
+facts, inputs and actions. Explain what context people retain when navigating
+or recovering from errors. Link actions to journeys. Keep screenshots and
+widget details in private evidence. Flag inferred intent for owner review.
+
 Map each journey to observable states, actions, effects and failures. Declare
 roots per deployment target. Stop at remote interfaces and describe both
 sides, including authorization and error mapping. Keep privileged operations

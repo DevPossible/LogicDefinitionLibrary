@@ -14,6 +14,13 @@ precondition, expected state, effects and applicable library cases. Link
 private evidence by stable ID. Keep unresolved and excluded items explicit.
 Use separate draft documents for the reusable behavior below.
 
+For a user-facing surface, an optional `uxIntent` records `actors`, `purpose`,
+`information` and `actions`. Give each action an ID, its available state, the
+intended outcome and a journey reference. For example, `retry` in `unavailable`
+lets a reviewer request the same review again while keeping stale notes hidden.
+Link to the offline journey and its recovery outcomes. Leave the presentation
+and choice of controls to the destination agent.
+
 ## Draft document
 
 ```json

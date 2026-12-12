@@ -6,8 +6,8 @@
 F-002 version 2,
 F-003 version 1,
 F-004 version 1,
-F-005 version 1 and
-F-006 version 1 are drafts. No product doctrines
+F-005 version 1, F-006 version 1 and
+F-007 version 1 are drafts. No product doctrines
 or approved scenarios exist yet. The choices below are hypotheses for review.
 
 ## The unit of reuse
@@ -45,6 +45,9 @@ Only the selected entries and their reachable dependencies need implementations.
 An optional [application profile](applications.md) groups public surfaces,
 journeys and target-specific roots into one deployable system. Resolve each
 target separately and preserve the contracts across their boundaries.
+For a user-facing surface, [UX intent](ux-intent.md) describes the task,
+information priorities and available actions. The consuming agent designs
+the interface. [Decision 0014](decisions/0014-ux-intent.md) traces F-007.
 
 ## What travels
 

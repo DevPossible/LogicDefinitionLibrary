@@ -16,6 +16,8 @@ conversion and application migration share the extraction skill. Keep both paths
 distinct from publication and consumption in the [README](README.md).
 The [consumer walkthrough](docs/enterprise.md) and [selection example](docs/selection.md)
 explain the Resolved LDL. The general CLI and portable format are proposals.
+The [UX intent draft](docs/ux-intent.md) briefs the consuming agent on user
+goals and outcomes. Keep control, layout and platform choices with the consumer.
 The next experiment after approval compares independent .NET and JavaScript
 implementations, including offline verification and rollback.
 

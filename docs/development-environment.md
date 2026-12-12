@@ -15,6 +15,7 @@ Use the repository root as the working directory.
 | `./test.ps1 -Tier unit -Filter 'Checkout*'` | Check definition references, scripted resource calls and quote outcomes |
 | `./test.ps1 -Tier unit -Filter 'Approval*'` | Replay individual commands from serialized workflow state |
 | `./test.ps1 -Tier unit -Filter 'Selection*'` | Check selected code, imports, bindings and field-level policy failures |
+| `./test.ps1 -Tier unit -Filter 'Dashboard*'` | Check the illustrative UX brief against API fields, states and journey references |
 | `./docs/examples/Get-ReviewPlan.ps1` | Preview the example dashboard plan without external services |
 | `./test.ps1` | Run all available checks and show empty tiers |
 | `./pack.ps1` | Archive the draft, extraction skill and sample consumer skill separately under .dist |
