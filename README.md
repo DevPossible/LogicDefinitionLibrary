@@ -52,6 +52,11 @@ Install the publisher skill in your library project. Give the agent your policy 
 
 Install the extraction skill where the code lives. Ask the agent to trace one public operation and explain the behavior callers rely on.
 
+The LLM reads tests, fixtures and custom helpers directly. You can start
+without a framework-specific importer or a working build. The agent marks
+unexecuted cases as unverified and identifies any new tests it proposes.
+See [how to extract test evidence](docs/behavioral-contracts.md).
+
 > Extract the review summary from our sales library. Trace the database reads, write tests for missing reviews and flag any conflicts with our policy. Leave the source intact.
 
 1. **Install the extraction skill.** Add the reviewed `ldl-extract` skill to the existing project. Keep the draft in a separate directory.

@@ -70,6 +70,30 @@ Feature: Reward eligibility
 
 ## Evidence ledger
 
+Write the ledger directly from the source and link it to portable cases.
+For example, suppose a test passes a padded string to a helper. Reading the
+helper shows that it compares the returned text exactly and checks that
+the store received no writes. Preserve both assertions.
+
+```json
+{
+  "revision":"illustrative-revision",
+  "test":"review.preview_preserves_note",
+  "row":"padded",
+  "origin":"sourceTest",
+  "execution":"unverified",
+  "assertions":[
+    {"id":"note-text","expect":{"result":"  Call  "},"case":"preview.padded","rule":"R1","disposition":"mapped"},
+    {"id":"read-only","expect":{"writes":[]},"case":"preview.padded","rule":"R2","disposition":"mapped"}
+  ]
+}
+```
+
+If the helper is unavailable, mark its assertion unresolved and explain
+what evidence is missing. If a policy suggests another boundary, label the
+new case `proposed` and cite the policy separately. Never treat static
+interpretation as a runtime observation.
+
 Record the revision, test symbol, fixture or row key and assertion identity.
 Map each source assertion to a stable case and rule or condition. Label each
 row mapped, disputed, unresolved or excluded. Require a reason for every

@@ -54,6 +54,22 @@ review and native assertions. An unsupported check remains a gap.
 
 ## F-009 · Preserve what the original tests actually assert
 
+The LLM uses the [extraction skill](../skills/ldl-extract/SKILL.md) to read
+tests directly. It can start with an unfamiliar framework, a custom matcher
+or a project that no longer builds. No parser for that framework is required.
+For example, a helper called `expectPreview` might check both the returned
+text and the absence of writes. Look inside it and capture both promises.
+If the helper is missing, record the gap instead of guessing.
+
+> Read the tests, fixtures and helpers for this operation. Draft LDL cases
+> with source references. Account for every assertion, separate inferred
+> constraints from observed results and show me the unmapped rows.
+
+If only a policy exists, the agent can propose cases from scratch. Identify
+the policy as their source. Mark them unverified until a runner observes the
+behavior. [Decision 0016](decisions/0016-agent-test-extraction.md) explains
+why builds need only the reviewed cases and adapters.
+
 1. **Inventory first.** Pin the source revision, selected entries, test files,
    fixtures, configuration and known exclusions. Expand parameter rows and
    record each assertion, including expected errors, prohibited calls and

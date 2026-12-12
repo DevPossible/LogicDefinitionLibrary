@@ -6,8 +6,8 @@
 F-002 version 2,
 F-003 version 1,
 F-004 version 1,
-F-005 version 1, F-006 version 1 and
-F-007 through F-010 version 1 are drafts. No product doctrines
+F-005 through F-008 version 1, F-009 version 2 and
+F-010 version 1 are drafts. No product doctrines
 or approved scenarios exist yet. The choices below are hypotheses for review.
 
 ## The unit of reuse
@@ -52,7 +52,8 @@ the interface. [Decision 0014](decisions/0014-ux-intent.md) traces F-007.
 [Behavioral contracts](behavioral-contracts.md) connect source assertions to
 requirements, ordered validations and stateful cases. Keep their identities
 and failure semantics in the Resolved LDL. [Decision 0015](decisions/0015-test-evidence.md)
-traces F-008 through F-010.
+traces F-008 through F-010. [Decision 0016](decisions/0016-agent-test-extraction.md)
+assigns test interpretation to the LLM and repeatable checks to local tooling.
 
 ## What travels
 

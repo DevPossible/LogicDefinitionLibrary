@@ -33,7 +33,10 @@ trace the data they touch and identify behavior the tests leave ambiguous.
 The [draft format](../skills/ldl-extract/references/draft.md) shows how to retain
 case identities and separate evidence from contractual promises.
 
-Inventory every in-scope assertion and parameter row before adding probes.
+The LLM reads each test and its helpers directly. It inventories every
+in-scope assertion and parameter row before adding probes. Existing test
+runners can supply independent evidence when available. A missing runner
+leaves execution unverified and does not block drafting.
 The [extraction and coverage example](behavioral-contracts.md) shows how to
 account for an assertion that exposes a missing or disputed requirement.
 
