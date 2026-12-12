@@ -1,0 +1,123 @@
+# From one cent to a portable library
+
+[Working specification](https://ldlspec.com/spec) · [Guides](https://ldlspec.com/guides)
+
+This is a proposed workflow for [the architecture](design.md). LDL CLI names below
+are sketches. The [enterprise walkthrough](enterprise.md) runs the PowerShell example.
+
+## When a library contains several definitions
+
+The [checkout example](definitions.md) adds a second use case. A publisher groups its
+definitions under one domain and reports requirements for each entry. The consumer
+selects `checkout.price` for offline pricing or `checkout.savings` for a live quote.
+The latter requires both identity and catalog bindings, even though it returns one number.
+Check those bindings before generation. Use scripted resource replies for conformance
+and verify which calls must never occur.
+
+For `checkout.approval`, test each step separately. Submit a quote, save the returned
+state, then resume on a fresh worker to approve it or request changes. The host binds
+state storage and controls access. During upgrades, account for in-flight instances
+before removing the old handlers. Reverting source alone cannot undo a state migration.
+
+## Publisher
+
+1. **Author the smallest useful contract.** Give each operation stable rule IDs,
+   domains, units, rounding and errors. Publish the amount saved in integer cents.
+   Ask whether a tie favors the customer. Put that answer into both a rule and a case.
+   In [round](examples/round.ldl.json), 50 divided by 100 rounds to 1.
+   In [discount](examples/discount.ldl.json), 50% off one cent saves one cent.
+2. **Validate.** The publisher skill checks for uncovered rules, ambiguous strings,
+   missing bounds, unstated environmental assumptions and contradictory examples.
+   A proposed `ldl validate` checks syntax, unique IDs, references and exact pins.
+   It cannot settle an ambiguous business decision.
+3. **Resolve and disclose.** Resolve every child and native package. Review a table
+   of target claims with a reason and a dependency path for every exclusion. Include
+   usage terms and inherited obligations. Reject an empty mandatory target set.
+   Separate tested targets from untested candidates.
+4. **Challenge the tests.** Use independent harnesses to run the same vectors against
+   a reference and generated implementations. Include valid, boundary and invalid
+   inputs. Deliberately change a tie to round down. If the suite stays green, block
+   release. Keep extra probes outside the generation prompt to detect hard-coded answers.
+   A small app may demonstrate integration, but it cannot replace assertions.
+5. **Issue an immutable release.** Review the document bytes, dependency snapshot,
+   limitations, harness versions, evidence and change notes. Pin the content digest
+   outside the document. Publish via a trusted repository or file bundle. A corrected
+   release gets a new version. Flag withdrawn versions with the reason and replacement.
+
+## Consumer
+
+1. **Discover and plan.** The consumer skill inventories the application's build entry
+   points, native package locks, deployment targets, public interface, test runner and
+   existing managed paths. Record the selected entries per target, including dynamic
+   handlers, in a [consumer manifest](examples/consumer.json). Review the
+   [selection and access report](selection.md) and expected diff. A team
+   with multiple runtimes must name each target separately.
+2. **Resolve before generation.** A proposed `ldl resolve` produces a candidate lock
+   and compatibility report. Show which direct root introduced each transitive binary.
+   Block unresolved pins, unknown mandatory constraints or conflicts. A policy that
+   forbids native packages must also reject a deeply nested binary.
+3. **Bind.** Map the portable operation to an idiomatic host API. One binding might
+   expose a .NET integer method and map an exception to RANGE. Another might expose
+   a JavaScript function returning a tagged error. Both adapters preserve input domains
+   and exact results. Reject an inexact mapping. Keep business logic out of the adapter.
+4. **Generate once for this target.** Provide the agent with the resolved rules,
+   interfaces, cases and approved local conventions. Generate into staging. Never
+   modify upstream cases or unrelated application code. Reject undeclared packages,
+   effects, generated build tasks or changes outside the plan.
+5. **Verify and review.** The host runner passes case ID and arguments to the adapter.
+   It keeps expected results separate and fails on missing, extra, duplicate, skipped
+   or wrong observations, crashes and timeouts. Run child cases through a test-only
+   binding if helpers are private. Run application tests. Inspect the source and
+   adapter for special-casing, data leakage, unsafe dependencies and local idioms.
+6. **Integrate.** Add one idempotent, read-only `ldl verify --locked --offline`
+   before the normal build or as a prerequisite CI job. Fail closed if the verifier
+   is absent. Do not install tools or contact an agent from this hook. Commit the
+   request, snapshots, lock, native pins, binding, managed files, tests, receipt
+   and build change together. A fresh checkout uses the same reviewed files.
+7. **Maintain.** Search checked-in locks by qualified ID and version across repositories.
+   A proposed `ldl explain example/round` shows the affected roots and target paths.
+   Schedule update checks independently of builds. Each repository can review a proposed
+   diff, defer it with a reason, or prioritize a withdrawal. A vendor fix cannot reach
+   an installed application without a consumer rollout.
+
+## A breaking change and a rollback
+
+Suppose the publisher changes ties to the nearest even integer. Treat the changed output
+as a breaking change even though the signature is identical. Release round 2.0.0 and a
+discount 2.0.0 that pins it. Keep both old documents available.
+
+| Probe | Old | New | Why keep this probe |
+| --- | --- | --- | --- |
+| 1 cent at 50% | 1 | 0 | Distinguishes the policies |
+| 3 cents at 50% | 2 | 2 | Detects blindly rounding all ties down |
+| 1,999 cents at 15% | 300 | 300 | Protects the ordinary case |
+| 1 cent at 101% | RANGE | RANGE | Protects validation |
+
+Compute the reverse dependency closure from the changed pin. Recheck every affected
+consumer, including roots that call the child indirectly. If another root still pins
+round 1.0.0, stop and show both chains. An unrelated root stays untouched. A local edit
+requires an explicit choice to move it into an adapter, restore the reviewed version,
+or maintain a fork with a new identity. A failed candidate never replaces the working
+snapshot. Revert the adoption commit as a unit and rerun offline verification to roll back.
+
+## First experiment
+
+Time-box the pilot to two working days after approval. Try one .NET and one JavaScript
+consumer. Keep each team's harness independent of the generator. Use the two example
+files, then change the tie policy and exercise a native-dependency conflict on paper
+or with synthetic metadata. No live binaries are needed.
+
+- Save prompts, source diffs, review time, model calls, costs and every failed case.
+  Compare total human effort with hand-porting this same small rule.
+- Require both targets to pass every published case and independent probes. Sweep
+  small amounts and all valid percentages. Check savings stay between zero and the
+  amount and never decrease as the percentage rises. Kill the tie mutation.
+- Build twice offline from a clean checkout. Require zero model calls and zero changes.
+  Tamper with one managed file and then one pin. Both must stop the build without overwrites.
+- Confirm the Windows/Android collision produces both paths before any generation.
+  Upgrade and revert. Verify the original source hashes and test outcomes return.
+
+If independent developers disagree about any observable result, improve the contract
+before extending the CLI. If harness and review cost dominate, try a larger rule with
+more consumers before claiming a savings. The pilot can disprove portability or economy
+for this example. It cannot establish either for arbitrary programs.

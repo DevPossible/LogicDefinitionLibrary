@@ -1,0 +1,92 @@
+# Describe and extract a whole application
+
+**Proposed application profile · 2026-12-12** · [Design](design.md) · [Decision 0011](decisions/0011-application.md)
+
+A team can extract a whole application into an LDL release. It can also use the
+result to rebuild one client, keep the existing server or port one operation.
+Completeness is a claim about a named revision, configuration and set of observable
+behaviors. A successful build alone cannot establish that claim.
+
+## What the application adds
+
+The application profile composes the [eight definition kinds](definitions.md).
+It has no callable body. A domain organizes names, a module shares aliases and a
+workflow advances an instance. An application explains how people and systems
+reach those definitions across deployment boundaries. Two applications can use
+the same sales module and expose entirely different behavior.
+
+The publisher owns the observable application contract. The consumer manifest
+selects a profile or a subset, chooses the technology for each target, maps interfaces,
+grants access and specifies managed paths. A profile never grants privileges.
+Selecting a plain function never imports an enclosing application.
+
+| Area | Capture when applicable |
+| --- | --- |
+| Scope | Identity, release, source revision, deployment variants, flags, ownership and explicitly excluded behavior |
+| Surfaces | Screens, routes, APIs, CLI commands, background workers, schedules, startup, shutdown and recovery |
+| Journeys | Actors, actions, visible states, accessibility, validation, timing, errors and expected effects |
+| Boundaries | Per-target roots, versioned interfaces, payloads, identity, authorization, failure mapping and retry policy |
+| State | Ownership, storage, lifecycle, retention, migrations, compatibility with old clients and in-flight workflows |
+| Operations | Required providers, offline behavior, capacity and latency thresholds, telemetry, rollout and rollback |
+| Evidence | Stable scenario IDs, linked module cases, provenance and gaps per surface, actor, target and variant |
+
+Preserve required UI semantics and interactions. Specify exact visual assets or
+layout constraints only when part of the promise and available for reuse. A new
+platform can use its own navigation and controls. Keep environment-specific secrets,
+production records and private source evidence outside the published release.
+
+## Follow one request across two targets
+
+The [dashboard profile](examples/dashboard.application.json) describes a small
+read-only app. The browser opens a review, announces loading, then presents a
+result or an actionable failure. It binds the review API. The server checks the
+session, role and tenant before it calls `sales.reviews.summary` with the
+[read-only binding](examples/consumer.json). Its operation plan contains only
+summary, status and note. An approved review with a null note displays “No note”.
+
+Resolve each target independently. Stop at a remote interface, importing its
+contract into the caller and resolving the implementation on the provider target.
+Never flatten a privileged server call into client code. Check compatibility
+across the boundary, including error semantics and versions. A browser-only port
+requires a compatible deployed API. A full rebuild requires both target plans.
+A missing provider, forbidden data use or unsupported target blocks that plan.
+
+The UI and API journeys complement the four [operation cases](examples/generated/reviews.feature).
+A failed login must prevent all database access, even if summary would return the
+right error. Cross-tenant reads must look like missing records. A disconnected
+browser must clear stale content. Exercise each through the public surface.
+
+```gherkin
+@application @dashboard @denied
+Scenario: Deny a review before reading the database
+  Given a signed-in user without the reviewer role
+  When the user opens review Q1
+  Then the review API returns 403
+  And the application shows access denied
+  And no database calls occur
+```
+
+## Extract and verify
+
+1. Freeze a revision and list supported variants. Inventory all entry points,
+   including deep links, jobs, events, administrative paths and feature flags.
+   Include every discovered item in a private coverage ledger before selection.
+2. Trace one journey at a time through the [extraction skill](../skills/ldl-extract/SKILL.md).
+   Deduplicate shared rules by qualified identity. Capture denied actions, timeouts,
+   recovery and data boundaries. Compare configuration and runtime evidence to code.
+3. Characterize the original with synthetic fixtures. Distinguish specified,
+   observed, inferred, disputed and unknown results. Preserve conflicts for review.
+   Turn reviewed expectations into module cases and cross-target Gherkin scenarios.
+4. Resolve the application for each target and generate briefs separately. Check
+   interface compatibility and keep host-specific wiring and access policy explicit.
+5. Replay the same cases on the original and replacement independently. Compare
+   visible results, state, events, side effects and prohibited calls. Record deliberate
+   differences and migration decisions. Validate data migration and rollback separately.
+6. Report coverage against the inventory. Require every in-scope case to pass on
+   every claimed variant, every interface to be bound and every material gap resolved
+   before claiming parity. Exclusions narrow the claim. An unknown path stays unknown.
+
+This is an illustrative design. No legacy dashboard was executed. All seven
+journeys are specified, none verified. Session expiry and provider configuration
+remain unresolved. The current planner checks only the server operation selection.
+It cannot reconstruct a UI, migrate data or certify application equivalence.

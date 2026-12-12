@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extract Logic Definition Library"
+  short_description: "Extract draft rules, resource use and Gherkin from code"
+  default_prompt: "Use $ldl-extract to characterize a feature in this repository and prepare an LDL draft with evidence."

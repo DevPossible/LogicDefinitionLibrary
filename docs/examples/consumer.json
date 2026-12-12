@@ -1,0 +1,14 @@
+{
+  "target": "review-dashboard",
+  "roots": ["sales.reviews.summary"],
+  "bindings": {
+    "sales.ordersDb": {
+      "revision": 1,
+      "denyEffects": ["database.write"],
+      "allow": [
+        {"schema":"sales","table":"Review","action":"select","columns":["tenantId","id","note"],"scope":"currentTenant"},
+        {"schema":"sales","view":"ReviewStatus","action":"select","columns":["tenantId","id","status"],"scope":"currentTenant"}
+      ]
+    }
+  }
+}

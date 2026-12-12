@@ -1,0 +1,87 @@
+# aa.config.yaml (project scope), written by aa init. See https://aasdlc.com and docs/formats.md.
+# conventions.ticket.project is the ONE ticket project this repository maps to (O-09).
+# Edit freely; aa init never overwrites this file.
+version: 1
+scope: project
+targets: [codex]
+stack:
+  description: Logic Definition Library specification and illustrative test vectors
+  languages: [Markdown, JSON, PowerShell]
+  platforms: [Windows, Linux, macOS]
+  containers: false
+tools:
+  - name: Git
+    category: source-control
+    version: '2.0'
+    check: git --version
+    install:
+      windows: winget install Git.Git
+      macos: brew install git
+      linux: sudo apt-get install git
+  - name: PowerShell
+    category: shell
+    version: '7.0'
+    check: pwsh --version
+    install:
+      windows: winget install Microsoft.PowerShell
+      macos: brew install --cask powershell
+      linux: sudo apt-get install powershell
+  - name: Jira
+    category: ticket
+  - name: Confluence
+    category: knowledge
+conventions:
+  ticket:
+    project: LDL
+    url: https://devpossible.atlassian.net/jira/software/projects/LDL
+    pattern: LDL-\d+
+    tag: '@{id}'
+    kinds:
+      bug: Bug
+      epic: Epic
+      spike: Task
+      story: Story
+      task: Subtask
+    states:
+      done: Done
+      in-progress: In Progress
+      in-review: In Review
+      new: To Do
+      # Refined, Planned and Accepted are pending in Jira.
+  knowledge:
+    space: LDL
+    root: https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65077427
+    url: https://devpossible.atlassian.net/wiki/spaces/LDL
+    sections:
+      architecture: Architecture
+      guides: Guides
+      operations: Operations
+      overview: Overview
+      releases: Releases
+      requirements: Requirements
+  branch:
+    pattern: '{type}/{id}-{slug}'
+  commit:
+    pattern: |-
+      {type}({scope}): {subject}
+
+      {id}
+    types:
+      - feat
+      - fix
+      - docs
+      - style
+      - refactor
+      - perf
+      - test
+      - build
+      - ci
+      - chore
+folders:
+  decisions: docs/decisions
+  documents: docs
+  features: features
+  knowledge: docs/knowledge
+  scripts: scripts
+  source: src
+  tests: tests

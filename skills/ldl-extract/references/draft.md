@@ -1,0 +1,71 @@
+# Extraction output
+
+Use the repository's LDL dialect if supplied. Otherwise use these illustrative fields.
+Keep source paths, revision, ownership and private evidence in a separate local ledger.
+Remove secrets and identifying records from all samples.
+
+## Application draft
+
+Use an application profile with identity, version, status, library pins,
+targets, interfaces, surfaces, journeys, constraints and coverage. Each
+target lists its own roots and required bindings. Each interface names its
+caller, provider, operation and contract. Each journey links a surface to a
+precondition, expected state, effects and applicable library cases. Link
+private evidence by stable ID. Keep unresolved and excluded items explicit.
+Use separate draft documents for the reusable behavior below.
+
+## Draft document
+
+```json
+{
+  "format": "ldl-draft/3",
+  "id": "example/eligibility",
+  "status": "Draft",
+  "dependencies": [],
+  "domain": {
+    "name": "eligibility",
+    "definitions": {
+      "qualifies": {
+        "kind": "function",
+        "operation": "qualifies(points) -> boolean",
+        "calls": [],
+        "access": [],
+        "rules": {"Q1":"A balance of at least 100 points qualifies."},
+        "cases": [
+          {"id":"boundary","scenario":"Qualify at exactly 100 points","rule":"Q1","args":[100],"result":true}
+        ]
+      }
+    }
+  }
+}
+```
+
+This small example illustrates shape only. Replace its values with evidence. Use
+`access: null` with an unresolved ledger entry for opaque access, and `access: []`
+only for confirmed absence of direct use. Example direct access to a table follows.
+
+```json
+{"resource":"loyaltyDb","schema":"rewards","table":"Balance","action":"select","columns":["tenantId","accountId","points"],"scope":"currentTenant"}
+```
+
+## Derived scenario
+
+```gherkin
+@ldl @draft
+Feature: Reward eligibility
+
+  @eligibility.qualifies.boundary @rule.Q1
+  Scenario: Qualify at exactly 100 points
+    Given a balance of 100 points
+    When eligibility is evaluated
+    Then the account qualifies
+```
+
+## Evidence ledger
+
+For every rule and case identify the source revision and symbol, test or requirement,
+evidence class, observed outcome, unresolved questions and verification result. Separate
+the behavior currently observed from the behavior proposed for approval. For example,
+if a requirement says “at least 100” but the implementation uses a strict comparison,
+record both results at 100 and leave the intended result disputed. Do not publish
+contradictory cases as conformance tests.
