@@ -36,6 +36,16 @@ These check the documents, example arithmetic and scripted interactions. Cross-r
 generation is still an experiment. To preview a dashboard's generation plan, run
 `./docs/examples/Get-ReviewPlan.ps1 | ConvertTo-Json -Depth 8`.
 
-This repository is the public mirror of the LDL specification, tools and examples.
-The [website](https://ldlspec.com/) is maintained separately. Start with the
-[skill previews](https://ldlspec.com/#skills) to compare the proposed workflows.
+## Choose a skill
+
+| Starting point | Agent instructions | Output |
+| --- | --- | --- |
+| New requirements | [Publisher preview](https://ldlspec.com/#preview-publisher) | Proposed workflow for a versioned library and its consumer skill |
+| An existing application | [Extraction skill](skills/ldl-extract/SKILL.md) and [preview](https://ldlspec.com/#preview-extraction) | A separate draft with evidence, tests and unresolved decisions |
+| A feature that needs published rules | [Consumer preview](https://ldlspec.com/#preview-consumer) and [sample template](scripts/reviews.skill.in) | Selected operations, an implementation brief and Gherkin scenarios |
+
+The application team owns its native implementation and can expose it through
+an API. The [application profile](docs/examples/dashboard.application.json) shows
+how to keep database privileges on the server.
+
+This is a public mirror. The [website](https://ldlspec.com/) deploys separately.
