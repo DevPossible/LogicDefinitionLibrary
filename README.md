@@ -134,7 +134,8 @@ installation and native code generation are proposed parts of the agent workflow
 ## Explore the design
 
 - [From an assertion to a requirement](docs/behavioral-contracts.md) links
-  tests to constraints and validations. Follow [two tasks with the same name](docs/examples/tasks.acceptance.json)
+  tests to constraints and validations. See [why one passing test left an open requirement](docs/behavioral-contracts.md#what-the-net-to-go-pilot-caught)
+  in the .NET to Go pilot. Follow [two tasks with the same name](docs/examples/tasks.acceptance.json)
   through deletion and restart, then try `./test.ps1 -Filter 'Acceptance*'`.
 
 - [UX intent](docs/ux-intent.md) shows how to brief an agent like a designer.

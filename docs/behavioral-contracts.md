@@ -101,6 +101,38 @@ to show a mapping, a dispute and an exclusion. Its dispute deliberately keeps
 the example in draft. The missing-target validation V2 has a successful use,
 but its failure path still needs a separate case.
 
+### What the .NET to Go pilot caught
+
+The agent read two sets of tests at fixed revisions and drafted the cases
+directly. We then ran the selected tests on .NET 8 and compared the source
+expectations with independent runs of the .NET and Go adapters.
+
+| Source selection | What xUnit reported | What the agent needed to preserve |
+| --- | --- | --- |
+| [Humanizer Roman numerals](https://github.com/Humanizr/Humanizer/blob/3ebc38de585fc641a04b0e78ed69468453b0f8a1/src/Humanizer.Tests.Shared/RomanNumeralTests.cs#L7-L55) | 38 passing rows in an isolated project using the pinned source | 19 encoding and 19 decoding assertions. The input and expected result swap positions between the two methods. |
+| [Json.NET snake case](https://github.com/JamesNK/Newtonsoft.Json/blob/4e13299d4b0ec96bd4df9954ef646bd2d1b5bf2a/Src/Newtonsoft.Json.Tests/Utilities/StringUtilsTests.cs#L74-L100) | One passing test method in the upstream project | 24 separate assertions. The [equality helper](https://github.com/JamesNK/Newtonsoft.Json/blob/4e13299d4b0ec96bd4df9954ef646bd2d1b5bf2a/Src/Newtonsoft.Json.Tests/TestFixtureBase.cs#L120-L123) compares the expected and actual values. |
+
+Both adapters matched all 61 mapped expectations. The remaining assertion
+shows why a passing source test can leave a requirement open.
+
+- **Empty string.** The original helper test expects an empty result.
+  That row exposed a missing draft rule. For the default naming strategy,
+  an empty property name stays empty.
+- **Null.** The next assertion expects null from the helper. A separate probe
+  of Json.NET 13.0.4 also returned null for both values of `hasSpecifiedName`.
+  The [public method](https://github.com/JamesNK/Newtonsoft.Json/blob/4e13299d4b0ec96bd4df9954ef646bd2d1b5bf2a/Src/Newtonsoft.Json/Serialization/NamingStrategy.cs#L52-L66)
+  declares a non-nullable string. The draft keeps null unresolved for owner
+  review. Converting it to an empty string would silently merge these cases.
+
+For the range example above, the original tests cover 3999. The
+[documented bounds and guard](https://github.com/Humanizr/Humanizer/blob/3ebc38de585fc641a04b0e78ed69468453b0f8a1/src/Humanizer/RomanNumeralExtensions.cs#L84-L100)
+and separate probes at 0 and 4000 support the proposed constraint.
+Keep those probes distinct from the 38 source rows.
+
+Report runner results, assertion counts and mapped cases separately. A
+runner can confirm that the selected methods passed. Review the agent's
+inventory against the source to catch an assertion omitted inside a method.
+
 ## F-010 · Replay a journey one observation at a time
 
 The [task fixture](examples/tasks.acceptance.json) follows two tasks named
