@@ -17,6 +17,24 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
 There is no production registry or general-purpose CLI.
 
+## Get the pilot
+
+The [v0.2.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.2.0)
+offers a cross-platform PowerShell 7 helper, two skills and the draft documents
+as separate downloads. Check the archive against `SHA256SUMS` before unpacking.
+Try the helper offline from the folder containing the extracted `ldl-helper` directory.
+
+```powershell
+pwsh -File ./ldl-helper/ldl.ps1 version
+pwsh -File ./ldl-helper/ldl.ps1 plan
+pwsh -File ./ldl-helper/ldl.ps1 translate -OutputDirectory ./review-output
+pwsh -File ./ldl-helper/ldl.ps1 check -OutputDirectory ./review-output
+```
+
+The helper runs the sales review example. The extraction skill asks your
+agent to read existing tests. The [release notes](docs/releases/0.2.0.md)
+describe each download and its limits.
+
 ## Start with a project skill
 
 Install the reviewed skill in the project where your agent will work, then describe

@@ -26,6 +26,8 @@ implementations, including offline verification and rollback.
 Use PowerShell 7 at the repository root. See [setup](docs/development-environment.md).
 Run `./build.ps1 -Lint` and `./test.ps1`. Run `./pack.ps1` on a clean commit to check
 the archives. Keep generated outputs out of commits.
+Use `./scripts/get-version.ps1` in a full checkout with release tags. The helper
+and skills share the repository release version. Keep example library pins separate.
 
 Push to GitLab. Protected branches mirror to [GitHub](https://github.com/DevPossible/LogicDefinitionLibrary).
 Treat everything committed here as public. Verify CI and the mirrored commit.

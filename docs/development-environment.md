@@ -18,7 +18,9 @@ Use the repository root as the working directory.
 | `./test.ps1 -Tier unit -Filter 'Dashboard*'` | Check the illustrative UX brief against API fields, states and journey references |
 | `./docs/examples/Get-ReviewPlan.ps1` | Preview the example dashboard plan without external services |
 | `./test.ps1` | Run all available checks and show empty tiers |
-| `./pack.ps1` | Archive the draft, extraction skill and sample consumer skill separately under .dist |
+| `./scripts/get-version.ps1` | Print the repository version from a full checkout with tags |
+| `./src/ldl.ps1 help` | Show the offline sales review helper commands |
+| `./pack.ps1` | Lint, test, archive and smoke-test the helper, both skills and draft under .dist |
 
 AA-SDLC 0.6.0 initialized the project. Codex skills are installed at user scope.
 Run `aa setup -targets codex` for an agent without them. Fresh clones can run
@@ -32,6 +34,32 @@ Story work uses Subtask beneath Story, and investigation uses Task.
 The initial board has To Do, In Progress, In Review and Done. Add Refined and Planned
 before In Progress and Accepted before Done, map each to a board column, verify transitions
 including return from review, and complete the mappings in the config (R-41, R-43).
+
+## Prepare a repository release
+
+Start with a clean full checkout and fetch GitLab tags. The first repository
+release is `0.2.0`. On a release commit the version stays fixed. For subsequent
+work use the highest reachable stable `vMAJOR.MINOR.PATCH` tag and examine
+non-merge commits since it. Take the largest applicable increment once.
+
+| Conventional Commit | Increment |
+| --- | --- |
+| Breaking header such as `feat(cli)!:` or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer | Major, including before 1.0 |
+| `feat:` or `feat(scope):` | Minor |
+| Fix, maintenance or other change | Patch |
+
+Use `./scripts/get-version.ps1 -Verbose` to check the candidate. Write release
+notes in `docs/releases/<version>.md`. GitLab fetches full history and runs
+`./pack.ps1`. The verify job produces four ZIPs and `SHA256SUMS` inside
+`.dist/<commit>/`. The ZIP names carry the version. The directory identifies
+the build. Example pins, schema revisions and the website have separate lifecycles.
+
+After approval, tag the verified commit on GitLab with the calculated version
+prefixed by `v`. Check the mirror and tag pipeline. Download that job's artifacts
+once and use `./scripts/Test-Release.ps1 -Directory <folder> -Version <version>`
+to check the exact files on another platform. Publish those bytes and the notes
+to the GitLab and GitHub releases. Compare both downloads to the CI hashes.
+Never move a published tag. Restore an earlier verified bundle for rollback.
 
 ## Verify the public mirror
 
