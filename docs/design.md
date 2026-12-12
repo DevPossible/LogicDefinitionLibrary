@@ -53,12 +53,13 @@ skill, library-specific discovery skill and consumer translation step.
 
 | Artifact | Owner | Contents and trust boundary |
 | --- | --- | --- |
-| Release document | Publisher | Format revision, qualified ID, version, usage terms, typed operations, rule IDs, errors, test cases, exact dependency pins and direct constraints |
+| Published LDL | Publisher | Format revision, qualified ID, version, usage terms, typed operations, rule IDs, errors, test cases, exact dependency pins and direct constraints |
 | Library skill | Publisher build | Search terms, operation catalog, release source, tool and manifest guidance |
 | Implementation brief and Gherkin | Translator | Selected rules, binding requirements and acceptance scenarios with stable case IDs |
 | Evidence | Publisher or consumer | Release digest, complete resolved graph identity, target, harness revision, observed case IDs and outcomes, exclusions and date |
-| Application request | Consumer | Trusted sources, selected roots, exact deployment targets, local API mapping, permitted dependencies and managed output paths |
-| Lock | Resolver | Source identity, immutable version and SHA-256 of each exact document, edges, binary identities, evaluated constraints and per-target plan |
+| LDL manifest | Consumer | Trusted sources, selected roots, exact deployment targets, local API mapping, permitted dependencies and managed output paths |
+| [Resolved LDL](decisions/0013-resolved-ldl.md) | Resolver | Per-target selection of rules, cases, dependencies, resource access, constraints and source identities |
+| LDL lockfile | Resolver | Source identity, immutable version and SHA-256 of each exact document, edges, binary identities, evaluated constraints and per-target plan |
 | Receipt | Consumer verifier | Lock and target fingerprint, binding and harness versions, generation provenance, verified case report digest and managed path-to-hash map |
 
 These are logical records. One small JSON file can carry a whole release. Separate evidence
@@ -81,15 +82,19 @@ publication until the author resolves it. Passing finite cases cannot prove equi
 
 ```text
 Publisher                              Consumer
-rules + cases + constraints            application request + policy
+rules + cases + constraints            skill + project requirements + policy
             |                                       |
        validate and resolve      <--- same resolver and constraint rules
             |                                       |
-     independent harnesses             resolve all roots for each target
+     independent harnesses             update manifest for each target
             |                                       |
-  immutable release + evidence ------> lock + local snapshots + diagnostics
+  immutable release + evidence ------> Resolved LDL + lockfile + snapshots
                                                     |
-                                      generation plan for each target
+                                      check compatibility and permissions
+                                                    |
+                                    prepare dependencies and recheck
+                                                    |
+                                      translate to brief + Gherkin
                                                     |
                                      agent writes candidate native source
                                                     |

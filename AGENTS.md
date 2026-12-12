@@ -5,3 +5,25 @@ is tracked in LDL-1.
 Read the current design and decisions before proposing changes. Preserve the distinction
 between draft scenarios and approved requirements. Pull approved feature files from
 Confluence using the supplied scripts. Keep credentials and local agent state out of Git.
+
+## Working context
+
+This is the source repository for the draft, examples, skills and PowerShell pilot.
+Start with [the overview](README.md), [architecture](docs/design.md),
+[decisions](docs/decisions/) and [workflows](docs/workflows.md).
+The [consumer walkthrough](docs/enterprise.md) and [selection example](docs/selection.md)
+explain the Resolved LDL. The general CLI and portable format are proposals.
+The next experiment after approval compares independent .NET and JavaScript
+implementations, including offline verification and rollback.
+
+## Check and publish
+
+Use PowerShell 7 at the repository root. See [setup](docs/development-environment.md).
+Run `./build.ps1 -Lint` and `./test.ps1`. Run `./pack.ps1` on a clean commit to check
+the archives. Keep generated outputs out of commits.
+
+Push to GitLab. Protected branches mirror to [GitHub](https://github.com/DevPossible/LogicDefinitionLibrary).
+Treat everything committed here as public. Verify CI and the mirrored commit.
+The separate `website-ldlspec-com` repository owns [LDLSpec.com](https://ldlspec.com/)
+and imports reviewed examples by commit. Coordinate changes to the site and skill
+previews there under LDL-2.

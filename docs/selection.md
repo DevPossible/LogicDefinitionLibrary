@@ -8,12 +8,22 @@ Selecting `sales.reviews.summary` should produce a read-only dashboard without p
 in those writers. The [library](examples/reviews.ldl.json) and
 [consumer manifest](examples/consumer.json) show both sides of the contract.
 
+## What does the resolver produce?
+
+The manifest records what the application requests. For each target the proposed
+resolver follows calls and required types across pinned releases. The resulting
+[Resolved LDL](decisions/0013-resolved-ldl.md) carries the reachable operations,
+rules, cases, constraints and resource access, with a path back to each source.
+The lockfile pins the exact versions, digests and edges. After checking compatibility
+and preparing dependencies, translate that subset into the brief and Gherkin.
+
 ## Try the plan
 
 Run `./docs/examples/Get-ReviewPlan.ps1 | ConvertTo-Json -Depth 8` from the repository
 root in PowerShell 7. The [offline example](examples/Get-ReviewPlan.ps1) follows the
 manifest's roots and checks the declared uses against its binding. It writes no files,
-contacts no database and invokes no model.
+contacts no database and invokes no model. It previews the dashboard selection.
+It does not emit a standalone Resolved LDL or resolve arbitrary libraries.
 
 | Included in the dashboard | Reason |
 | --- | --- |

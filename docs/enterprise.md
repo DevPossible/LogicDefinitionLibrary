@@ -4,10 +4,11 @@ LDL-1 · F-005 · F-006 · [Decision 0010](decisions/0010-skills.md)
 
 A team asks its development agent to “show the status and latest note on the review
 dashboard.” The installed sales skill recognizes the feature. It points the agent to
-`sales.reviews.summary`. The agent checks the existing application manifest and adds
-that single root. The translator brings in the status and note readers, writes the
-implementation instructions and generates four Gherkin scenarios. The agent can now
-implement the feature and bind the tests in the language of the host application.
+`sales.reviews.summary`. The agent compares the request with the existing code and
+adds that single root to the application manifest. The Resolved LDL includes both
+readers and their database access. The agent checks the target, prepares approved
+dependencies and verifies the database binding. The translator writes the brief and
+four Gherkin scenarios. The agent updates the application and binds the tests.
 
 ## Who does what?
 
@@ -15,9 +16,12 @@ implement the feature and bind the tests in the language of the host application
 | --- | --- | --- | --- |
 | Extract, if needed | Existing source, callers, tests and requirements | Draft rules, cases and evidence with unresolved questions | Library author with `ldl-extract` |
 | Publish | Reviewed Git revision and publisher test evidence | Immutable LDL release, catalog and library-specific skill | Publisher build |
-| Discover | Feature request, installed skill and project policy | Candidate entry points and rationale | Consumer agent |
-| Select | Approved roots, bindings and target | Application manifest and resolved lock | Consumer team and resolver |
-| Translate | Pinned selection and target conventions | Implementation brief and generated Gherkin | Deterministic translator |
+| Discover | Existing code or new requirements, installed skill and project policy | Candidate entry points and rationale | Consumer agent |
+| Select | Approved roots, bindings and target | Updated application manifest | Consumer agent and reviewers |
+| Resolve | Manifest and pinned releases | Resolved LDL per target and candidate lockfile | Resolver |
+| Validate | Selected constraints, access and installed packages | Compatibility report with paths to conflicts | Resolver and consumer agent |
+| Prepare | Approved dependency changes and resource mappings | Updated packages and bindings checked against the plan | Consumer agent |
+| Translate | Compatible Resolved LDL and target conventions | Implementation brief and generated Gherkin | Deterministic translator |
 | Implement | Brief, feature files and existing application conventions | Native code and test adapters | Consumer agent and reviewers |
 | Verify | Pinned inputs and reviewed source | Test results and receipt | Application build and CI |
 

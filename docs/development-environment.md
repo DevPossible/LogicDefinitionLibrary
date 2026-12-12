@@ -26,8 +26,8 @@ the framework. Use Confluence as the knowledge root.
 Pull approved scenarios with `ConvertFrom-FeaturePage` in `scripts/aa-sdlc/AaFeatures.psm1`
 using the page address and version. Do not hand-edit generated features.
 
-LDL Jira is dedicated to
-this repository. Story work uses Subtask beneath Story, and investigation uses Task.
+The LDL Jira project tracks the source under LDL-1 and the website under LDL-2.
+Story work uses Subtask beneath Story, and investigation uses Task.
 The initial board has To Do, In Progress, In Review and Done. Add Refined and Planned
 before In Progress and Accepted before Done, map each to a board column, verify transitions
 including return from review, and complete the mappings in the config (R-41, R-43).

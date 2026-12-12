@@ -46,39 +46,54 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 
 ## Consumer
 
-1. **Discover and plan.** The consumer skill inventories the application's build entry
-   points, native package locks, deployment targets, public interface, test runner and
-   existing managed paths. Record the selected entries per target, including dynamic
-   handlers, in a [consumer manifest](examples/consumer.json). Review the
-   [selection and access report](selection.md) and expected diff. A team
-   with multiple runtimes must name each target separately.
-2. **Resolve before generation.** A proposed `ldl resolve` produces a candidate lock
-   and compatibility report. Show which direct root introduced each transitive binary.
-   Block unresolved pins, unknown mandatory constraints or conflicts. A policy that
-   forbids native packages must also reject a deeply nested binary.
-3. **Bind.** Map the portable operation to an idiomatic host API. One binding might
+The [eight-step workflow](../README.md#use-an-ldl-in-an-application) describes the
+proposed tooling. The [sales example](enterprise.md) exercises a subset in PowerShell.
+
+1. **Install the skill.** Review the library's consumer skill, scripts and pinned
+   source before adding it to the application repository.
+2. **Discover applicable rules.** The agent compares existing code or new requirements
+   with the catalog. Inspect the public interface, build entry points, native package
+   locks, deployment targets, test runner and existing managed paths.
+3. **Update the manifest.** Preserve existing entries. Propose roots per target,
+   including dynamic handlers, and approved bindings in the
+   [consumer manifest](examples/consumer.json). Review the expected diff.
+4. **Generate the Resolved LDL.** The proposed `ldl resolve` follows selected roots
+   through pinned releases. Review the [selection and access report](selection.md)
+   and candidate lockfile. Each target gets its own rules, dependencies, resource
+   requirements, constraints and cases with their source identities.
+5. **Validate compatibility.** The resolver checks platforms, versions and permissions.
+   The agent compares the result with installed packages and available resources.
+   Show which root introduced each transitive binary. Block unresolved pins, unknown
+   mandatory constraints or conflicts, including a nested binary forbidden by policy.
+6. **Prepare dependencies.** Install or update only approved packages, bind resources
+   and recheck compatibility. Stop if any requirement remains unmet.
+   Map the portable operation to an idiomatic host API. One binding might
    expose a .NET integer method and map an exception to RANGE. Another might expose
    a JavaScript function returning a tagged error. Both adapters preserve input domains
    and exact results. Reject an inexact mapping. Keep business logic out of the adapter.
-4. **Generate once for this target.** Provide the agent with the resolved rules,
-   interfaces, cases and approved local conventions. Generate into staging. Never
-   modify upstream cases or unrelated application code. Reject undeclared packages,
-   effects, generated build tasks or changes outside the plan.
-5. **Verify and review.** The host runner passes case ID and arguments to the adapter.
+7. **Implement or update the code.** Translate the Resolved LDL into an implementation
+   brief and Gherkin scenarios. The agent uses both and local conventions to write
+   native code and test adapters in staging. Never modify upstream cases or unrelated
+   application code. Reject undeclared packages, effects, generated build tasks
+   or changes outside the plan.
+8. **Verify and integrate.** The host runner passes case ID and arguments to the adapter.
    It keeps expected results separate and fails on missing, extra, duplicate, skipped
    or wrong observations, crashes and timeouts. Run child cases through a test-only
    binding if helpers are private. Run application tests. Inspect the source and
    adapter for special-casing, data leakage, unsafe dependencies and local idioms.
-6. **Integrate.** Add one idempotent, read-only `ldl verify --locked --offline`
+   Add one idempotent, read-only `ldl verify --locked --offline`
    before the normal build or as a prerequisite CI job. Fail closed if the verifier
    is absent. Do not install tools or contact an agent from this hook. Commit the
-   request, snapshots, lock, native pins, binding, managed files, tests, receipt
+   manifest, snapshots, lockfile, native pins, binding, managed files, tests, receipt
    and build change together. A fresh checkout uses the same reviewed files.
-7. **Maintain.** Search checked-in locks by qualified ID and version across repositories.
-   A proposed `ldl explain example/round` shows the affected roots and target paths.
-   Schedule update checks independently of builds. Each repository can review a proposed
-   diff, defer it with a reason, or prioritize a withdrawal. A vendor fix cannot reach
-   an installed application without a consumer rollout.
+
+## Maintain installed versions
+
+Search checked-in locks by qualified ID and version across repositories.
+A proposed `ldl explain example/round` shows the affected roots and target paths.
+Schedule update checks independently of builds. Each repository can review a proposed
+diff, defer it with a reason, or prioritize a withdrawal. A vendor fix cannot reach
+an installed application without a consumer rollout.
 
 ## A breaking change and a rollback
 
