@@ -68,6 +68,10 @@ Scenario: Deny a review before reading the database
 
 ## Extract and verify
 
+Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
+Ask the agent to map a named application and identify gaps in its coverage. See
+the [migration walkthrough](https://ldlspec.com/#migration).
+
 1. Freeze a revision and list supported variants. Inventory all entry points,
    including deep links, jobs, events, administrative paths and feature flags.
    Include every discovered item in a private coverage ledger before selection.
@@ -77,7 +81,10 @@ Scenario: Deny a review before reading the database
 3. Characterize the original with synthetic fixtures. Distinguish specified,
    observed, inferred, disputed and unknown results. Preserve conflicts for review.
    Turn reviewed expectations into module cases and cross-target Gherkin scenarios.
-4. Resolve the application for each target and generate briefs separately. Check
+   For extraction alone, stop with the draft profile, cases and coverage ledger.
+4. For a migration, review and publish the profile and libraries through the
+   [publisher workflow](workflows.md#publisher). Install the consumer skill in the
+   destination project. Resolve each target and generate briefs separately. Check
    interface compatibility and keep host-specific wiring and access policy explicit.
 5. Replay the same cases on the original and replacement independently. Compare
    visible results, state, events, side effects and prohibited calls. Record deliberate
@@ -85,6 +92,8 @@ Scenario: Deny a review before reading the database
 6. Report coverage against the inventory. Require every in-scope case to pass on
    every claimed variant, every interface to be bound and every material gap resolved
    before claiming parity. Exclusions narrow the claim. An unknown path stays unknown.
+7. With release approval, roll out in stages. Monitor the agreed acceptance
+   criteria and restore the previous version if any critical check fails.
 
 This is an illustrative design. No legacy dashboard was executed. All seven
 journeys are specified, none verified. Session expiry and provider configuration

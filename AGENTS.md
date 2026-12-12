@@ -11,6 +11,9 @@ Confluence using the supplied scripts. Keep credentials and local agent state ou
 This is the source repository for the draft, examples, skills and PowerShell pilot.
 Start with [the overview](README.md), [architecture](docs/design.md),
 [decisions](docs/decisions/) and [workflows](docs/workflows.md).
+All four workflows start with a project skill and an agent request. Library
+conversion and application migration share the extraction skill. Keep both paths
+distinct from publication and consumption in the [README](README.md).
 The [consumer walkthrough](docs/enterprise.md) and [selection example](docs/selection.md)
 explain the Resolved LDL. The general CLI and portable format are proposals.
 The next experiment after approval compares independent .NET and JavaScript

@@ -21,28 +21,45 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 
 ## Publisher
 
-1. **Author the smallest useful contract.** Give each operation stable rule IDs,
+1. **Install the publisher skill.** Add the proposed skill to the library project.
+2. **Describe the behavior.** Ask the agent to define discount savings from the
+   policy or a reviewed [extraction draft](enterprise.md#extract-an-existing-library).
+   Resolve open questions with the rule owner.
+3. **Draft the contract.** Give each operation stable rule IDs,
    domains, units, rounding and errors. Publish the amount saved in integer cents.
    Ask whether a tie favors the customer. Put that answer into both a rule and a case.
    In [round](examples/round.ldl.json), 50 divided by 100 rounds to 1.
    In [discount](examples/discount.ldl.json), 50% off one cent saves one cent.
-2. **Validate.** The publisher skill checks for uncovered rules, ambiguous strings,
-   missing bounds, unstated environmental assumptions and contradictory examples.
-   A proposed `ldl validate` checks syntax, unique IDs, references and exact pins.
-   It cannot settle an ambiguous business decision.
-3. **Resolve and disclose.** Resolve every child and native package. Review a table
+4. **Declare dependencies and access.** Record the scope of each resource use.
+   Resolve every child and native package. Review a table
    of target claims with a reason and a dependency path for every exclusion. Include
    usage terms and inherited obligations. Reject an empty mandatory target set.
    Separate tested targets from untested candidates.
-4. **Challenge the tests.** Use independent harnesses to run the same vectors against
+5. **Write and validate acceptance cases.** Include success, boundary and error cases.
+   The publisher skill checks for uncovered rules, ambiguous strings,
+   missing bounds, unstated environmental assumptions and contradictory examples.
+   A proposed `ldl validate` checks syntax, unique IDs, references and exact pins.
+   It cannot settle an ambiguous business decision.
+6. **Challenge the tests.** Use independent harnesses to run the same vectors against
    a reference and generated implementations. Include valid, boundary and invalid
    inputs. Deliberately change a tie to round down. If the suite stays green, block
    release. Keep extra probes outside the generation prompt to detect hard-coded answers.
    A small app may demonstrate integration, but it cannot replace assertions.
-5. **Issue an immutable release.** Review the document bytes, dependency snapshot,
+7. **Review the release.** Ask the rule owner to approve the document bytes, dependency snapshot,
    limitations, harness versions, evidence and change notes. Pin the content digest
-   outside the document. Publish via a trusted repository or file bundle. A corrected
-   release gets a new version. Flag withdrawn versions with the reason and replacement.
+   outside the document.
+8. **Publish the LDL and consumer skill.** Package the approved revision with the
+   evidence and a library-specific skill that explains retrieval, verification
+   and selection. Use a trusted repository or file bundle. A corrected release gets
+   a new version. Flag withdrawn versions with the reason and replacement.
+
+## Extraction paths
+
+Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
+Ask the agent to [convert a library](enterprise.md#extract-an-existing-library)
+or [extract an application](applications.md#extract-and-verify). The former traces
+a public operation. The latter also captures interfaces, journeys and deployment
+boundaries. Both produce drafts that require review before publication.
 
 ## Consumer
 

@@ -17,6 +17,70 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
 There is no production registry or general-purpose CLI.
 
+## Start with a project skill
+
+Install the reviewed skill in the project where your agent will work, then describe
+the outcome you want. Four workflows use three skills. Both extraction paths use
+the same [extraction skill](skills/ldl-extract/SKILL.md).
+
+| Goal | Skill and project | Walkthrough |
+| --- | --- | --- |
+| Publish new rules | Publisher skill in the library project | [Publish](https://ldlspec.com/#publisher) |
+| Convert existing code to an LDL | Extraction skill in the source library or application | [Extract a library](https://ldlspec.com/#extraction) |
+| Extract or migrate an application | Extraction skill in the original project, then consumer skill in the destination | [Migrate](https://ldlspec.com/#migration) |
+| Use or expose published logic | Library-specific consumer skill in the application | [Consume](https://ldlspec.com/#consumer) |
+
+The publisher skill is a proposal. The repository contains a draft extraction
+skill and a sample sales consumer skill. The steps below describe the intended workflow.
+
+## Publish a library
+
+Install the publisher skill in your library project. Give the agent your policy or a reviewed draft from an existing system.
+
+> Create a sales review library. Define what happens when a review is missing or has no note. Draft the tests and show me the release before publishing.
+
+1. **Install the publisher skill.** Add the reviewed publisher skill to the library repository so the agent can guide authoring, testing and release.
+2. **Describe the behavior.** Ask the agent to define the review summary. Answer its questions about missing reviews and empty notes.
+3. **Draft the contract.** Name the operation `sales.reviews.summary`. Give each rule a stable ID and specify its inputs, results and errors.
+4. **Declare dependencies and access.** Trace the status and note readers. List required columns, tenant restrictions, pinned dependencies and inherited platform limits.
+5. **Write acceptance cases.** Cover both outcomes. Assert that a missing review returns `NOT_FOUND` without reading the note.
+6. **Challenge the tests.** Run the cases with a fake database. Then try a faulty implementation that always reads the note.
+7. **Review the release.** Approve the rules, expected results, supported platforms and evidence. Resolve any disputed behavior before release.
+8. **Publish the LDL and consumer skill.** Tag the approved revision. Ship the versioned library, digest, limits, test evidence and a skill that helps consumers find and verify it.
+
+## Extract a library
+
+Install the extraction skill where the code lives. Ask the agent to trace one public operation and explain the behavior callers rely on.
+
+> Extract the review summary from our sales library. Trace the database reads, write tests for missing reviews and flag any conflicts with our policy. Leave the source intact.
+
+1. **Install the extraction skill.** Add the reviewed `ldl-extract` skill to the existing project. Keep the draft in a separate directory.
+2. **Choose the operation.** Ask the agent to trace the summary at a fixed revision. Identify callers and exclude unrelated features such as editing notes.
+3. **Trace dependencies and effects.** Follow calls through both readers. Record data access, permissions, versions, side effects and any unknown provider behavior.
+4. **Capture observed behavior.** Replay normal, boundary and failure cases with synthetic data. Record returned values, errors and calls in order.
+5. **Draft rules and scenarios.** Link each proposed rule and Gherkin case to evidence from code, tests or requirements. Flag contradictions and missing examples.
+6. **Resolve discrepancies.** Decide which behavior consumers should rely on. Document intentional changes and retain the original observations.
+7. **Hand off the reviewed draft.** Bring the approved draft and cases to the publisher project. Install the publisher skill there to validate and package the library.
+
+## Migrate an application
+
+Install the extraction skill in the original application. Ask the agent to map what users and connected systems experience across every target.
+
+> Map our review dashboard for a new web client. Keep the existing API. Trace sign-in, missing reviews and offline behavior, then show me what we still need to verify.
+
+1. **Install the extraction skill.** Add `ldl-extract` to the source project. Ask the agent for an application profile and a separate coverage report.
+2. **Inventory the application.** Pin the revision and configuration. List roles, screens, routes, jobs, events, feature flags and recovery paths.
+3. **Trace user journeys.** Follow each action through the UI, API and data layer. Capture loading, success, denial, timeout and recovery.
+4. **Draft the application profile.** Map shared rules, target boundaries, interfaces and permissions. Write Gherkin scenarios and link them to evidence.
+5. **Review the migration scope.** Choose what to keep or replace. Resolve gaps in scope, record exclusions and publish the reviewed profile with its libraries.
+6. **Build the replacement.** Install the consumer skill in the destination project. Resolve each target separately and implement the selected journeys.
+7. **Compare both applications.** Replay the same fixtures. Compare visible states, permissions and side effects. Rehearse data migration and rollback where applicable.
+8. **Roll out in stages.** Approve a limited rollout. Watch for errors and unexpected behavior. Restore the previous version if the agreed checks fail.
+
+The [dashboard example](docs/applications.md) specifies seven journeys. None has
+been verified against a running application. A team can stop after extraction
+with a draft profile and coverage report.
+
 ## Use an LDL in an application
 
 After installing the library's skill, a developer could give the agent one request.
@@ -65,13 +129,12 @@ These check the documents, example arithmetic and scripted interactions. Cross-r
 generation is still an experiment. To preview a dashboard's generation plan, run
 `./docs/examples/Get-ReviewPlan.ps1 | ConvertTo-Json -Depth 8`.
 
-## Choose a skill
+## Preview the agent instructions
 
-| Starting point | Agent instructions | Output |
-| --- | --- | --- |
-| New requirements | [Publisher preview](https://ldlspec.com/#preview-publisher) | Proposed workflow for a versioned library and its consumer skill |
-| An existing application | [Extraction skill](skills/ldl-extract/SKILL.md) and [preview](https://ldlspec.com/#preview-extraction) | A separate draft with evidence, tests and unresolved decisions |
-| A feature that needs published rules | [Consumer preview](https://ldlspec.com/#preview-consumer) and [sample template](scripts/reviews.skill.in) | Selected operations, an implementation brief and Gherkin scenarios |
+Read the [publisher preview](https://ldlspec.com/#preview-publisher),
+[extraction preview](https://ldlspec.com/#preview-extraction) and
+[consumer preview](https://ldlspec.com/#preview-consumer) or inspect the
+[sample consumer skill template](scripts/reviews.skill.in).
 
 The application team owns its native implementation and can expose it through
 an API. The [application profile](docs/examples/dashboard.application.json) shows

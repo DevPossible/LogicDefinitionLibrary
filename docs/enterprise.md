@@ -27,8 +27,8 @@ four Gherkin scenarios. The agent updates the application and binds the tests.
 
 ## Extract an existing library
 
-Use the standalone [extraction skill](../skills/ldl-extract/SKILL.md) on a chosen
-revision. For example, ask it to extract the quote calculation and approval command,
+Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
+Ask the agent to [convert a library](https://ldlspec.com/#extraction) at a chosen revision. For example, ask it to extract the quote calculation and approval command,
 trace the data they touch and identify behavior the tests leave ambiguous.
 The [draft format](../skills/ldl-extract/references/draft.md) shows how to retain
 case identities and separate evidence from contractual promises.
@@ -41,7 +41,9 @@ only reveals a procedure call, list the known parameters and record unknown effe
 
 ## Publish and discover
 
-Keep the complete authored library in publisher-controlled Git. The proposed publisher
+Install the proposed publisher skill in the library project. Ask the agent to
+work from requirements or a reviewed extraction draft. Keep the complete authored
+library in publisher-controlled Git. The proposed publisher
 build validates rule coverage and resource declarations, runs independent conformance
 harnesses, then emits a release and a discoverable skill per library or bounded domain.
 The skill contains typical feature phrases, exclusions, a catalog of stable IDs,
