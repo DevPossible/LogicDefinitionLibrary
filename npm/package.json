@@ -1,0 +1,17 @@
+{
+  "name": "@devpossible/ldl",
+  "version": "0.0.0-dev",
+  "description": "Resolve local Logic Definition Library drafts and verify translations offline",
+  "license": "UNLICENSED",
+  "homepage": "https://ldlspec.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevPossible/LogicDefinitionLibrary.git"
+  },
+  "bin": { "ldl": "ldl.cjs" },
+  "engines": { "node": ">=22" },
+  "os": ["win32", "linux", "darwin"],
+  "cpu": ["x64", "arm64"],
+  "files": ["ldl.cjs", "native/"],
+  "publishConfig": { "access": "public" }
+}

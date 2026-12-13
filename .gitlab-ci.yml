@@ -6,8 +6,56 @@ verify:
     - if ! command -v git >/dev/null; then apt-get update && apt-get install -y --no-install-recommends git; fi
   script:
     - pwsh -NoProfile -File ./pack.ps1
+    - pwsh -NoProfile -File ./scripts/get-version.ps1 > .build/cli-version
   artifacts:
     name: "ldl-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - .dist/$CI_COMMIT_SHA/
+      - .build/cli-version
+    expire_in: 30 days
+
+cli:
+  image: golang:1.26-bookworm
+  needs: [verify]
+  variables:
+    CGO_ENABLED: "0"
+  script:
+    - go vet ./...
+    - go test -cover ./...
+    - |
+      version=$(cat .build/cli-version)
+      test -n "$version"
+      mkdir -p .build/native
+      for os in windows linux darwin; do
+        suffix=""
+        if [ "$os" = windows ]; then suffix=".exe"; fi
+        for arch in amd64 arm64; do
+          GOOS=$os GOARCH=$arch go build -trimpath -buildvcs=false \
+            -ldflags "-s -w -X main.version=$version" -o ".build/native/ldl-$os-$arch$suffix" .
+        done
+      done
+  artifacts:
+    paths:
+      - .build/native/
+    expire_in: 1 day
+
+package:
+  image: node:24-bookworm
+  needs: [verify, cli]
+  script:
+    - |
+      version=$(cat .build/cli-version)
+      dist=".dist/$CI_COMMIT_SHA"
+      node scripts/stage-npm.mjs "$version" .build/native .build/package
+      npm pack ./.build/package --pack-destination "$dist" --ignore-scripts
+      node scripts/test-npm.mjs "$dist/devpossible-ldl-$version.tgz" "$version"
+      cp .build/native/* "$dist/"
+      cd "$dist"
+      sha256sum ldl-windows-* ldl-linux-* ldl-darwin-* *.tgz > CLI-SHA256SUMS
+      sha256sum -c SHA256SUMS CLI-SHA256SUMS
+      node "$CI_PROJECT_DIR/scripts/check-archive.mjs" "devpossible-ldl-$version.tgz"
+  artifacts:
+    name: "ldl-release-$CI_COMMIT_SHORT_SHA"
     paths:
       - .dist/$CI_COMMIT_SHA/
     expire_in: 30 days

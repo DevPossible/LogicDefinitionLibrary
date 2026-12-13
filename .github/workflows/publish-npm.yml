@@ -1,0 +1,89 @@
+name: Publish LDL to npm
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable GitHub release to verify or retry
+        required: true
+      publish:
+        type: boolean
+        description: Publish the verified release to npm
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: npm-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  test:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the release asset on the host
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${RELEASE_TAG#v}"
+          file="devpossible-ldl-$version.tgz"
+          gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease] | any' | grep -Fx false
+          gh release download "$RELEASE_TAG" -p "$file" -p CLI-SHA256SUMS
+          node scripts/check-archive.mjs "$file"
+          node scripts/test-npm.mjs "$file" "$version"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: npm-release
+          path: devpossible-ldl-*.tgz
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: test
+    if: github.event_name == 'release' || (inputs.publish && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish the tested tarball
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${RELEASE_TAG#v}"
+          file="devpossible-ldl-$version.tgz"
+          url="https://registry.npmjs.org/@devpossible%2fldl/$version"
+          status=$(curl -sS -o registry.json -w '%{http_code}' "$url")
+          if [ "$status" = 404 ]; then
+            npm publish "$file" --ignore-scripts --provenance --access public
+          elif [ "$status" = 200 ]; then
+            test "$(node -p 'require("./registry.json").dist.integrity')" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            echo "Identical package already published"
+          else
+            echo "Registry lookup failed with HTTP $status" >&2
+            exit 1
+          fi
