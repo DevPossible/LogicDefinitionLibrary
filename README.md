@@ -33,71 +33,28 @@ and ARM64. The launcher selects the local binary without another download.
 To run without Node.js, choose the matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
 and follow the [verification instructions](docs/cli.md#release-and-recovery).
 
-## Try the discount example
-
-Start in a directory where `pricing` does not yet exist.
-
-```sh
-ldl init --out pricing
-cd pricing
-ldl validate
-ldl plan
-ldl resolve --out selection
-ldl translate
-ldl verify --locked --offline
-```
-
-The sample selects a discount function and its rounding dependency. Review
-the 15 scenarios in `generated/cases.feature`. An agent implements the
-functions and a native runner tests them. The CLI checks the translation.
-
-## Export the skills and draft
-
-Starting with v0.4.0, the standalone executable and npm installation both
-include the skills, draft documents and PowerShell helper. Check `ldl version`
-first. Users of v0.3.x can use the [original pilot downloads](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0).
-
-```sh
-ldl export --list
-ldl export --out ldl-kit
-```
-
-Review `ldl-kit/skills/ldl-extract` or `ldl-kit/skills/ldl-sales-reviews`
-before copying a skill into your agent’s skills directory. Keep its folder
-intact. The draft and examples are under `ldl-kit/docs`. Export writes to a
-new directory and does not install or execute the files.
-
-## Try the sales review pilot
-
-Use PowerShell 7 to run the exported helper offline.
-
-```powershell
-cd ldl-kit
-pwsh -File ./ldl-helper/ldl.ps1 version
-pwsh -File ./ldl-helper/ldl.ps1 plan
-pwsh -File ./ldl-helper/ldl.ps1 translate -OutputDirectory ./review-output
-pwsh -File ./ldl-helper/ldl.ps1 check -OutputDirectory ./review-output
-```
-
-The helper runs the sales review example. The extraction skill asks your
-agent to read existing tests. See the [CLI guide](docs/cli.md) for updates
-and verification limits.
-
 ## Start with a project skill
 
-Install the reviewed skill in the project where your agent will work, then describe
-the outcome you want. Four workflows use three skills. Both extraction paths use
-the same [extraction skill](skills/ldl-extract/SKILL.md).
+Run `ldl init` in your project root and choose the work you want to do.
+LDL installs the matching skill in the detected project agent folders.
+Describe your goal to your agent after installation.
 
-| Goal | Skill and project | Walkthrough |
+| Goal | Noninteractive setup | Skill |
 | --- | --- | --- |
-| Publish new rules | Publisher skill in the library project | [Publish](https://ldlspec.com/#publisher) |
-| Convert existing code to an LDL | Extraction skill in the source library or application | [Extract a library](https://ldlspec.com/#extraction) |
-| Extract or migrate an application | Extraction skill in the original project, then consumer skill in the destination | [Migrate](https://ldlspec.com/#migration) |
-| Use or expose published logic | Library-specific consumer skill in the application | [Consume](https://ldlspec.com/#consumer) |
+| [Publish a library](https://ldlspec.com/#publisher) | `ldl init --workflow publish` | [ldl-publish](skills/ldl-publish/SKILL.md) |
+| [Extract an existing library](https://ldlspec.com/#extraction) | `ldl init --workflow extract` | [ldl-extract](skills/ldl-extract/SKILL.md) |
+| [Migrate an app](https://ldlspec.com/#migration) | `ldl init --workflow migrate` in the original project | [ldl-extract](skills/ldl-extract/SKILL.md) |
+| [Consume an LDL](https://ldlspec.com/#consumer) | `ldl init --workflow consume` in the destination | [ldl-consume](skills/ldl-consume/SKILL.md) |
 
-The publisher skill is a proposal. The repository contains a draft extraction
-skill and a sample sales consumer skill. The steps below describe the intended workflow.
+To add a workflow, run `ldl install --workflow consume`. Select one agent with
+`--agent claude` or let LDL detect all supported folders. With no match,
+interactive setup offers a choice and unattended setup uses `.agents/skills`.
+Existing customizations are preserved. See [agent paths and manual installation](docs/cli.md#project-setup).
+
+The CLI ships only the three general skills. The [discount example](docs/cli.md#run-a-local-example)
+and [PowerShell sales pilot](docs/enterprise.md) live in this repository.
+Use a checkout for those exercises. If you used v0.4.0, replace `ldl init --out`
+with a workflow choice and use `ldl export --out review` for manual skill copies.
 
 For hands-on practice, [create a rewards library](https://ldlspec.com/walkthroughs#create),
 [extract Roman numeral rules from Humanizer](https://ldlspec.com/walkthroughs#extract)
@@ -113,7 +70,7 @@ Install the publisher skill in your library project. Give the agent your policy 
 
 > Create a sales review library. Define what happens when a review is missing or has no note. Draft the tests and show me the release before publishing.
 
-1. **Install the publisher skill.** Add the reviewed publisher skill to the library repository so the agent can guide authoring, testing and release.
+1. **Install the publisher skill.** Run `ldl init --workflow publish` in the library repository.
 2. **Describe the behavior.** Ask the agent to define the review summary. Answer its questions about missing reviews and empty notes.
 3. **Draft the contract.** Name the operation `sales.reviews.summary`. Give each rule a stable ID and specify its inputs, results and errors.
 4. **Declare dependencies and access.** Trace the status and note readers. List required columns, tenant restrictions, pinned dependencies and inherited platform limits.
@@ -133,7 +90,7 @@ See [how to extract test evidence](docs/behavioral-contracts.md).
 
 > Extract the review summary from our sales library. Trace the database reads, write tests for missing reviews and flag any conflicts with our policy. Leave the source intact.
 
-1. **Install the extraction skill.** Add the reviewed `ldl-extract` skill to the existing project. Keep the draft in a separate directory.
+1. **Install the extraction skill.** Run `ldl init --workflow extract` in the existing project. Keep the draft in a separate directory.
 2. **Choose the operation.** Ask the agent to trace the summary at a fixed revision. Identify callers and exclude unrelated features such as editing notes.
 3. **Trace dependencies and effects.** Follow calls through both readers. Record data access, permissions, versions, side effects and any unknown provider behavior.
 4. **Capture observed behavior.** Inventory source tests down to each assertion and parameter row. Replay them and label additional probes separately. Record results, errors and calls in order.
@@ -147,7 +104,7 @@ Install the extraction skill in the original application. Ask the agent to map w
 
 > Map our review dashboard for a new web client. Keep the existing API. Trace sign-in, missing reviews and offline behavior, then show me what we still need to verify.
 
-1. **Install the extraction skill.** Add `ldl-extract` to the source project. Ask the agent for an application profile and a separate coverage report.
+1. **Install the extraction skill.** Run `ldl init --workflow migrate` in the source project. Ask the agent for an application profile and a separate coverage report.
 2. **Inventory the application.** Pin the revision and configuration. List roles, screens, routes, jobs, events, feature flags and recovery paths.
 3. **Trace user journeys.** Follow each action through the UI, API and data layer. Capture loading, success, denial, timeout and recovery.
 4. **Draft the application profile.** Map shared rules, target boundaries, interfaces and permissions. Describe [UX intent](docs/ux-intent.md) for each user-facing surface. Link actions to journeys and Gherkin scenarios to evidence.
@@ -162,18 +119,18 @@ with a draft profile and coverage report.
 
 ## Use an LDL in an application
 
-After installing the library's skill, a developer could give the agent one request.
+After installing the consumer skill, a developer could give the agent one request.
 
 > Review our dashboard against the sales LDL. Show the status and latest note.
 > Update the manifest, check dependencies and adapt the existing code and tests.
 
 The [proposed consumer workflow](https://ldlspec.com/#consumer) has eight steps.
 
-1. **Install the skill.** Add the publisher's reviewed consumer skill to the application repository.
+1. **Install the skill.** Run `ldl init --workflow consume` in the application. Review any library-specific catalog and instructions supplied by the publisher.
 2. **Discover applicable rules.** The agent compares existing code or new requirements with the library catalog.
 3. **Update the manifest.** The agent preserves existing entries and proposes the operations, targets and resource bindings the app needs.
-4. **Generate the Resolved LDL.** The CLI follows the selected operations across pinned libraries and collects their dependencies, rules, tests and constraints for each target.
-5. **Validate compatibility.** The CLI checks platforms, versions and permissions. The agent compares the requirements with installed packages and available resources.
+4. **Generate the Resolved LDL.** For local functions, `ldl resolve` follows the pinned dependencies. Use the PowerShell pilot for the sales example.
+5. **Validate compatibility.** Run `ldl validate` for local function pins. Have the agent check target platforms, installed packages, permissions and available resources.
 6. **Prepare dependencies.** The agent installs or updates approved packages and configures bindings. Recheck the plan and stop on unresolved conflicts.
 7. **Implement or update the code.** The translator derives a brief and Gherkin scenarios from the Resolved LDL. The agent uses both to write native code and test adapters.
 8. **Verify and integrate.** Run the scenarios and application tests, review the diff and commit the approved files. Routine builds check for drift offline without calling an agent.

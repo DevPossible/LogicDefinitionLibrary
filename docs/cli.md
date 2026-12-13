@@ -2,33 +2,73 @@
 
 **LDL-4 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
 
-Start with a question about a one-cent purchase. At 50% off, does the
-customer save zero cents or one? The discount rule calls a rounding rule.
-The CLI shows exactly which version supplies that answer and carries the
-publisher's examples into a native implementation brief.
+## Project setup
 
-## Run a local example
-
-The npm launcher requires Node.js 22 or later. Alternatively, download the
-matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
-and [verify it](#release-and-recovery). Rename it to `ldl` or `ldl.exe` on
-your PATH. On Linux and macOS mark it executable with `chmod +x ldl`.
+Install with Node.js 22 or later, then run the CLI in your project directory.
 
 ```sh
 npm install -g @devpossible/ldl
 ldl version
-ldl init --out pricing
-cd pricing
-ldl validate
-ldl plan
-ldl resolve --out selection
-ldl translate
-ldl verify --locked --offline
+ldl init
 ```
 
-`init` creates a [manifest](examples/discount.consumer.json) named `ldl.json`
-and copies the [discount](examples/discount.ldl.json) and [rounding](examples/round.ldl.json)
-snapshots. There are no network calls. The illustrative examples remain drafts.
+Alternatively, download the matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
+and [verify it](#release-and-recovery). Rename it to `ldl` or `ldl.exe` on
+your PATH. On Linux and macOS mark it executable with `chmod +x ldl`.
+
+Choose a workflow by name or number. Both `init` and `install` use the same
+installer. Use `install` when adding another workflow. Either command accepts
+`--workflow` to skip prompts and `--agent` to select one destination.
+
+| Workflow | Skill | Where to run the command |
+| --- | --- | --- |
+| `publish` | `ldl-publish` | Library project, to turn requirements into reviewed rules and cases |
+| `extract` | `ldl-extract` | Existing library, to characterize its behavior and read source tests |
+| `migrate` | `ldl-extract` | Source app, to map its surfaces, journeys and dependencies |
+| `consume` | `ldl-consume` | Destination project, to implement a reviewed contract |
+
+```sh
+ldl init --workflow extract
+ldl install --workflow publish --agent claude
+```
+
+LDL checks only the current directory. It installs the entire selected skill
+into every matching destination, once per path. No global configuration is changed.
+
+| Existing folder | Explicit agent | Destination |
+| --- | --- | --- |
+| `.agents` or `.codex` | `agents` or `codex` | `.agents/skills` |
+| `.claude` | `claude` | `.claude/skills` |
+| `.github` | `github` | `.github/skills` |
+| `.cursor` | `cursor` | `.cursor/skills` |
+| `.gemini` | `gemini` | `.gemini/skills` |
+
+Without a match, interactive setup offers these destinations. Press Enter
+for `.agents/skills`. With an explicit workflow and no match that default
+is automatic. Review the printed paths. Reopen the agent if it caches skills,
+then describe your goal. Installation creates no sample project or manifest.
+
+An identical skill is left alone. If files differ, are missing or have been
+added, LDL preserves the whole skill and reports a conflict with exit code 1.
+Other detected destinations can still receive the skill. Use
+[manual export](#export-and-update-skills) to compare before merging.
+
+## Run a local example
+
+The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
+and [PowerShell pilot](enterprise.md) stay in the GitHub repository.
+From a checkout, try the one-cent discount. The manifest pins the discount
+function and its rounding dependency. Run these commands from the repository
+root, using fresh output directories.
+
+```sh
+ldl validate --manifest docs/examples/discount.consumer.json
+ldl plan --manifest docs/examples/discount.consumer.json
+ldl resolve --manifest docs/examples/discount.consumer.json --out selection
+ldl translate --manifest docs/examples/discount.consumer.json --out candidate
+ldl verify --manifest docs/examples/discount.consumer.json --out candidate --locked --offline
+```
+
 
 | Command | What to expect |
 | --- | --- |
@@ -83,20 +123,25 @@ Revert the adoption commit to restore the previous snapshot and bindings.
 
 ## Export and update skills
 
-From v0.4.0, `ldl export --list` prints every embedded path without writing
-files. `ldl export --out ldl-kit` unpacks a new directory. Both commands run
-offline. The export includes the draft, examples, `skills/ldl-extract`,
-`skills/ldl-sales-reviews` and `ldl-helper`. The sales skill lists the SHA-256
-of each local bundle file. PowerShell 7 is needed only to run the pilot scripts.
+Run `ldl export --list` to inspect the bundled files. Run `ldl export --out review`
+to create `review/ldl-publish`, `review/ldl-extract` and `review/ldl-consume`.
+Use `--workflow` with either command to select just one skill. Both `migrate`
+and `extract` select `ldl-extract`. Use a new destination and copy the complete
+reviewed folder into your agent’s skills directory.
 
 The CLI does not check GitHub for updates. Compare `ldl version` with the
 [latest release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest).
-For npm, run `npm install -g @devpossible/ldl@latest`. Otherwise verify
-the new executable before replacing it. Export into another fresh directory
-and review the changes, for example with
-`git diff --no-index ldl-kit/skills new-kit/skills`. Update the entire
-reviewed skill directory in your project and retain any local customizations.
-Updating the CLI leaves previously exported files alone.
+To update npm installations, run `npm install -g @devpossible/ldl@latest`.
+Otherwise verify a new standalone executable before replacing the old one.
+Updating the CLI leaves installed skills alone. To review a newer skill, run
+
+```sh
+ldl export --workflow extract --out review
+git diff --no-index .agents/skills/ldl-extract review/ldl-extract
+```
+
+Review any differences and merge the files you want. Keep your customizations
+and a copy of the previous working skill for rollback.
 
 ## Scope and next decisions
 

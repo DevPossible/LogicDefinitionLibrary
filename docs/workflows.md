@@ -22,7 +22,7 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 
 ## Publisher
 
-1. **Install the publisher skill.** Add the proposed skill to the library project.
+1. **Install the publisher skill.** Run `ldl init --workflow publish` in the library project to add [ldl-publish](../skills/ldl-publish/SKILL.md).
 2. **Describe the behavior.** Ask the agent to define discount savings from the
    policy or a reviewed [extraction draft](enterprise.md#extract-an-existing-library).
    Resolve open questions with the rule owner.
@@ -60,6 +60,7 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 ## Extraction paths
 
 Install the [extraction skill](../skills/ldl-extract/SKILL.md) in the source project.
+Use `ldl init --workflow extract` for libraries or `ldl init --workflow migrate` for applications.
 Ask the agent to [convert a library](enterprise.md#extract-an-existing-library)
 or [extract an application](applications.md#extract-and-verify). The former traces
 a public operation. The latter also captures interfaces, journeys, deployment
@@ -72,8 +73,9 @@ that require review before publication.
 The [eight-step workflow](../README.md#use-an-ldl-in-an-application) describes the
 proposed tooling. The [sales example](enterprise.md) exercises a subset in PowerShell.
 
-1. **Install the skill.** Review the library's consumer skill, scripts and pinned
-   source before adding it to the application repository.
+1. **Install the skill.** Use `ldl init --workflow consume` in the destination project.
+   Review any library-specific instructions, scripts and pinned source alongside
+   the [general consumer skill](../skills/ldl-consume/SKILL.md).
 2. **Discover applicable rules.** The agent compares existing code or new requirements
    with the catalog. Inspect the public interface, build entry points, native package
    locks, deployment targets, test runner and existing managed paths.

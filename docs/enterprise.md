@@ -48,7 +48,7 @@ only reveals a procedure call, list the known parameters and record unknown effe
 
 ## Publish and discover
 
-Install the proposed publisher skill in the library project. Ask the agent to
+Run `ldl init --workflow publish` in the library project. Ask the agent to
 work from requirements or a reviewed extraction draft. Keep the complete authored
 library in publisher-controlled Git. The proposed publisher
 build validates rule coverage and resource declarations, runs independent conformance
