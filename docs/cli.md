@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**v0.3.0 · LDL-4 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
+**LDL-4 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
 
 Start with a question about a one-cent purchase. At 50% off, does the
 customer save zero cents or one? The discount rule calls a rounding rule.
@@ -80,6 +80,23 @@ native build and run the actual tests too. Edit one generated scenario and
 repeat verification. It should fail and preserve the edit. Update a rule
 in a separate candidate directory, review the diff and rerun the suite.
 Revert the adoption commit to restore the previous snapshot and bindings.
+
+## Export and update skills
+
+From v0.4.0, `ldl export --list` prints every embedded path without writing
+files. `ldl export --out ldl-kit` unpacks a new directory. Both commands run
+offline. The export includes the draft, examples, `skills/ldl-extract`,
+`skills/ldl-sales-reviews` and `ldl-helper`. The sales skill lists the SHA-256
+of each local bundle file. PowerShell 7 is needed only to run the pilot scripts.
+
+The CLI does not check GitHub for updates. Compare `ldl version` with the
+[latest release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest).
+For npm, run `npm install -g @devpossible/ldl@latest`. Otherwise verify
+the new executable before replacing it. Export into another fresh directory
+and review the changes, for example with
+`git diff --no-index ldl-kit/skills new-kit/skills`. Update the entire
+reviewed skill directory in your project and retain any local customizations.
+Updating the CLI leaves previously exported files alone.
 
 ## Scope and next decisions
 

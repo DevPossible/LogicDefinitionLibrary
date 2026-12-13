@@ -9,7 +9,7 @@ import (
 	"github.com/DevPossible/LogicDefinitionLibrary/src/cli"
 )
 
-//go:embed docs/examples/discount.consumer.json docs/examples/discount.ldl.json docs/examples/round.ldl.json
+//go:embed README.md docs skills/ldl-extract src/ldl.ps1 scripts/reviews.skill.in
 var examples embed.FS
 
 var version = "dev"

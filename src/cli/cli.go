@@ -15,11 +15,13 @@ import (
 
 const usage = `Logic Definition Library · local function drafts
   ldl version
+  ldl export --list | --out NEW_DIRECTORY
   ldl init --out NEW_DIRECTORY
   ldl validate|plan [--manifest ldl.json]
   ldl resolve|translate [--manifest ldl.json] [--out generated]
   ldl check|verify --locked --offline [--manifest ldl.json] [--out generated]
 
+export lists or unpacks the included skills, helper and draft offline.
 init writes an example. resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
@@ -81,7 +83,14 @@ func writeNew(dir string, files output) error {
 		return fmt.Errorf("choose a new directory: %w", err)
 	}
 	for name, data := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), data, 0644); err != nil {
+		if !filepath.IsLocal(name) {
+			return fmt.Errorf("invalid output path %q", name)
+		}
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, data, 0644); err != nil {
 			return err
 		}
 	}
@@ -122,7 +131,11 @@ func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var manifest, out string
+	var list bool
 	switch cmd {
+	case "export":
+		flags.BoolVar(&list, "list", false, "list embedded files")
+		flags.StringVar(&out, "out", "", "new directory for embedded files")
 	case "version", "--version":
 		if len(args) != 1 {
 			return fmt.Errorf("version takes no arguments")
@@ -151,6 +164,9 @@ func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
 	}
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
+	}
+	if cmd == "export" {
+		return exportKit(stdout, samples, version, out, list)
 	}
 	if cmd == "init" {
 		if out == "" {

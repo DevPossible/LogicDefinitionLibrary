@@ -51,14 +51,28 @@ The sample selects a discount function and its rounding dependency. Review
 the 15 scenarios in `generated/cases.feature`. An agent implements the
 functions and a native runner tests them. The CLI checks the translation.
 
+## Export the skills and draft
+
+Starting with v0.4.0, the standalone executable and npm installation both
+include the skills, draft documents and PowerShell helper. Check `ldl version`
+first. Users of v0.3.x can use the [original pilot downloads](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0).
+
+```sh
+ldl export --list
+ldl export --out ldl-kit
+```
+
+Review `ldl-kit/skills/ldl-extract` or `ldl-kit/skills/ldl-sales-reviews`
+before copying a skill into your agent’s skills directory. Keep its folder
+intact. The draft and examples are under `ldl-kit/docs`. Export writes to a
+new directory and does not install or execute the files.
+
 ## Try the sales review pilot
 
-The [pilot downloads](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0)
-offers a cross-platform PowerShell 7 helper, two skills and the draft documents
-as separate downloads. Check the archive against `SHA256SUMS` before unpacking.
-Try the helper offline from the folder containing the extracted `ldl-helper` directory.
+Use PowerShell 7 to run the exported helper offline.
 
 ```powershell
+cd ldl-kit
 pwsh -File ./ldl-helper/ldl.ps1 version
 pwsh -File ./ldl-helper/ldl.ps1 plan
 pwsh -File ./ldl-helper/ldl.ps1 translate -OutputDirectory ./review-output
@@ -66,8 +80,8 @@ pwsh -File ./ldl-helper/ldl.ps1 check -OutputDirectory ./review-output
 ```
 
 The helper runs the sales review example. The extraction skill asks your
-agent to read existing tests. The [release notes](docs/releases/0.3.0.md)
-describe each download and its limits.
+agent to read existing tests. See the [CLI guide](docs/cli.md) for updates
+and verification limits.
 
 ## Start with a project skill
 

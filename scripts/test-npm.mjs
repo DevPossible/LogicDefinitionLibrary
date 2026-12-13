@@ -31,6 +31,13 @@ try {
     ? run(process.execPath, [join(app, pkg.bin.ldl), ...args], status)
     : run(join(cwd, 'node_modules/.bin/ldl'), args, status);
   assert.equal(ldl(['version']).trim(), version);
+  assert.match(ldl(['export', '--list']), /skills\/ldl-extract\/SKILL\.md/);
+  ldl(['export', '--out', 'offline kit']);
+  ldl(['export', '--out', 'offline kit'], 1);
+  const kit = join(cwd, 'offline kit');
+  assert.equal(readFileSync(join(kit, 'ldl-helper/VERSION'), 'utf8'), version);
+  assert.match(readFileSync(join(kit, 'skills/ldl-sales-reviews/SKILL.md'), 'utf8'), /sales\.reviews\.summary/);
+  assert.ok(readFileSync(join(kit, 'docs/design.md')).length);
   ldl(['init', '--out', 'pricing demo']);
   const manifest = ['--manifest', 'pricing demo/ldl.json'];
   assert.match(ldl(['validate', ...manifest]), /2 operations, 15 cases/);

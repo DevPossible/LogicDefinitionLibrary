@@ -23,3 +23,11 @@ separately. The agent reads source tests and writes the implementation.
 
 Read the [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/cli.md)
 for limitations and the separate sales review pilot.
+
+## Use the included skills offline
+
+Run `ldl export --list` to inspect the files and `ldl export --out ldl-kit`
+to unpack the skills, PowerShell helper and draft in a new directory. Review
+the skills under `ldl-kit/skills` before installing them in your project.
+To update, install the latest CLI and export into another new directory.
+Compare the files before replacing your existing skills.
