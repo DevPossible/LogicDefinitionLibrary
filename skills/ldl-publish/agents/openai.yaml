@@ -1,0 +1,4 @@
+interface:
+  display_name: "Publish a Logic Definition Library"
+  short_description: "Draft portable rules and tests for an LDL release"
+  default_prompt: "Use $ldl-publish to turn this policy into a reviewable LDL with rules, cases and dependencies."

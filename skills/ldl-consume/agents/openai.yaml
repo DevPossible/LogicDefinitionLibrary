@@ -1,0 +1,4 @@
+interface:
+  display_name: "Consume a Logic Definition Library"
+  short_description: "Adopt pinned LDL rules and test native implementations"
+  default_prompt: "Use $ldl-consume to select the reviewed LDL operations for this project and implement their native tests."

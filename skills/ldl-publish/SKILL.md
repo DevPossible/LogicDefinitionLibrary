@@ -1,0 +1,52 @@
+---
+name: ldl-publish
+description: Author or revise a Logic Definition Library from policy or a reviewed extraction draft. Use for defining portable rules, tests, dependencies and a versioned LDL release candidate.
+---
+
+# Prepare a Logic Definition Library
+
+Identify the intended consumers, owner, inputs and observable outcomes. Start
+from the user's policy or reviewed extraction. Keep inferred constraints in a
+decision list with their evidence until the owner resolves them. Record the
+difference between draft cases and approved requirements.
+
+## Define behavior
+
+Give each operation, rule and case a stable ID. Specify units, precision,
+rounding, ordering, nullability, validation precedence and the effect of a
+failure. Declare each transitive call and resource permission. For stateful
+flows capture the starting state, ordered observations, retry and recovery.
+For a UI, describe user intent, information, available actions, transitions
+and accessibility needs. Leave platform layout to the implementing agent.
+
+Write a case for every rule. Cover boundaries, competing failures and
+forbidden effects. Trace cases to evidence. If source tests exist, read
+their assertions, fixtures and helpers directly. Explain mismatches and
+missing coverage. Never silently promote observed behavior to policy.
+
+## Check a local pure function
+
+For the CLI subset, write one JSON object per function with `format`
+`ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
+`operation` in the form `name(arg) -> type`, a `rules` map from IDs to
+requirements and a `cases` array. Each case needs `id`, `rule`, `args` and
+exactly one of `result` or `error`. Declare `dependencies` with `id`,
+`version` and `as` and reference each alias in `calls` as `alias.function`.
+Use empty arrays for unused collections, including `requires` and `access`.
+Keep stateful operations and UX descriptions in separate reviewed drafts.
+
+Make an `ldl.json` review manifest with `format` `ldl-consumer-draft/1`,
+`target`, qualified `roots` such as `owner/name@X.Y.Z#function` and
+`sources`. Pin every source with `id`, `version`, relative `path` and the
+lowercase `sha256` of its final bytes. Run `ldl validate` and `ldl plan`.
+Translate into a fresh directory and compare the generated cases with the
+policy. Check native behavior separately. Try a deliberate rule violation
+in an isolated test and confirm the corresponding assertion fails.
+
+## Hand off the candidate
+
+Report changed behavior, compatible targets, remaining decisions, coverage
+and redistribution terms. Include the versioned documents, acceptance
+cases, pins and upgrade or rollback instructions. Exclude private evidence
+and secrets. Respect the project's release approvals and publish only when
+authorized. Preserve published versions and record exactly what was tested.
