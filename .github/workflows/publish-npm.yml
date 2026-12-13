@@ -27,6 +27,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # A release event can check out a peeled commit in place of its signed tag.
+          # Fetch tags from main, verify the original object, then check it out.
+          ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
