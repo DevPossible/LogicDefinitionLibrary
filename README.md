@@ -85,6 +85,14 @@ the same [extraction skill](skills/ldl-extract/SKILL.md).
 The publisher skill is a proposal. The repository contains a draft extraction
 skill and a sample sales consumer skill. The steps below describe the intended workflow.
 
+For hands-on practice, [create a rewards library](https://ldlspec.com/walkthroughs#create),
+[extract Roman numeral rules from Humanizer](https://ldlspec.com/walkthroughs#extract)
+or [port Avalonia’s SimpleToDoList to Go](https://ldlspec.com/walkthroughs#port).
+Each walkthrough starts in VS Code and includes a kit with a worked answer.
+The agent reads upstream tests directly and proposes missing requirements for
+review. The checks replay selected cases. The app exercise distinguishes a
+.NET model reload from a real Go process restart.
+
 ## Publish a library
 
 Install the publisher skill in your library project. Give the agent your policy or a reviewed draft from an existing system.
