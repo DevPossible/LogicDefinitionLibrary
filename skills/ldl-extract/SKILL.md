@@ -35,6 +35,9 @@ Derive cross-target Gherkin cases as well as individual operation cases.
 Report specified and verified coverage separately per variant. Unknown
 behavior, missing bindings or unverified journeys prevent a full parity claim.
 See [the application draft](references/draft.md) for the handoff fields.
+For extracted pure functions with a reviewed local manifest, use
+`ldl explain owner/name` to compare selected dependency paths with the
+source inventory. Account for unselected operations separately.
 
 ## Extract tests directly with the LLM
 

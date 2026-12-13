@@ -39,7 +39,8 @@ Make an `ldl.json` review manifest with `format` `ldl-consumer-draft/1`,
 `target`, qualified `roots` such as `owner/name@X.Y.Z#function` and
 `sources`. Pin every source with `id`, `version`, relative `path` and the
 lowercase `sha256` of its final bytes. Run `ldl validate` and `ldl plan`.
-Translate into a fresh directory and compare the generated cases with the
+Run `ldl explain owner/name` for a shared dependency to identify every
+affected root before revising a rule. Translate into a fresh directory and compare the generated cases with the
 policy. Check native behavior separately. Try a deliberate rule violation
 in an isolated test and confirm the corresponding assertion fails.
 

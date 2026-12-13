@@ -43,8 +43,10 @@ try {
   ldl(['install', '--workflow', 'consume']);
   ldl(['install', '--workflow', 'publish', '--agent', 'github']);
   const custom = join(cwd, '.claude/skills/ldl-consume/SKILL.md');
+  assert.match(ldl(['update', '--skills']), /Current/);
   writeFileSync(custom, 'customized');
   ldl(['init', '--workflow', 'consume'], 1);
+  ldl(['update', '--skills', '--apply'], 1);
   assert.equal(readFileSync(custom, 'utf8'), 'customized');
   assert.match(readFileSync(join(cwd, '.github/skills/ldl-publish/SKILL.md'), 'utf8'), /name: ldl-publish/);
   ldl(['export', '--out', 'offline kit']);
@@ -58,6 +60,7 @@ try {
   const manifest = ['--manifest', resolve('docs/examples/discount.consumer.json')];
   assert.match(ldl(['validate', ...manifest]), /2 operations, 15 cases/);
   assert.equal(JSON.parse(ldl(['plan', ...manifest])).nodes.length, 2);
+  assert.match(ldl(['explain', 'example/round', ...manifest]), /discount -> example\/round@1\.0\.0#nearest/);
   ldl(['translate', ...manifest]);
   ldl(['verify', ...manifest, '--locked', '--offline']);
   appendFileSync(join(cwd, 'generated/cases.feature'), '# drift\n');

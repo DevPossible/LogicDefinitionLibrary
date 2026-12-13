@@ -14,11 +14,14 @@ import (
 )
 
 const usage = `Logic Definition Library · project skills and local function drafts
-  ldl version
+  ldl version [--check]
+  ldl update --check
+  ldl update --skills [--workflow NAME] [--agent AGENT] [--apply]
   ldl init [--workflow NAME] [--agent AGENT]
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl validate|plan [--manifest ldl.json]
+  ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.json]
   ldl resolve|translate [--manifest ldl.json] [--out generated]
   ldl check|verify --locked --offline [--manifest ldl.json] [--out generated]
 
@@ -27,6 +30,9 @@ Workflows: publish, extract, migrate, consume. Omit --workflow for a prompt.
 Agents: agents, codex, claude, github, cursor, gemini. Default: detect all
 project folders, falling back to .agents/skills. Existing edits are preserved.
 export lists or unpacks skills for manual installation.
+update --skills previews offline upgrades. --apply keeps a backup and skips edits.
+Only version --check and update --check contact GitHub for the latest release.
+explain shows the source pin and paths from selected roots to a dependency.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
@@ -126,7 +132,7 @@ func verify(dir string, files output) error {
 	return nil
 }
 
-// Run executes an offline command. No publisher code or agent is invoked.
+// Run contacts GitHub only on an explicit version check.
 func Run(args []string, stdout io.Writer, source fs.FS, version string) error {
 	return runCLI(args, os.Stdin, stdout, source, version)
 }
@@ -139,9 +145,21 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	cmd := args[0]
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	var manifest, out, workflow, agent string
-	var list bool
+	var manifest, out, workflow, agent, query string
+	var list, check, skills, apply bool
+	params := args[1:]
 	switch cmd {
+	case "update":
+		flags.BoolVar(&check, "check", false, "check the latest release")
+		flags.BoolVar(&skills, "skills", false, "compare installed project skills")
+		flags.BoolVar(&apply, "apply", false, "apply safe skill upgrades")
+		flags.StringVar(&workflow, "workflow", "", "project workflow")
+		flags.StringVar(&agent, "agent", "", "project agent")
+	case "explain":
+		flags.StringVar(&manifest, "manifest", "ldl.json", "local manifest")
+		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
+			query, params = params[0], params[1:]
+		}
 	case "init", "install":
 		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.StringVar(&agent, "agent", "", "project agent")
@@ -150,11 +168,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.BoolVar(&list, "list", false, "list embedded files")
 		flags.StringVar(&out, "out", "", "new directory for embedded files")
 	case "version", "--version":
-		if len(args) != 1 {
-			return fmt.Errorf("version takes no arguments")
-		}
-		_, err := fmt.Fprintln(stdout, version)
-		return err
+		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
 		flags.StringVar(&manifest, "manifest", "ldl.json", "local manifest")
 		if cmd != "plan" && cmd != "validate" {
@@ -167,14 +181,34 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	default:
 		return fmt.Errorf("unknown command %q, see ldl help", cmd)
 	}
-	if err := flags.Parse(args[1:]); err != nil {
+	if err := flags.Parse(params); err != nil {
 		if err == flag.ErrHelp {
 			_, err = io.WriteString(stdout, usage)
 		}
 		return err
 	}
-	if flags.NArg() != 0 {
+	if cmd == "explain" && query == "" && flags.NArg() == 1 {
+		query = flags.Arg(0)
+	} else if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
+	}
+	if cmd == "explain" && query == "" {
+		return fmt.Errorf("explain requires owner/name, owner/name@version or owner/name@version#operation")
+	}
+	if cmd == "update" {
+		if check == skills || check && (apply || agent != "" || workflow != "") {
+			return fmt.Errorf("choose update --check or update --skills [--workflow NAME] [--agent AGENT] [--apply]")
+		}
+		if skills {
+			return updateSkills(stdout, source, workflow, agent, apply, releasedSkills)
+		}
+	}
+	if check {
+		return checkRelease(stdout, version, githubClient)
+	}
+	if cmd == "version" || cmd == "--version" {
+		_, err := fmt.Fprintln(stdout, version)
+		return err
 	}
 	if cmd == "export" {
 		return exportSkills(stdout, source, workflow, out, list)
@@ -187,6 +221,8 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	}
 	switch cmd {
+	case "explain":
+		return g.explain(stdout, query)
 	case "plan":
 		_, err = stdout.Write(encode(g))
 		return err

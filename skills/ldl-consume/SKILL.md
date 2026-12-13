@@ -24,7 +24,9 @@ in `owner/name@X.Y.Z#function` form and `sources` listing `id`, `version`,
 relative `path` and lowercase `sha256` for each snapshot. Compute hashes
 from the reviewed bytes. Never repair a mismatch by blindly changing a pin.
 
-Run `ldl validate` and inspect `ldl plan`. Use `ldl translate --out candidate`
+Run `ldl validate` and inspect `ldl plan`. Use `ldl explain owner/name`
+to trace a dependency to all selected roots before changing its pin.
+Use `ldl translate --out candidate`
 in a fresh directory. Review `ldl.lock.json`, `resolved.json`,
 `implementation.md` and `cases.feature` against the requested roots and
 source evidence. For stateful or application profiles, use the reviewed

@@ -1,0 +1,135 @@
+package cli
+
+import (
+	"fmt"
+	"io"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+// Only fingerprints from reviewed releases can authorize replacing a skill.
+// Never trust a receipt supplied by the project itself.
+var releasedSkills = map[string]string{
+	"5b414d12c863dcdbc3aaa33b8780d1f167880a8df1c7004fcf5aeab3d94166e3": "ldl-consume",
+	"3ecf3e7995ee4aefc0238c7e6fc6b8cc2d72925b371c94848671a3c252712e3c": "ldl-extract",
+	"d430dd12875cc44e46cf8cdb0eb9d4b76da086be81b75b95110a290d995e8b12": "ldl-publish",
+}
+
+func fingerprint(files output) string {
+	var lines strings.Builder
+	for _, path := range slices.Sorted(maps.Keys(files)) {
+		fmt.Fprintf(&lines, "%s  %s\n", digest(files[path]), path)
+	}
+	return digest([]byte(lines.String()))
+}
+
+func installedFingerprint(dir string) (string, error) {
+	files := output{}
+	err := fs.WalkDir(os.DirFS(dir), ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		if !entry.Type().IsRegular() || strings.ContainsAny(path, "\r\n") {
+			return fmt.Errorf("unsupported file %s", path)
+		}
+		files[path], err = os.ReadFile(filepath.Join(dir, path))
+		return err
+	})
+	if err != nil {
+		return "", err
+	}
+	return fingerprint(files), nil
+}
+
+func updateSkills(out io.Writer, source fs.FS, workflow, agent string, apply bool, known map[string]string) error {
+	names, err := skillNames(workflow)
+	if err != nil {
+		return err
+	}
+	folders, err := destinations(agent)
+	if err != nil {
+		return err
+	}
+	found, conflicts := false, false
+	for _, root := range folders {
+		parent := filepath.Join(root, "skills")
+		for _, path := range []string{root, parent} {
+			if _, err := directoryExists(path); err != nil {
+				return err
+			}
+		}
+		for _, name := range names {
+			dir := filepath.Join(parent, name)
+			exists, err := directoryExists(dir)
+			if err != nil {
+				return err
+			}
+			if !exists {
+				continue
+			}
+			found = true
+			files, err := skillFiles(source, name)
+			if err != nil {
+				return err
+			}
+			old, err := installedFingerprint(dir)
+			switch {
+			case err == nil && old == fingerprint(files):
+				fmt.Fprintln(out, "Current", dir)
+			case err != nil || known[old] != name:
+				fmt.Fprintln(out, "Preserved local or unrecognized skill", dir)
+				conflicts = true
+			case !apply:
+				fmt.Fprintln(out, "Would update", dir)
+			default:
+				backup, err := replaceSkill(root, dir, old, files)
+				if err != nil {
+					return err
+				}
+				fmt.Fprintf(out, "Updated %s (backup %s)\n", dir, backup)
+			}
+		}
+	}
+	if !found {
+		fmt.Fprintln(out, "No matching installed skills. Use ldl install to add a workflow.")
+	}
+	if conflicts {
+		return fmt.Errorf("compare preserved folders with ldl export --out NEW_DIRECTORY")
+	}
+	return nil
+}
+
+func replaceSkill(root, dir, old string, files output) (string, error) {
+	// Keep backups outside the agent's skills search path, on the same volume.
+	work, err := os.MkdirTemp(root, ".ldl-backup-")
+	if err != nil {
+		return "", err
+	}
+	candidate := filepath.Join(work, "candidate")
+	backup := filepath.Join(work, filepath.Base(dir))
+	if err := writeNew(candidate, files); err != nil {
+		return "", err
+	}
+	if err := os.Rename(dir, backup); err != nil {
+		return "", err
+	}
+	// Recheck the moved directory to catch edits made while staging.
+	actual, err := installedFingerprint(backup)
+	if err == nil && actual != old {
+		err = fmt.Errorf("local changes detected during update")
+	}
+	if err == nil {
+		err = os.Rename(candidate, dir)
+	}
+	if err != nil {
+		if rollback := os.Rename(backup, dir); rollback != nil {
+			return "", fmt.Errorf("restore %s from %s: %w", dir, backup, rollback)
+		}
+		return "", err
+	}
+	return backup, nil
+}

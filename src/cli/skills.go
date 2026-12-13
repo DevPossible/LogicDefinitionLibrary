@@ -2,7 +2,6 @@ package cli
 
 import (
 	"bufio"
-	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -77,17 +76,24 @@ func skillFiles(source fs.FS, skill string) (output, error) {
 	return files, nil
 }
 
+func skillNames(workflow string) ([]string, error) {
+	if workflow == "" {
+		return []string{"ldl-consume", "ldl-extract", "ldl-publish"}, nil
+	}
+	name, err := skillName(workflow)
+	if err != nil {
+		return nil, err
+	}
+	return []string{name}, nil
+}
+
 func exportSkills(stdout io.Writer, source fs.FS, workflow, dir string, list bool) error {
 	if list == (dir != "") {
 		return fmt.Errorf("export requires either --list or --out NEW_DIRECTORY")
 	}
-	names := []string{"ldl-consume", "ldl-extract", "ldl-publish"}
-	if workflow != "" {
-		name, err := skillName(workflow)
-		if err != nil {
-			return err
-		}
-		names = []string{name}
+	names, err := skillNames(workflow)
+	if err != nil {
+		return err
 	}
 	files := output{}
 	for _, name := range names {
@@ -224,21 +230,6 @@ func installSkills(stdin io.Reader, stdout io.Writer, source fs.FS, workflow, ag
 }
 
 func sameSkill(dir string, files output) bool {
-	count := 0
-	err := fs.WalkDir(os.DirFS(dir), ".", func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() {
-			return err
-		}
-		expected, ok := files[path]
-		if !ok || !entry.Type().IsRegular() {
-			return fs.ErrInvalid
-		}
-		data, err := os.ReadFile(filepath.Join(dir, path))
-		if err != nil || !bytes.Equal(expected, data) {
-			return fs.ErrInvalid
-		}
-		count++
-		return nil
-	})
-	return err == nil && count == len(files)
+	actual, err := installedFingerprint(dir)
+	return err == nil && actual == fingerprint(files)
 }
