@@ -1,15 +1,15 @@
 // Exercise the exact packed npm artifact in an empty consumer project.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const [archive, version] = process.argv.slice(2);
 const cwd = mkdtempSync(join(tmpdir(), 'ldl npm '));
 const app = join(cwd, 'node_modules', '@devpossible', 'ldl');
-function run(program, args, expected = 0) {
-  const result = spawnSync(program, args, { cwd, encoding: 'utf8' });
+function run(program, args, expected = 0, input = '') {
+  const result = spawnSync(program, args, { cwd, encoding: 'utf8', input });
   if (result.error) throw result.error;
   assert.equal(result.status, expected, result.stdout + result.stderr);
   return result.stdout;
@@ -27,19 +27,35 @@ try {
   const pkg = JSON.parse(readFileSync(join(app, 'package.json')));
   assert.equal(pkg.name, '@devpossible/ldl');
   assert.equal(pkg.version, version);
-  const ldl = (args, status) => process.platform === 'win32'
-    ? run(process.execPath, [join(app, pkg.bin.ldl), ...args], status)
-    : run(join(cwd, 'node_modules/.bin/ldl'), args, status);
+  const ldl = (args, status, input) => process.platform === 'win32'
+    ? run(process.execPath, [join(app, pkg.bin.ldl), ...args], status, input)
+    : run(join(cwd, 'node_modules/.bin/ldl'), args, status, input);
   assert.equal(ldl(['version']).trim(), version);
-  assert.match(ldl(['export', '--list']), /skills\/ldl-extract\/SKILL\.md/);
+  const paths = ldl(['export', '--list']).trim().split('\n');
+  assert.equal(paths.length, 7);
+  const skills = ['ldl-consume', 'ldl-extract', 'ldl-publish'];
+  assert.deepEqual(paths.filter(path => path.endsWith('/SKILL.md')), skills.map(name => name + '/SKILL.md'));
+  const before = readdirSync(cwd);
+  assert.match(ldl(['init'], 0, 'extract\n\n'), /Installed/);
+  assert.deepEqual(readdirSync(cwd).filter(path => !before.includes(path)), ['.agents']);
+  assert.match(ldl(['install', '--workflow', 'migrate']), /Already installed/);
+  mkdirSync(join(cwd, '.claude'));
+  ldl(['install', '--workflow', 'consume']);
+  ldl(['install', '--workflow', 'publish', '--agent', 'github']);
+  const custom = join(cwd, '.claude/skills/ldl-consume/SKILL.md');
+  writeFileSync(custom, 'customized');
+  ldl(['init', '--workflow', 'consume'], 1);
+  assert.equal(readFileSync(custom, 'utf8'), 'customized');
+  assert.match(readFileSync(join(cwd, '.github/skills/ldl-publish/SKILL.md'), 'utf8'), /name: ldl-publish/);
   ldl(['export', '--out', 'offline kit']);
   ldl(['export', '--out', 'offline kit'], 1);
   const kit = join(cwd, 'offline kit');
-  assert.equal(readFileSync(join(kit, 'ldl-helper/VERSION'), 'utf8'), version);
-  assert.match(readFileSync(join(kit, 'skills/ldl-sales-reviews/SKILL.md'), 'utf8'), /sales\.reviews\.summary/);
-  assert.ok(readFileSync(join(kit, 'docs/design.md')).length);
-  ldl(['init', '--out', 'pricing demo']);
-  const manifest = ['--manifest', 'pricing demo/ldl.json'];
+  assert.deepEqual(readdirSync(kit).sort(), skills);
+  for (const path of paths) {
+    assert.deepEqual(readFileSync(join(kit, path)), readFileSync(new URL('../skills/' + path, import.meta.url)));
+  }
+  // Test fixtures stay in the repository, outside the tarball and the executable.
+  const manifest = ['--manifest', resolve('docs/examples/discount.consumer.json')];
   assert.match(ldl(['validate', ...manifest]), /2 operations, 15 cases/);
   assert.equal(JSON.parse(ldl(['plan', ...manifest])).nodes.length, 2);
   ldl(['translate', ...manifest]);

@@ -1,33 +1,31 @@
 # @devpossible/ldl
 
-The [Logic Definition Library](https://ldlspec.com/) command line for local,
-single-function drafts. Requires Node.js 22 or later for the launcher. The
-package includes standalone Go binaries for Windows, Linux and macOS on x64
-and arm64. No install scripts or runtime downloads.
+Install the [Logic Definition Library](https://ldlspec.com/cli) CLI with
+Node.js 22 or later. Run it from your project root.
 
 ```sh
 npm install -g @devpossible/ldl
-ldl init --out pricing
-cd pricing
-ldl validate
-ldl plan
-ldl translate
-ldl verify --locked --offline
+ldl version
+ldl init
 ```
 
-The starter contains a discount rule and its rounding dependency. Expect two
-operations and 15 cases. Review the lock, selected documents, implementation
-brief and Gherkin under `generated/`. Use a fresh directory for each translation.
-Verification compares those files with local pins. Run native behavior tests
-separately. The agent reads source tests and writes the implementation.
+Choose `publish` to author a library, `extract` to convert existing logic,
+`migrate` to characterize an application or `consume` to adopt a library.
+LDL installs the selected skill in detected project agent folders. If none
+exist, choose an agent or press Enter for `.agents/skills`.
 
-Read the [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/cli.md)
-for limitations and the separate sales review pilot.
+```sh
+ldl init --workflow extract
+ldl install --workflow consume --agent claude
+ldl export --list
+ldl export --workflow publish --out review
+```
 
-## Use the included skills offline
+Use `--workflow` to skip prompts. An existing custom skill is preserved.
+Compare it with a manual export before updating. Restart your agent if needed
+and describe the outcome you want. Migration and extraction share one skill.
 
-Run `ldl export --list` to inspect the files and `ldl export --out ldl-kit`
-to unpack the skills, PowerShell helper and draft in a new directory. Review
-the skills under `ldl-kit/skills` before installing them in your project.
-To update, install the latest CLI and export into another new directory.
-Compare the files before replacing your existing skills.
+The package includes the Go CLI for Windows, Linux and macOS on x64 and
+ARM64. No install scripts or runtime downloads are required. The
+[examples and sales pilot](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
+stay in the source repository.

@@ -38,7 +38,16 @@ func read(t *testing.T, path string) []byte {
 func fixture(t *testing.T) string {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), "sample with spaces")
-	run(t, "", "init", "--out", dir)
+	if err := os.Mkdir(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"discount.consumer.json", "discount.ldl.json", "round.ldl.json"} {
+		data := read(t, filepath.Join("../../docs/examples", file))
+		if file == "discount.consumer.json" {
+			file = "ldl.json"
+		}
+		write(t, filepath.Join(dir, file), data)
+	}
 	return dir
 }
 
@@ -47,11 +56,10 @@ func TestCommands(t *testing.T) {
 		t.Fatal("unexpected help or version")
 	}
 	run(t, "unknown", "unknown")
-	run(t, "requires", "init")
 	run(t, "flag", "validate", "--bogus")
 	run(t, "unexpected", "plan", "m")
 	dir := fixture(t)
-	run(t, "new directory", "init", "--out", dir)
+	run(t, "flag", "init", "--out", dir)
 	m := filepath.Join(dir, "ldl.json")
 	out := filepath.Join(dir, "generated")
 	if !strings.Contains(run(t, "", "validate", "--manifest", m), "15 cases") {

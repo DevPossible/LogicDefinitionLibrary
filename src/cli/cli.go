@@ -13,16 +13,21 @@ import (
 	"strings"
 )
 
-const usage = `Logic Definition Library · local function drafts
+const usage = `Logic Definition Library · project skills and local function drafts
   ldl version
-  ldl export --list | --out NEW_DIRECTORY
-  ldl init --out NEW_DIRECTORY
+  ldl init [--workflow NAME] [--agent AGENT]
+  ldl install [--workflow NAME] [--agent AGENT]
+  ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl validate|plan [--manifest ldl.json]
   ldl resolve|translate [--manifest ldl.json] [--out generated]
   ldl check|verify --locked --offline [--manifest ldl.json] [--out generated]
 
-export lists or unpacks the included skills, helper and draft offline.
-init writes an example. resolve writes a lock and selected documents.
+Run init in the project root. Use install to add another workflow.
+Workflows: publish, extract, migrate, consume. Omit --workflow for a prompt.
+Agents: agents, codex, claude, github, cursor, gemini. Default: detect all
+project folders, falling back to .agents/skills. Existing edits are preserved.
+export lists or unpacks skills for manual installation.
+resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
 `
@@ -122,7 +127,11 @@ func verify(dir string, files output) error {
 }
 
 // Run executes an offline command. No publisher code or agent is invoked.
-func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
+func Run(args []string, stdout io.Writer, source fs.FS, version string) error {
+	return runCLI(args, os.Stdin, stdout, source, version)
+}
+
+func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, version string) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		_, err := io.WriteString(stdout, usage)
 		return err
@@ -130,10 +139,14 @@ func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
 	cmd := args[0]
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	var manifest, out string
+	var manifest, out, workflow, agent string
 	var list bool
 	switch cmd {
+	case "init", "install":
+		flags.StringVar(&workflow, "workflow", "", "project workflow")
+		flags.StringVar(&agent, "agent", "", "project agent")
 	case "export":
+		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.BoolVar(&list, "list", false, "list embedded files")
 		flags.StringVar(&out, "out", "", "new directory for embedded files")
 	case "version", "--version":
@@ -142,8 +155,6 @@ func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
 		}
 		_, err := fmt.Fprintln(stdout, version)
 		return err
-	case "init":
-		flags.StringVar(&out, "out", "", "new sample directory")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
 		flags.StringVar(&manifest, "manifest", "ldl.json", "local manifest")
 		if cmd != "plan" && cmd != "validate" {
@@ -166,24 +177,10 @@ func Run(args []string, stdout io.Writer, samples fs.FS, version string) error {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	}
 	if cmd == "export" {
-		return exportKit(stdout, samples, version, out, list)
+		return exportSkills(stdout, source, workflow, out, list)
 	}
-	if cmd == "init" {
-		if out == "" {
-			return fmt.Errorf("init requires --out NEW_DIRECTORY")
-		}
-		files := output{}
-		for _, name := range []string{"discount.consumer.json", "discount.ldl.json", "round.ldl.json"} {
-			data, err := fs.ReadFile(samples, "docs/examples/"+name)
-			if err != nil {
-				return err
-			}
-			if name == "discount.consumer.json" {
-				name = "ldl.json"
-			}
-			files[name] = data
-		}
-		return writeNew(out, files)
+	if cmd == "init" || cmd == "install" {
+		return installSkills(stdin, stdout, source, workflow, agent)
 	}
 	g, err := resolve(manifest)
 	if err != nil {
