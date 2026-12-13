@@ -5,8 +5,8 @@ version: 1
 scope: project
 targets: [codex]
 stack:
-  description: Logic Definition Library specification and illustrative test vectors
-  languages: [Markdown, JSON, PowerShell]
+  description: Logic Definition Library specification, Go CLI, npm launcher and PowerShell pilot
+  languages: [Markdown, JSON, Go, JavaScript, PowerShell]
   platforms: [Windows, Linux, macOS]
   containers: false
 tools:

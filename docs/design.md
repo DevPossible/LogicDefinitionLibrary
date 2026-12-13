@@ -121,6 +121,8 @@ binding and hook, and generates code within a staging area. The **runner** invok
 consumer-approved native adapter with data and compares its observed results with the
 locked cases. A model cannot grade its own output or relax the expected results.
 [Decision 0003](decisions/0003-tooling.md) specifies the boundary.
+The [Go CLI](cli.md) implements the local function subset.
+[Decision 0017](decisions/0017-go-cli.md) explains distribution and the remaining gaps.
 [The walkthrough](workflows.md) describes what each role does on failure.
 
 ## Resolve once per target

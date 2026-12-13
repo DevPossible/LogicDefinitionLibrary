@@ -15,11 +15,31 @@ change produces an identifiable upgrade in each affected repository.
 **Working proposal, 12 December 2026.** Read the [public draft](https://ldlspec.com/spec),
 try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
-There is no production registry or general-purpose CLI.
+The [Go CLI](docs/cli.md) supports pinned local functions. A production LDL
+registry and general application resolver remain proposals.
 
-## Get the pilot
+## Try the CLI
 
-The [v0.2.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.2.0)
+Install the [v0.3.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0)
+as a standalone executable or use npm with Node.js 22 or later.
+
+```sh
+npm install -g @devpossible/ldl@0.3.0
+ldl init --out pricing
+cd pricing
+ldl validate
+ldl plan
+ldl translate
+ldl verify --locked --offline
+```
+
+The sample selects a discount function and its rounding dependency. Review
+the 15 scenarios in `generated/cases.feature`. An agent implements the
+functions and a native runner tests them. The CLI checks the translation.
+
+## Try the sales review pilot
+
+The [pilot downloads](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0)
 offers a cross-platform PowerShell 7 helper, two skills and the draft documents
 as separate downloads. Check the archive against `SHA256SUMS` before unpacking.
 Try the helper offline from the folder containing the extracted `ldl-helper` directory.
@@ -32,7 +52,7 @@ pwsh -File ./ldl-helper/ldl.ps1 check -OutputDirectory ./review-output
 ```
 
 The helper runs the sales review example. The extraction skill asks your
-agent to read existing tests. The [release notes](docs/releases/0.2.0.md)
+agent to read existing tests. The [release notes](docs/releases/0.3.0.md)
 describe each download and its limits.
 
 ## Start with a project skill

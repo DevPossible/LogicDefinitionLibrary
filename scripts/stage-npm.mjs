@@ -2,6 +2,9 @@ import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 
 const [version, binaries, dest] = process.argv.slice(2);
+if (process.platform === 'win32') {
+  throw new Error('Stage the release on Linux to preserve Unix executable permissions in npm pack.');
+}
 if (!/^\d+\.\d+\.\d+$/.test(version) || !binaries || !dest) {
   throw new Error('Expected a release version, binary directory and new staging directory');
 }

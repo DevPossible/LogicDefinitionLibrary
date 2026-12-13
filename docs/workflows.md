@@ -2,8 +2,9 @@
 
 [Working specification](https://ldlspec.com/spec) · [Guides](https://ldlspec.com/guides)
 
-This is a proposed workflow for [the architecture](design.md). LDL CLI names below
-are sketches. The [enterprise walkthrough](enterprise.md) runs the PowerShell example.
+This is a proposed workflow for [the architecture](design.md). The [Go CLI](cli.md)
+runs the pure function subset today. The [enterprise walkthrough](enterprise.md)
+runs the PowerShell sales example. Native receipts and compatibility checks are future work.
 
 ## When a library contains several definitions
 

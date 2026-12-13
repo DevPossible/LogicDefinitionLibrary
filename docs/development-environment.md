@@ -52,10 +52,13 @@ Use `./scripts/get-version.ps1 -Verbose` to check the candidate. Write release
 notes in `docs/releases/<version>.md`. GitLab fetches full history and runs
 `./pack.ps1`. The verify job produces four ZIPs and `SHA256SUMS` inside
 `.dist/<commit>/`. The ZIP names carry the version. The directory identifies
-the build. Example pins, schema revisions and the website have separate lifecycles.
+the build. The `cli` job runs Go vet and tests, then cross-compiles the binaries.
+The Linux `package` job stages them with Node.js 24, tests the npm tarball
+offline and collects both sets of downloads. Use the [CLI release procedure](cli.md#release-and-recovery).
+Example pins, schema revisions and the website have separate lifecycles.
 
 After approval, tag the verified commit on GitLab with the calculated version
-prefixed by `v`. Check the mirror and tag pipeline. Download that job's artifacts
+prefixed by `v`. Check the mirror and tag pipeline. Download the `package` job's artifacts
 once and use `./scripts/Test-Release.ps1 -Directory <folder> -Version <version>`
 to check the exact files on another platform. Publish those bytes and the notes
 to the GitLab and GitHub releases. Compare both downloads to the CI hashes.
