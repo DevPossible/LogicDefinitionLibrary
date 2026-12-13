@@ -48,7 +48,9 @@ jobs:
             v0.2.0) expected=80e9505060e669e617976724249c249c0339e6a4a1dd0ec69dcc275865341b08 ;;
             v0.3.0) expected=063bfae4aa54cacc18ec854d843629f81cbe40c107fd1d2b0de3055f983a82b8 ;;
             *)
-              git -c gpg.ssh.allowedSignersFile="$PWD/.github/release-signers" verify-tag "$RELEASE_TAG"
+              signers=ci-release-signers
+              case "$RELEASE_TAG" in v0.3.1|v0.4.0|v0.5.0) signers=release-signers ;; esac
+              git -c gpg.ssh.allowedSignersFile="$PWD/.github/$signers" verify-tag "$RELEASE_TAG"
               git checkout --detach "refs/tags/$RELEASE_TAG"
               test "$(ls -A assets | wc -l)" -eq 6
               version="${RELEASE_TAG#v}"
