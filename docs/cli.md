@@ -9,14 +9,13 @@ publisher's examples into a native implementation brief.
 
 ## Run a local example
 
-Download the matching executable from the [release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0)
-and check it against `CLI-SHA256SUMS`. Rename it to `ldl` or `ldl.exe` on
+The npm launcher requires Node.js 22 or later. Alternatively, download the
+matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
+and [verify it](#release-and-recovery). Rename it to `ldl` or `ldl.exe` on
 your PATH. On Linux and macOS mark it executable with `chmod +x ldl`.
-Alternatively, install the release tarball with `npm install -g ./devpossible-ldl-0.3.0.tgz`
-or use the registry command below. The npm launcher needs Node.js 22 or later.
 
 ```sh
-npm install -g @devpossible/ldl@0.3.0
+npm install -g @devpossible/ldl
 ldl version
 ldl init --out pricing
 cd pricing
@@ -106,11 +105,24 @@ Commit version feeds the Go executable and npm metadata. The source package
 version is a staging placeholder. The release job stages on Linux to preserve
 Unix execute bits.
 
-Attach the GitLab tag pipeline's `package` artifacts to the GitHub release
-before publishing it. Include all six executables, the npm tarball,
-`CLI-SHA256SUMS`, four ZIPs and `SHA256SUMS`. The [GitHub workflow](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/.github/workflows/publish-npm.yml)
-tests the tarball on Windows, Linux and macOS. Stable releases publish that
-same tarball through npm trusted publishing. Prereleases are excluded.
+Use the GitHub CLI to verify a download before running it. Substitute the
+actual filename for your platform.
+
+```sh
+gh attestation verify ldl-linux-amd64 --repo DevPossible/LogicDefinitionLibrary --signer-workflow DevPossible/LogicDefinitionLibrary/.github/workflows/publish-npm.yml
+```
+
+For new releases, sign the tag with the release SSH key. Include a
+`Release-SHA256: <digest>` line in the tag message. Calculate the digest
+in a directory containing only the six executables and the npm tarball
+from the same tested pipeline with `LC_ALL=C bash -c 'sha256sum -- * | sha256sum'`.
+Attach only the six executables to GitHub. The [release workflow](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/.github/workflows/publish-npm.yml)
+checks the tag, packs the same binaries on Linux and verifies all seven
+files against the signed digest. It signs the downloads with Sigstore
+through GitHub attestations. The two older tags use reviewed file digests
+for retrospective attestations. Their original tags remain unchanged.
+Stable releases test the tarball on Windows, Linux and macOS before npm
+trusted publishing with provenance.
 
 The first package version requires an authorized npm maintainer. Publish
 the verified tarball once, then run `npm trust github @devpossible/ldl --repo DevPossible/LogicDefinitionLibrary --file publish-npm.yml --allow-publish --yes`.

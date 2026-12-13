@@ -57,11 +57,12 @@ The Linux `package` job stages them with Node.js 24, tests the npm tarball
 offline and collects both sets of downloads. Use the [CLI release procedure](cli.md#release-and-recovery).
 Example pins, schema revisions and the website have separate lifecycles.
 
-After approval, tag the verified commit on GitLab with the calculated version
-prefixed by `v`. Check the mirror and tag pipeline. Download the `package` job's artifacts
-once and use `./scripts/Test-Release.ps1 -Directory <folder> -Version <version>`
-to check the exact files on another platform. Publish those bytes and the notes
-to the GitLab and GitHub releases. Compare both downloads to the CI hashes.
+After approval, download the verified main pipeline's `package` artifacts.
+Use `./scripts/Test-Release.ps1 -Directory <folder> -Version <version>` to check
+the internal archives. Follow the [signing procedure](cli.md#release-and-recovery)
+for the version prefixed by `v`. Push the signed tag to GitLab and check the mirror
+and tag pipeline. Publish the six CLI executables and release notes. Check the
+downloaded bytes against CI and verify the GitHub attestations and npm integrity.
 Never move a published tag. Restore an earlier verified bundle for rollback.
 
 ## Verify the public mirror

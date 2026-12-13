@@ -21,8 +21,68 @@ env:
   RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
+  prepare:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the release and prepare the private npm artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft | grep -Fx false
+          gh release download "$RELEASE_TAG" --dir assets
+          export LC_ALL=C
+          case "$RELEASE_TAG" in
+            v0.2.0) expected=80e9505060e669e617976724249c249c0339e6a4a1dd0ec69dcc275865341b08 ;;
+            v0.3.0) expected=063bfae4aa54cacc18ec854d843629f81cbe40c107fd1d2b0de3055f983a82b8 ;;
+            *)
+              git -c gpg.ssh.allowedSignersFile="$PWD/.github/release-signers" verify-tag "$RELEASE_TAG"
+              git checkout --detach "refs/tags/$RELEASE_TAG"
+              test "$(ls -A assets | wc -l)" -eq 6
+              version="${RELEASE_TAG#v}"
+              node scripts/stage-npm.mjs "$version" assets package
+              npm pack ./package --ignore-scripts --pack-destination assets
+              expected=$(git cat-file tag "$RELEASE_TAG" | sed -n 's/^Release-SHA256: //p')
+              ;;
+          esac
+          actual=$(cd assets && sha256sum -- * | sha256sum | cut -d' ' -f1)
+          test "$actual" = "$expected" || { echo "Release digest mismatch" >&2; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-release
+          path: assets/*
+          if-no-files-found: error
+          retention-days: 7
+  sign:
+    needs: prepare
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-release
+          path: assets
+      - name: Sign all verified files with Sigstore
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: assets/*
   test:
-    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    needs: prepare
+    if: (github.event.release.tag_name || inputs.tag) != 'v0.2.0'
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -35,6 +95,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-release
       - name: Check the release asset on the host
         shell: bash
         env:
@@ -45,19 +108,10 @@ jobs:
           version="${RELEASE_TAG#v}"
           file="devpossible-ldl-$version.tgz"
           gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease] | any' | grep -Fx false
-          gh release download "$RELEASE_TAG" -p "$file" -p CLI-SHA256SUMS
-          node scripts/check-archive.mjs "$file"
           node scripts/test-npm.mjs "$file" "$version"
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux'
-        with:
-          name: npm-release
-          path: devpossible-ldl-*.tgz
-          if-no-files-found: error
-          retention-days: 7
   publish:
-    needs: test
-    if: github.event_name == 'release' || (inputs.publish && github.ref == 'refs/heads/main')
+    needs: [sign, test]
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || (inputs.publish && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -65,7 +119,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: npm-release
+          name: checked-release
       - uses: actions/setup-node@v4
         with:
           node-version: 24

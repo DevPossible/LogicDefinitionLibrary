@@ -18,17 +18,31 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 The [Go CLI](docs/cli.md) supports pinned local functions. A production LDL
 registry and general application resolver remain proposals.
 
-## Try the CLI
+## Install the CLI with npm
 
-Install the [v0.3.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.3.0)
-as a standalone executable or use npm with Node.js 22 or later.
+With Node.js 22 or later, install [@devpossible/ldl](https://www.npmjs.com/package/@devpossible/ldl)
+and check the installed version.
 
 ```sh
-npm install -g @devpossible/ldl@0.3.0
+npm install -g @devpossible/ldl
+ldl version
+```
+
+The package includes the Go executables for Windows, Linux and macOS on x64
+and ARM64. The launcher selects the local binary without another download.
+To run without Node.js, choose the matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
+and follow the [verification instructions](docs/cli.md#release-and-recovery).
+
+## Try the discount example
+
+Start in a directory where `pricing` does not yet exist.
+
+```sh
 ldl init --out pricing
 cd pricing
 ldl validate
 ldl plan
+ldl resolve --out selection
 ldl translate
 ldl verify --locked --offline
 ```
