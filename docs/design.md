@@ -71,14 +71,14 @@ skill, library-specific discovery skill and consumer translation step.
 | LDL lockfile | Resolver | Source identity, immutable version and SHA-256 of each exact document, edges, binary identities, evaluated constraints and per-target plan |
 | Receipt | Consumer verifier | Lock and target fingerprint, binding and harness versions, generation provenance, verified case report digest and managed path-to-hash map |
 
-These are logical records. One small JSON file can carry a whole release. Separate evidence
+These are logical records. One small [TON file](ton.md) can carry a whole release. Separate evidence
 can cite its digest without signing or hashing itself. Digest the original UTF-8 bytes before
 parsing, disallow duplicate keys, and retain those bytes for offline verification. A digest
 detects changes against a trusted pin. It does not authenticate a first download.
 For the pilot, review local snapshots and their source before pinning. No central registry
 or online model is required to read an LDL. See [decision 0002](decisions/0002-contract.md).
 
-The [discount example](examples/discount.ldl.json) calls [rounding](examples/round.ldl.json).
+The [discount example](examples/discount.ldl.ton) calls [rounding](examples/round.ldl.ton).
 The string signatures and prose are readable sketches. A future schema must define argument
 order, exact numeric domains, missing versus null, error codes and comparison semantics.
 Each simple vector names one rule and has exactly one result or error. Stateful cases

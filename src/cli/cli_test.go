@@ -41,10 +41,10 @@ func fixture(t *testing.T) string {
 	if err := os.Mkdir(dir, 0755); err != nil {
 		t.Fatal(err)
 	}
-	for _, file := range []string{"discount.consumer.json", "discount.ldl.json", "round.ldl.json"} {
+	for _, file := range []string{"discount.consumer.ton", "discount.ldl.ton", "round.ldl.ton"} {
 		data := read(t, filepath.Join("../../docs/examples", file))
-		if file == "discount.consumer.json" {
-			file = "ldl.json"
+		if file == "discount.consumer.ton" {
+			file = "ldl.ton"
 		}
 		write(t, filepath.Join(dir, file), data)
 	}
@@ -60,7 +60,7 @@ func TestCommands(t *testing.T) {
 	run(t, "unexpected", "plan", "m")
 	dir := fixture(t)
 	run(t, "flag", "init", "--out", dir)
-	m := filepath.Join(dir, "ldl.json")
+	m := filepath.Join(dir, "ldl.ton")
 	out := filepath.Join(dir, "generated")
 	if !strings.Contains(run(t, "", "validate", "--manifest", m), "15 cases") {
 		t.Fatal("incomplete validation")
@@ -101,16 +101,16 @@ func TestCommands(t *testing.T) {
 
 func TestInvalidInputs(t *testing.T) {
 	for _, tc := range []struct{ from, to, reason string }{
-		{`"target"`, `"target":"twice","target"`, "duplicate key"},
-		{`"target"`, `"extra"`, "unknown field"},
-		{"round.ldl.json", "../round.ldl.json", "unsafe path"},
-		{"round.ldl.json", "discount.ldl.json", "SHA-256 mismatch"},
+		{`target =`, `target = "twice", target =`, "duplicate property"},
+		{`target =`, `extra = true, target =`, "unknown field"},
+		{"round.ldl.ton", "../round.ldl.ton", "unsafe path"},
+		{"round.ldl.ton", "discount.ldl.ton", "SHA-256 mismatch"},
 		{"#discount", "#missing", "missing pinned"},
 		{"example/round", "example/discount", "conflicting pins"},
 		{`"pricing"`, `null`, "target"},
 	} {
 		dir := fixture(t)
-		m := filepath.Join(dir, "ldl.json")
+		m := filepath.Join(dir, "ldl.ton")
 		write(t, m, bytes.ReplaceAll(read(t, m), []byte(tc.from), []byte(tc.to)))
 		out := filepath.Join(dir, "new")
 		run(t, tc.reason, "translate", "--manifest", m, "--out", out)
@@ -125,24 +125,24 @@ func TestContracts(t *testing.T) {
 		edit   func(*library)
 		reason string
 	}{
-		{func(l *library) { l.Cases = nil }, "at least one"},
+		{func(l *library) { l.Cases = nil }, "/cases"},
 		{func(l *library) { l.Cases[1] = l.Cases[0] }, "duplicate"},
 		{func(l *library) { l.Cases[0].Rule = "unknown" }, "unknown rule"},
-		{func(l *library) { l.Cases[0].Args = nil }, "arguments"},
+		{func(l *library) { l.Cases[0].Args = nil }, "/cases/0/args"},
 		{func(l *library) { l.Cases[0].Error = json.RawMessage(`"FAIL"`) }, "exactly one"},
-		{func(l *library) { l.Cases[0].Result = nil; l.Cases[0].Error = json.RawMessage(`null`) }, "invalid error"},
-		{func(l *library) { l.Access = nil }, "pure"},
+		{func(l *library) { l.Cases[0].Result = nil; l.Cases[0].Error = json.RawMessage(`null`) }, "/cases/0/error"},
+		{func(l *library) { l.Access = nil }, "/access"},
 		{func(l *library) { l.Rules["new"] = "untested" }, "uncovered"},
 		{func(l *library) { l.Operation = "x(a, a) -> int" }, "parameter"},
-		{func(l *library) { l.Format = "future" }, "ldl-draft"},
+		{func(l *library) { l.Format = "future" }, "unsupported LDL format"},
 		{func(l *library) { l.Calls = []string{"missing.x"} }, "invalid call"},
 		{func(l *library) { l.Calls = []string{} }, "unreferenced"},
-		{func(l *library) { l.Dependencies[0].As = "" }, "invalid dependency"},
+		{func(l *library) { l.Dependencies[0].As = "" }, "/dependencies/0/as"},
 		{func(l *library) { l.Dependencies[0].ID = l.ID; l.Calls = []string{"round.discount"} }, "cycle"},
 		{func(l *library) { l.ID = "new/name" }, "identity"},
 	} {
 		dir := fixture(t)
-		m := filepath.Join(dir, "ldl.json")
+		m := filepath.Join(dir, "ldl.ton")
 		var r request
 		if err := decode(read(t, m), &r); err != nil {
 			t.Fatal(err)

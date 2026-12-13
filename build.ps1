@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# Validate the specification sources. There is no compiled product in the design phase.
+# Validate documents and the TON profiles used by the PowerShell pilot.
 [CmdletBinding()]
 param([switch]$Lint)
 $ErrorActionPreference = 'Stop'
@@ -19,5 +19,8 @@ if ($Lint) {
     if ($issues) { throw ($issues -join [Environment]::NewLine) }
 }
 Write-Output "Checked $($documents.Count) Markdown files (lint=$Lint)."
+foreach ($inputFile in Get-ChildItem "$PSScriptRoot/docs/examples" -File -Filter *.ton) {
+    $null = & "$PSScriptRoot/docs/examples/Read-Ldl.ps1" $inputFile.FullName
+}
 & "$PSScriptRoot/docs/examples/Convert-ReviewLibrary.ps1" -OutputDirectory "$PSScriptRoot/docs/examples/generated" -Check
 & "$PSScriptRoot/scripts/Export-ReviewSkill.ps1"

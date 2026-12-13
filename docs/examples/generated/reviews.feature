@@ -1,4 +1,4 @@
-# Generated from example/reviews@1.0.0 sha256:42d03ffd9c12bfd39fbe04946adc739419fa379c136a6d4e10760f1fba311f54. Change publisher cases and regenerate.
+# Generated from example/reviews@1.0.0 sha256:da99e06db187da43f600cc016165c4e19e9f4d83c7ce3cbdf8b44ef575814cde. Change publisher cases and regenerate.
 @ldl @example-reviews
 Feature: Sales review operations for the selected application
 
@@ -18,7 +18,7 @@ Feature: Sales review operations for the selected application
   Scenario: Show the approved status even when the note is null
     Given review Q1 has status Approved and a null note
     When I invoke sales.reviews.summary with ["Q1"]
-    Then the result equals {"status":"Approved","note":null}
+    Then the result equals {"note":null,"status":"Approved"}
 
   @sales.reviews.summary.missing @rule.R1
   Scenario: Skip the note lookup when the review is missing

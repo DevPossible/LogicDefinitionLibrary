@@ -1,0 +1,15 @@
+// The CLI supplies the parsed domain root before evaluating these paths.
+{}
+#! {
+  /id = string(required, pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
+  /version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
+  /license = string(required, nonEmpty),
+  /dependencies = array:object(required),
+  /dependencies/*/id = string(required, pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
+  /dependencies/*/version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
+  /dependencies/*/as = string(required, nonEmpty),
+  /domain = object(required),
+  /domain/name = string(required, nonEmpty),
+  /domain/definitions = object(required),
+  /domain/definitions/*/kind = string(required, nonEmpty)
+}

@@ -19,7 +19,7 @@ return. Both designs can meet the brief. Neither layout is a requirement.
 
 ## Write a brief for each user-facing surface
 
-The [dashboard example](examples/dashboard.application.json) adds an optional
+The [dashboard example](examples/dashboard.application.ton) adds an optional
 `uxIntent` to the `review` surface. The field names illustrate one possible
 format. The surface identifies the entry point and interface. Its journeys
 supply examples of what people should experience in each state.

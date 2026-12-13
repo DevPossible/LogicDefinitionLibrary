@@ -1,6 +1,6 @@
 # Review implementation and test brief
 
-Generated from example/reviews@1.0.0 sha256:42d03ffd9c12bfd39fbe04946adc739419fa379c136a6d4e10760f1fba311f54. Regenerate from the consumer manifest after changes.
+Generated from example/reviews@1.0.0 sha256:da99e06db187da43f600cc016165c4e19e9f4d83c7ce3cbdf8b44ef575814cde. Regenerate from the consumer manifest after changes.
 
 Target **review-dashboard**. Expose only **sales.reviews.summary**.
 Implement the selected rules in the host language. Keep test adapters separate.
@@ -13,7 +13,7 @@ Check each case ID exactly once. Fail unexpected calls and preserve nulls and er
 status(id) -> string | NOT_FOUND
 ~~~
 - S1 Read this tenant's status by ID. Return NOT_FOUND for no match.
-- Direct access {"resource":"db","schema":"sales","view":"ReviewStatus","action":"select","columns":["tenantId","id","status"],"scope":"currentTenant"}
+- Direct access {"action":"select","columns":["tenantId","id","status"],"resource":"db","schema":"sales","scope":"currentTenant","view":"ReviewStatus"}
 - Test sales.reviews.status.approved against rule S1.
 
 ## sales.reviews.note
@@ -22,7 +22,7 @@ status(id) -> string | NOT_FOUND
 note(id) -> string? | NOT_FOUND
 ~~~
 - N1 Return the note for this tenant and ID. Return NOT_FOUND for no match.
-- Direct access {"resource":"db","schema":"sales","table":"Review","action":"select","columns":["tenantId","id","note"],"scope":"currentTenant"}
+- Direct access {"action":"select","columns":["tenantId","id","note"],"resource":"db","schema":"sales","scope":"currentTenant","table":"Review"}
 - Test sales.reviews.note.empty against rule N1.
 
 ## sales.reviews.summary
@@ -44,16 +44,16 @@ Use only approved bindings and scoped operations. Use resource doubles in tests.
     "path": "summary -> status",
     "resource": "sales.ordersDb",
     "use": {
-      "resource": "db",
-      "schema": "sales",
-      "view": "ReviewStatus",
       "action": "select",
       "columns": [
         "tenantId",
         "id",
         "status"
       ],
-      "scope": "currentTenant"
+      "resource": "db",
+      "schema": "sales",
+      "scope": "currentTenant",
+      "view": "ReviewStatus"
     },
     "effects": [
       "database.read"
@@ -69,16 +69,16 @@ Use only approved bindings and scoped operations. Use resource doubles in tests.
     "path": "summary -> note",
     "resource": "sales.ordersDb",
     "use": {
-      "resource": "db",
-      "schema": "sales",
-      "table": "Review",
       "action": "select",
       "columns": [
         "tenantId",
         "id",
         "note"
       ],
-      "scope": "currentTenant"
+      "resource": "db",
+      "schema": "sales",
+      "scope": "currentTenant",
+      "table": "Review"
     },
     "effects": [
       "database.read"

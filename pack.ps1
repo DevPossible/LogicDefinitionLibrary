@@ -24,10 +24,10 @@ if (-not (Test-Path $extract)) {
     if ($LASTEXITCODE -ne 0) { throw 'Failed to archive the extraction skill.' }
 }
 $skill = Join-Path $dist.FullName "ldl-sales-reviews-$version.zip"
-$folder = Join-Path $PSScriptRoot '.build/skills/ldl-sales-reviews'
+$folder = Join-Path $PSScriptRoot '.build/ton-skills/ldl-sales-reviews'
 if (-not (Test-Path $skill)) {
-    $expected = 'SKILL.md', 'bundle/reviews.ldl.json', 'bundle/checkout.ldl.json', 'bundle/consumer.json',
-        'bundle/Convert-ReviewLibrary.ps1', 'bundle/Get-ReviewPlan.ps1'
+    $expected = 'SKILL.md', 'bundle/reviews.ldl.ton', 'bundle/checkout.ldl.ton', 'bundle/consumer.ton',
+        'bundle/Read-Ldl.ps1', 'bundle/Convert-ReviewLibrary.ps1', 'bundle/Get-ReviewPlan.ps1'
     $actual = Get-ChildItem $folder -Recurse -File -Force | ForEach-Object {
         [IO.Path]::GetRelativePath($folder, $_.FullName).Replace('\', '/')
     }

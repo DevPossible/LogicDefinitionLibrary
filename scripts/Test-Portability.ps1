@@ -8,9 +8,9 @@ $Cli = (Resolve-Path $Cli).Path
 $repo = Split-Path $PSScriptRoot
 $work = (New-Item -ItemType Directory -Force "$repo/.build/portability-$([guid]::NewGuid())").FullName
 $fixtures = "$repo/docs/examples"
-$manifest = "$work/discount.consumer.json"
+$manifest = "$work/discount.consumer.ton"
 $out = "$work/pricing"
-$files = 'discount.consumer.json', 'round.ldl.json', 'discount.ldl.json'
+$files = 'discount.consumer.ton', 'round.ldl.ton', 'discount.ldl.ton'
 
 function Assert-Rejected([string]$Pattern, [string]$Tool, [string[]]$Arguments) {
     $PSNativeCommandUseErrorActionPreference = $false
@@ -97,7 +97,7 @@ try {
         } finally { Pop-Location }
     }
 
-    foreach ($file in "$out/implementation.md", "$work/round.ldl.json") {
+    foreach ($file in "$out/implementation.md", "$work/round.ldl.ton") {
         $before = [IO.File]::ReadAllBytes($file)
         [IO.File]::AppendAllText($file, ' ')
         $tampered = Get-Snapshot
@@ -107,12 +107,12 @@ try {
         [IO.File]::WriteAllBytes($file, $before)
     }
 
-    $consumer = Get-Content $manifest -Raw | ConvertFrom-Json -AsHashtable
-    $other = (Get-Content discount.ldl.json -Raw).Replace('example/discount', 'example/other')
-    Set-Content other.ldl.json $other -NoNewline
+    $consumer = & $Cli read $manifest | ConvertFrom-Json -AsHashtable
+    $other = (Get-Content discount.ldl.ton -Raw).Replace('example/discount', 'example/other')
+    Set-Content other.ldl.ton $other -NoNewline
     $consumer.roots += 'example/other@1.0.0#discount'
     $consumer.sources += @{
-        id = 'example/other'; version = '1.0.0'; path = 'other.ldl.json'; sha256 = Get-Digest other.ldl.json
+        id = 'example/other'; version = '1.0.0'; path = 'other.ldl.ton'; sha256 = Get-Digest other.ldl.ton
     }
     $consumer | ConvertTo-Json -Depth 12 | Set-Content $manifest
     $plan = & $Cli plan --manifest $manifest | ConvertFrom-Json
@@ -123,27 +123,24 @@ try {
         if ("$root -> $child" -notin $trace) { throw "Missing chain for $root" }
     }
     $consumer.sources += @{
-        id = 'example/round'; version = '2.0.0'; path = 'round-v2.json'; sha256 = '0' * 64
+        id = 'example/round'; version = '2.0.0'; path = 'round-v2.ton'; sha256 = '0' * 64
     }
     $consumer | ConvertTo-Json -Depth 12 | Set-Content $manifest
-    Assert-Rejected 'conflicting pins.*round.ldl.json.*round-v2.json' $Cli @('translate', '--manifest', $manifest, '--out', 'conflict')
+    Assert-Rejected 'conflicting pins.*round.ldl.ton.*round-v2.ton' $Cli @('translate', '--manifest', $manifest, '--out', 'conflict')
     if (Test-Path conflict) { throw 'Conflict generated output' }
 
     Restore-Inputs
-    $consumer = (Get-Content $manifest -Raw).Replace('1.0.0', '2.0.0') | ConvertFrom-Json -AsHashtable
+    # Edit only the candidate snapshot. Keep author comments and schema blocks.
+    $consumer = & $Cli read $manifest | ConvertFrom-Json
+    $candidate = (Get-Content $manifest -Raw).Replace('1.0.0', '2.0.0')
     foreach ($pin in $consumer.sources) {
-        $library = Get-Content $pin.path -Raw | ConvertFrom-Json -AsHashtable
-        $library.version = '2.0.0'
-        if ($pin.id -eq 'example/round') {
-            $library.rules.R1 = $library.rules.R1.Replace('the larger integer', 'the even integer')
-        } else {
-            $library.dependencies[0].version = '2.0.0'
-        }
-        foreach ($test in $library.cases) { if ($test.id -eq 'tie') { $test.result = 0 } }
-        $library | ConvertTo-Json -Depth 12 | Set-Content $pin.path
-        $pin.sha256 = Get-Digest $pin.path
+        $library = (Get-Content $pin.path -Raw).Replace('"1.0.0"', '"2.0.0"')
+        $library = $library.Replace('the larger integer', 'the even integer')
+        $library = $library -creplace '(id = "tie"[^\r\n]*?result = )1\b', '${1}0'
+        Set-Content $pin.path $library -NoNewline
+        $candidate = $candidate.Replace($pin.sha256, (Get-Digest $pin.path))
     }
-    $consumer | ConvertTo-Json -Depth 12 | Set-Content $manifest
+    Set-Content $manifest $candidate -NoNewline
     Push-Location $dir
     try {
         $out = "$dir/candidate"

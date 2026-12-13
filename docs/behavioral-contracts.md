@@ -1,6 +1,6 @@
 # From a test assertion to a requirement
 
-**Draft · LDL-1 · F-008 through F-010** · [Decision 0015](decisions/0015-test-evidence.md) · [Task list fixture](examples/tasks.acceptance.json)
+**Draft · LDL-1 · F-008 through F-010** · [Decision 0015](decisions/0015-test-evidence.md) · [Task list fixture](examples/tasks.acceptance.ton)
 
 Suppose an existing test accepts 3999 as a Roman numeral input. It establishes
 one expected result. To propose an upper bound, inspect the policy and the
@@ -27,14 +27,14 @@ endpoints explicit. Bind `C-range` to other parameters only if the same limits
 and units apply. Use separate validations if different operations handle failure
 differently.
 
-```json
+```ton
 {
-  "behavioralConstraints": {
-    "C-range": {"kind":"integerRange","minimum":1,"maximum":3999,"inclusive":true}
+  behavioralConstraints = {
+    "C-range" = {kind = "integerRange",minimum = 1,maximum = 3999,inclusive = true}
   },
-  "validations": [
-    {"id":"V-range","constraint":"C-range","subject":"input","actions":["encode"],
-     "when":"beforeExecution","failure":{"error":"RANGE","stop":true,"effects":[]}}
+  validations = [
+    {id = "V-range",constraint = "C-range",subject = "input",actions = ["encode"],
+     when = "beforeExecution",failure = {error = "RANGE",stop = true,effects = []}}
   ]
 }
 ```
@@ -96,7 +96,7 @@ why builds need only the reviewed cases and adapters.
 Keep source paths and sensitive fixtures in a private ledger. Publish sanitized
 case IDs and evidence references. Include upstream tests or data only with the
 necessary rights and notices. Preserve IDs and reviewed changes on re-extraction.
-The [task example](examples/tasks.acceptance.json) has synthetic evidence E1–E3
+The [task example](examples/tasks.acceptance.ton) has synthetic evidence E1–E3
 to show a mapping, a dispute and an exclusion. Its dispute deliberately keeps
 the example in draft. The missing-target validation V2 has a successful use,
 but its failure path still needs a separate case.
@@ -135,7 +135,7 @@ inventory against the source to catch an assertion omitted inside a method.
 
 ## F-010 · Replay a journey one observation at a time
 
-The [task fixture](examples/tasks.acceptance.json) follows two tasks named
+The [task fixture](examples/tasks.acceptance.ton) follows two tasks named
 “Mail” and a third with significant outer spaces. The test assigns aliases
 `a`, `b` and `c` when the items appear. These local names let an adapter
 select an occurrence without prescribing database keys or UI selectors.

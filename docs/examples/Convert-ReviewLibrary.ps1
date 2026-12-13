@@ -2,14 +2,14 @@
 # Translate the local reviews fixture. Return artifacts in memory or explicitly export/check them.
 [CmdletBinding()]
 param(
-    [string]$Manifest = "$PSScriptRoot/consumer.json",
+    [string]$Manifest = "$PSScriptRoot/consumer.ton",
     [string]$OutputDirectory,
     [switch]$Check
 )
 $ErrorActionPreference = 'Stop'
-$consumer = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
-$source = "$PSScriptRoot/reviews.ldl.json"
-$library = Get-Content -LiteralPath $source -Raw | ConvertFrom-Json
+$consumer = & "$PSScriptRoot/Read-Ldl.ps1" $Manifest | ConvertFrom-Json
+$source = "$PSScriptRoot/reviews.ldl.ton"
+$library = & "$PSScriptRoot/Read-Ldl.ps1" $source | ConvertFrom-Json
 $plan = & "$PSScriptRoot/Get-ReviewPlan.ps1" -Consumer $consumer -Library $library
 $members = $library.domain.definitions.reviews.definitions
 $origin = "$($library.id)@$($library.version) sha256:$((Get-FileHash $source).Hash.ToLowerInvariant())"
@@ -28,9 +28,9 @@ $feature.Add('@ldl @example-reviews')
 $feature.Add('Feature: Sales review operations for the selected application')
 $caseIds = [Collections.Generic.HashSet[string]]::new()
 if ($plan.contracts.Count) {
-    $types = (Get-Content "$PSScriptRoot/checkout.ldl.json" -Raw | ConvertFrom-Json).domain.definitions
+    $types = (& "$PSScriptRoot/Read-Ldl.ps1" "$PSScriptRoot/checkout.ldl.ton" | ConvertFrom-Json).domain.definitions
     $pin = $library.dependencies[0]
-    $import = "$($pin.id)@$($pin.version) sha256:$((Get-FileHash "$PSScriptRoot/checkout.ldl.json").Hash.ToLowerInvariant())"
+    $import = "$($pin.id)@$($pin.version) sha256:$((Get-FileHash "$PSScriptRoot/checkout.ldl.ton").Hash.ToLowerInvariant())"
     $feature.Insert(1, "# Imported contracts from $import")
     $brief.Add('')
     $brief.Add("## Contracts from $import")

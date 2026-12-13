@@ -18,11 +18,13 @@ validation order, failure effects and all relevant cases. Map resources to
 local bindings with only the required permissions. Report conflicting pins,
 unsupported targets and missing cases. Keep private children internal.
 
-For local pure functions, place reviewed snapshots beside an `ldl.json`
+For local pure functions, place reviewed snapshots beside an `ldl.ton`
 manifest. Use `format` `ldl-consumer-draft/1`, a local `target` label, `roots`
 in `owner/name@X.Y.Z#function` form and `sources` listing `id`, `version`,
 relative `path` and lowercase `sha256` for each snapshot. Compute hashes
-from the reviewed bytes. Never repair a mismatch by blindly changing a pin.
+from the reviewed TON bytes, including comments and schemas. Check each
+snapshot with `ldl read FILE`. Preserve the original text. Its JSON projection
+omits comments and schemas. Never repair a mismatch by blindly changing a pin.
 
 Run `ldl validate` and inspect `ldl plan`. Use `ldl explain owner/name`
 to trace a dependency to all selected roots before changing its pin.

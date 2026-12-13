@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
 $translate = Join-Path $examples 'Convert-ReviewLibrary.ps1'
-$library = Get-Content "$examples/reviews.ldl.json" -Raw | ConvertFrom-Json
+$library = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/reviews.ldl.ton" | ConvertFrom-Json
 $members = $library.domain.definitions.reviews.definitions
 $files = & $translate
 $feature = $files['reviews.feature']
@@ -11,7 +11,7 @@ if ($feature -match 'editNote|recordApproval' -or $files['implementation.md'] -m
 }
 $null = & $translate -OutputDirectory "$examples/generated" -Check
 $null = & $translate -OutputDirectory "$examples/generated" -Check
-$consumer = Get-Content "$examples/consumer.json" -Raw | ConvertFrom-Json
+$consumer = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/consumer.ton" | ConvertFrom-Json
 $consumer.roots = @($members.PSObject.Properties.Name | ForEach-Object { "sales.reviews.$_" })
 $db = $consumer.bindings.'sales.ordersDb'
 $db.allow[0].columns += 'revision'
@@ -19,7 +19,7 @@ $db.allow += $members.editNote.access[1]
 $db.allow += $members.recordApproval.access[0]
 $db.denyEffects = @()
 $testFolder = New-Item -Path "$PSScriptRoot/../../.build/translation-$([guid]::NewGuid())" -ItemType Directory
-$manifest = Join-Path $testFolder.FullName 'all.json'
+$manifest = Join-Path $testFolder.FullName 'all.ton'
 $generated = Join-Path $testFolder.FullName 'reviews.feature'
 $brief = Join-Path $testFolder.FullName 'implementation.md'
 try {

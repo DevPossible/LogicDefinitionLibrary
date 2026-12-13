@@ -6,10 +6,14 @@ scope: project
 targets: [codex]
 stack:
   description: Logic Definition Library specification, Go CLI, npm launcher and PowerShell pilot
-  languages: [Markdown, JSON, Go, JavaScript, PowerShell]
+  languages: [Markdown, TON, JSON, Go, JavaScript, PowerShell]
   platforms: [Windows, Linux, macOS]
   containers: false
 tools:
+  - name: Go
+    category: language
+    version: '1.25'
+    check: go version
   - name: Git
     category: source-control
     version: '2.0'

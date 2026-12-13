@@ -1,0 +1,29 @@
+// Shared by the discount calculation. Check callers before changing tie behavior.
+{
+  format = "ldl-draft/1",
+  id = "example/round",
+  version = "1.0.0",
+  license = "illustrative-only",
+  dependencies = [],
+  requires = [],
+  access = [],
+  calls = [],
+  operation = "nearest(numerator, denominator) -> integer | error",
+  rules = {
+    R1 = "For integer numerator 0..100000000 and integer denominator 1..10000, return the nearest integer to their exact quotient. On a tie choose the larger integer.",
+    R2 = "Return RANGE for an argument outside its domain. Do not coerce non-integers."
+  },
+  cases = [
+    { id = "below", rule = "R1", args = [49, 100], result = 0 },
+    { id = "tie", rule = "R1", args = [50, 100], result = 1 },
+    { id = "above", rule = "R1", args = [51, 100], result = 1 },
+    { id = "limit", rule = "R1", args = [100000000, 1], result = 100000000 },
+    // Failures are contract examples too.
+    { id = "zero-divisor", rule = "R2", args = [1, 0], error = "RANGE" }
+  ]
+}
+
+// Additional checks for this example, evaluated alongside the LDL profile.
+#! {
+  /cases/*/args = array:int(count(2))
+}

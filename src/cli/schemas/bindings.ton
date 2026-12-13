@@ -1,0 +1,10 @@
+// The CLI supplies the parsed bindings root before evaluating these paths.
+{}
+#! {
+  /target = string(required, nonEmpty),
+  /roots = array:string(required, minCount(1)),
+  /bindings = object(required),
+  /bindings/*/revision = int(required, positive),
+  /bindings/*/allow = array:object(required),
+  /bindings/*/denyEffects = array:string(required)
+}

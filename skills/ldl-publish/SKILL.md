@@ -26,7 +26,7 @@ missing coverage. Never silently promote observed behavior to policy.
 
 ## Check a local pure function
 
-For the CLI subset, write one JSON object per function with `format`
+For the CLI subset, write one UTF-8 `.ldl.ton` object per function with `format`
 `ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
 `operation` in the form `name(arg) -> type`, a `rules` map from IDs to
 requirements and a `cases` array. Each case needs `id`, `rule`, `args` and
@@ -35,10 +35,14 @@ exactly one of `result` or `error`. Declare `dependencies` with `id`,
 Use empty arrays for unused collections, including `requires` and `access`.
 Keep stateful operations and UX descriptions in separate reviewed drafts.
 
-Make an `ldl.json` review manifest with `format` `ldl-consumer-draft/1`,
+Make an `ldl.ton` review manifest with `format` `ldl-consumer-draft/1`,
 `target`, qualified `roots` such as `owner/name@X.Y.Z#function` and
 `sources`. Pin every source with `id`, `version`, relative `path` and the
-lowercase `sha256` of its final bytes. Run `ldl validate` and `ldl plan`.
+lowercase `sha256` of its final bytes, including comments and schemas.
+Use `//` to explain why a boundary matters. Put the actual requirement in
+`rules` and cover it in `cases`. Append TON checks such as
+`#! { /cases/*/args = array(count(1)) }` only when true for every case.
+Run `ldl read FILE` to check each document before pinning it. Run `ldl validate` and `ldl plan`.
 Run `ldl explain owner/name` for a shared dependency to identify every
 affected root before revising a rule. Translate into a fresh directory and compare the generated cases with the
 policy. Check native behavior separately. Try a deliberate rule violation

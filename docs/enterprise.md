@@ -80,7 +80,7 @@ tests that exercise the actual route and prevent silent bypass.
 ## Translate into the consumer project
 
 A production manifest identifies sources and pins, targets, public roots, consumer
-bindings, managed paths and the translator version. The [example](examples/consumer.json)
+bindings, managed paths and the translator version. The [example](examples/consumer.ton)
 uses a bundled source and one target. The [selection algorithm](selection.md)
 determines exactly what the agent sees. The brief records each operation, calls,
 rules, resource scope and test IDs. Gherkin is the default acceptance artifact.
@@ -113,10 +113,13 @@ checks implementation behavior.
 From the project root using PowerShell 7, run the following commands.
 
 ```powershell
+$reader = if ($IsWindows) { '.build/ldl.exe' } else { '.build/ldl' }
+go build -o $reader .
+$env:LDL_CLI = (Resolve-Path $reader).Path
 ./build.ps1 -Lint
-$bundle = './.build/skills/ldl-sales-reviews/bundle'
-& "$bundle/Convert-ReviewLibrary.ps1" -Manifest ./docs/examples/consumer.json -OutputDirectory ./.build/dashboard
-& "$bundle/Convert-ReviewLibrary.ps1" -Manifest ./docs/examples/consumer.json -OutputDirectory ./.build/dashboard -Check
+$bundle = './.build/ton-skills/ldl-sales-reviews/bundle'
+& "$bundle/Convert-ReviewLibrary.ps1" -Manifest ./docs/examples/consumer.ton -OutputDirectory ./.build/dashboard
+& "$bundle/Convert-ReviewLibrary.ps1" -Manifest ./docs/examples/consumer.ton -OutputDirectory ./.build/dashboard -Check
 ./test.ps1
 ```
 

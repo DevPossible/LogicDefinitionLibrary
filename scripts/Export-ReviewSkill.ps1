@@ -5,13 +5,13 @@ param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $examples = Join-Path $root 'docs/examples'
-$folder = Join-Path $root '.build/skills/ldl-sales-reviews'
+$folder = Join-Path $root '.build/ton-skills/ldl-sales-reviews'
 $bundle = New-Item -ItemType Directory -Path "$folder/bundle" -Force
-$library = Get-Content "$examples/reviews.ldl.json" -Raw | ConvertFrom-Json
+$library = & "$examples/Read-Ldl.ps1" "$examples/reviews.ldl.ton" | ConvertFrom-Json
 $catalog = foreach ($member in $library.domain.definitions.reviews.definitions.PSObject.Properties) {
     "- sales.reviews.$($member.Name) - $($member.Value.operation)"
 }
-$files = 'reviews.ldl.json', 'checkout.ldl.json', 'consumer.json', 'Get-ReviewPlan.ps1', 'Convert-ReviewLibrary.ps1'
+$files = 'reviews.ldl.ton', 'checkout.ldl.ton', 'consumer.ton', 'Read-Ldl.ps1', 'Get-ReviewPlan.ps1', 'Convert-ReviewLibrary.ps1'
 $hashes = foreach ($file in $files) {
     Copy-Item -LiteralPath "$examples/$file" -Destination $bundle.FullName -Force
     $hash = (Get-FileHash -LiteralPath "$bundle/$file").Hash.ToLowerInvariant()

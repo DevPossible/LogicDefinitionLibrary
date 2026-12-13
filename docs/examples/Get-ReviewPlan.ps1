@@ -2,8 +2,8 @@
 # Offline example for sales.reviews and its imported checkout event. No generation or live I/O.
 [CmdletBinding()]
 param(
-    [object]$Consumer = (Get-Content "$PSScriptRoot/consumer.json" -Raw | ConvertFrom-Json),
-    [object]$Library = (Get-Content "$PSScriptRoot/reviews.ldl.json" -Raw | ConvertFrom-Json)
+    [object]$Consumer = (& "$PSScriptRoot/Read-Ldl.ps1" "$PSScriptRoot/consumer.ton" | ConvertFrom-Json),
+    [object]$Library = (& "$PSScriptRoot/Read-Ldl.ps1" "$PSScriptRoot/reviews.ldl.ton" | ConvertFrom-Json)
 )
 $ErrorActionPreference = 'Stop'
 $domain = $Library.domain.definitions
@@ -120,7 +120,7 @@ function Add-ReviewMember([string]$Name, [string[]]$Ancestors) {
     }
     foreach ($use in $unit.access) { Add-ReviewAccess $use $path }
     foreach ($eventName in $unit.consumes) {
-        $import = Get-Content "$PSScriptRoot/checkout.ldl.json" -Raw | ConvertFrom-Json
+        $import = & "$PSScriptRoot/Read-Ldl.ps1" "$PSScriptRoot/checkout.ldl.ton" | ConvertFrom-Json
         $pin = $Library.dependencies[0]
         if ($pin.id -cne $import.id -or $pin.version -cne $import.version -or
             $pin.as -cne 'checkout' -or $eventName -cne 'checkout.QuoteApproved') {

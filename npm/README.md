@@ -30,7 +30,10 @@ To upgrade, run `npm install -g @devpossible/ldl@latest`. In your project,
 `ldl update --skills` previews offline changes. Add `--apply` to back up and
 update recognized copies. Customized skills are preserved and reported.
 
-Use `ldl explain owner/name --manifest ldl.json` to trace a dependency to
+Author libraries as `*.ldl.ton` and use `ldl.ton` as the project manifest.
+`ldl read FILE` checks a single document's TON schemas and emits JSON.
+`ldl validate` checks pinned sources, rules and their dependency graph.
+Use `ldl explain owner/name --manifest ldl.ton` to trace a dependency to
 its callers. The [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/cli.md)
 includes a working example.
 

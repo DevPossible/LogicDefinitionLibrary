@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**LDL-4 and LDL-5 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
+**LDL-4 through LDL-6 · experimental** · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md) · [TON decision](decisions/0018-ton.md)
 
 ## Project setup
 
@@ -55,6 +55,9 @@ Other detected destinations can still receive the skill. Use
 
 ## Run a local example
 
+Use a build with `ldl read` in its help. For v0.6.0 and earlier use examples
+from the matching source tag. See [TON authoring and migration](ton.md).
+
 The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
 and [PowerShell pilot](enterprise.md) stay in the GitHub repository.
 From a checkout, try the one-cent discount. The manifest pins the discount
@@ -62,17 +65,20 @@ function and its rounding dependency. Run these commands from the repository
 root, using fresh output directories.
 
 ```sh
-ldl validate --manifest docs/examples/discount.consumer.json
-ldl plan --manifest docs/examples/discount.consumer.json
-ldl explain example/round --manifest docs/examples/discount.consumer.json
-ldl resolve --manifest docs/examples/discount.consumer.json --out selection
-ldl translate --manifest docs/examples/discount.consumer.json --out candidate
-ldl verify --manifest docs/examples/discount.consumer.json --out candidate --locked --offline
+ldl read docs/examples/discount.ldl.ton
+ldl validate --manifest docs/examples/discount.consumer.ton
+ldl plan --manifest docs/examples/discount.consumer.ton
+ldl explain example/round --manifest docs/examples/discount.consumer.ton
+ldl resolve --manifest docs/examples/discount.consumer.ton --out selection
+ldl translate --manifest docs/examples/discount.consumer.ton --out candidate
+ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --locked --offline
 ```
 
 
 | Command | What to expect |
 | --- | --- |
+| `read FILE` | Check one TON document against its built-in profile and author schemas. Print JSON for adapters without following dependencies. |
+| `licenses` | Display the embedded TON dependency notice. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
 | `explain` | Trace every selected root to a pinned operation. See [the example report](#trace-a-dependency). |
@@ -80,7 +86,7 @@ ldl verify --manifest docs/examples/discount.consumer.json --out candidate --loc
 | `translate` | Recompute the selection and write those two files plus `implementation.md` and `cases.feature` to a new directory. No prior resolve is needed. |
 | `verify` or `check` | Compare the entire translated directory with the expected file set and bytes. Both spellings are read-only, locked and offline. |
 
-`--manifest` defaults to `ldl.json`. `--out` defaults to `generated` for
+`--manifest` defaults to `ldl.ton`. `--out` defaults to `generated` for
 resolution, translation and verification. Use a separate path for each
 candidate. Commands return 0 on success and 1 with a diagnostic on failure.
 The manifest target is a local label. It makes no platform compatibility claim.
@@ -125,7 +131,7 @@ Revert the adoption commit to restore the previous snapshot and bindings.
 
 ## Trace a dependency
 
-Use `ldl explain example/round` in a project with `ldl.json`. For the example
+Use `ldl explain example/round` in a project with `ldl.ton`. For the example
 above, the last line shows why the rounding rule belongs in the pricing build.
 
 ```text
@@ -160,7 +166,7 @@ ldl update --skills --workflow extract --agent claude --apply
 
 The first command previews all detected project skills offline. The second
 backs up and updates just the Claude extraction skill from the installed CLI.
-Omit both filters to apply all recognized updates. A complete unedited v0.5.0
+Omit both filters to apply all recognized updates. A complete unedited v0.5.0 or v0.6.0
 skill qualifies. Current copies stay in place. Missing skills require `ldl install`.
 The CLI prints each backup path under the agent's `.ldl-backup-*` directory.
 Keep backups out of source control. To undo an update, move the new skill aside
@@ -195,7 +201,7 @@ There is no automatic package installation, model call or registry resolver.
 ## Release and recovery
 
 Use Go 1.25 or later for development. Run `go vet ./...`, `go test -cover ./...`
-and `go run . validate --manifest docs/examples/discount.consumer.json`.
+and `go run . validate --manifest docs/examples/discount.consumer.ton`.
 Follow the [release checks](development-environment.md). The same Conventional
 Commit version feeds the Go executable and npm metadata. The source package
 version is a staging placeholder. The release job stages on Linux to preserve

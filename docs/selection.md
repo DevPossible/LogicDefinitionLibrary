@@ -5,8 +5,8 @@ LDL-1 · F-003 · F-004 · [Design](design.md)
 **Proposed build contract.** A dashboard needs the current status and note for one
 review. Its publisher also ships a note editor and a handler for approved quotes.
 Selecting `sales.reviews.summary` should produce a read-only dashboard without pulling
-in those writers. The [library](examples/reviews.ldl.json) and
-[consumer manifest](examples/consumer.json) show both sides of the contract.
+in those writers. The [library](examples/reviews.ldl.ton) and
+[consumer manifest](examples/consumer.ton) show both sides of the contract.
 
 ## What does the resolver produce?
 
@@ -39,7 +39,7 @@ No code or provider permissions are needed for `editNote`, `recordApproval` or
 Try the same module without a database.
 
 ```powershell
-$request = Get-Content ./docs/examples/consumer.json -Raw | ConvertFrom-Json
+$request = ./docs/examples/Read-Ldl.ps1 ./docs/examples/consumer.ton | ConvertFrom-Json
 $request.roots = @('sales.reviews.label')
 $request.bindings = $null
 ./docs/examples/Get-ReviewPlan.ps1 -Consumer $request
@@ -62,7 +62,7 @@ with a database schema. Those are independent names.
 | --- | --- |
 | `resources: {"db":"ordersDb"}` | Every member can refer to the same resource as `db`. This alone requires no binding. |
 | `requires: ["db"]` | Every selected member needs a compatible binding even when it makes no direct call. No operations are granted. |
-| `access: []` | This member performs no direct resource operation. It can inherit requirements from what it calls. |
+| `access = []` | This member performs no direct resource operation. It can inherit requirements from what it calls. |
 | Nonempty `access` | The member lists each direct operation and the parts of the resource it may use. |
 
 A local member name resolves inside its module. Explicit aliases identify resources

@@ -2,9 +2,13 @@
 
 LDL-1 · [Architecture](design.md)
 
-This is a specification repository. Git 2+ and PowerShell 7+ are the prerequisites.
+Use Git 2+, Go 1.25+ and PowerShell 7.4+ for source builds and signing tests.
 The package-manager examples in `aa.config.yaml` assume the relevant repositories are
-configured. The scripts need no downloaded modules, services, containers or application SDK.
+configured. The CLI embeds the TON reader. Run `./initialize.ps1` once with network access
+to populate the Go module cache. Set `GOPROXY=off` for offline builds.
+PowerShell runs the local reader from Go source by default. For repeated runs,
+set `LDL_CLI` to the absolute path of your freshly built executable. Packaged
+PowerShell pilots need that variable or a TON-capable `ldl` on PATH.
 Use the repository root as the working directory.
 
 | Command | Scope |

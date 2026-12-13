@@ -11,6 +11,12 @@ covers a large codebase, inventory its entry points first, group by domain and m
 then work through bounded groups with a coverage ledger. Identify missing or inaccessible
 sources explicitly. Never assume permission to copy third-party code or publish output.
 
+Write the [draft](references/draft.md) in TON. Use `*.ldl.ton` for libraries,
+`*.application.ton` for UX and journeys, and `*.acceptance.ton` for evidence
+and validations. Use comments to explain assumptions. Keep every obligation
+in a field with a stable ID. Check the document with `ldl read FILE`. An
+accepted schema does not establish that an observation is a requirement.
+
 ## Extract a whole application
 
 When the scope is an application, emit a proposed release-level application

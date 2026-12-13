@@ -2,8 +2,8 @@
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
 $planner = Join-Path $examples 'Get-ReviewPlan.ps1'
-$consumer = Get-Content "$examples/consumer.json" -Raw | ConvertFrom-Json
-$library = Get-Content "$examples/reviews.ldl.json" -Raw | ConvertFrom-Json
+$consumer = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/consumer.ton" | ConvertFrom-Json
+$library = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/reviews.ldl.ton" | ConvertFrom-Json
 $module = $library.domain.definitions.reviews
 $members = $module.definitions
 

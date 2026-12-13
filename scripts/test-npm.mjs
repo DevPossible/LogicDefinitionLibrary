@@ -57,7 +57,8 @@ try {
     assert.deepEqual(readFileSync(join(kit, path)), readFileSync(new URL('../skills/' + path, import.meta.url)));
   }
   // Test fixtures stay in the repository, outside the tarball and the executable.
-  const manifest = ['--manifest', resolve('docs/examples/discount.consumer.json')];
+  const manifest = ['--manifest', resolve('docs/examples/discount.consumer.ton')];
+  assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl.ton')])).cases.length, 10);
   assert.match(ldl(['validate', ...manifest]), /2 operations, 15 cases/);
   assert.equal(JSON.parse(ldl(['plan', ...manifest])).nodes.length, 2);
   assert.match(ldl(['explain', 'example/round', ...manifest]), /discount -> example\/round@1\.0\.0#nearest/);

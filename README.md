@@ -18,6 +18,20 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 The [Go CLI](docs/cli.md) supports pinned local functions. A production LDL
 registry and general application resolver remain proposals.
 
+## Author LDL in TON
+
+Write libraries in `*.ldl.ton` and the project's consumer manifest in `ldl.ton`.
+Use comments to explain why a case matters and schemas to check the document's
+shape. Keep behavior in rules and executable examples. See the [TON guide](docs/ton.md)
+and a [commented discount library](docs/examples/discount.ldl.ton).
+
+From a checkout, use Go 1.25+ to try this revision even with an older CLI installed.
+
+```sh
+go run . read docs/examples/discount.ldl.ton
+go run . validate --manifest docs/examples/discount.consumer.ton
+```
+
 ## Install the CLI with npm
 
 With Node.js 22 or later, install [@devpossible/ldl](https://www.npmjs.com/package/@devpossible/ldl)
@@ -66,7 +80,7 @@ discount example from this checkout. The command below shows which root
 needs rounding, the selected version, its source hash and the case count.
 
 ```sh
-ldl explain example/round --manifest docs/examples/discount.consumer.json
+ldl explain example/round --manifest docs/examples/discount.consumer.ton
 ```
 
 The [.NET and JavaScript experiment](docs/portability.md) shows how to
@@ -146,7 +160,7 @@ The [proposed consumer workflow](https://ldlspec.com/#consumer) has eight steps.
 7. **Implement or update the code.** The translator derives a brief and Gherkin scenarios from the Resolved LDL. The agent uses both to write native code and test adapters.
 8. **Verify and integrate.** Run the scenarios and application tests, review the diff and commit the approved files. Routine builds check for drift offline without calling an agent.
 
-The [manifest](docs/examples/consumer.json) requests one entry, `sales.reviews.summary`.
+The [manifest](docs/examples/consumer.ton) requests one entry, `sales.reviews.summary`.
 The **Resolved LDL** includes that entry and the internal status and note readers.
 It excludes the editor and approval handler. The **lockfile** records the exact
 versions and hashes needed to reproduce the selection.
@@ -159,7 +173,7 @@ installation and native code generation are proposed parts of the agent workflow
 
 - [From an assertion to a requirement](docs/behavioral-contracts.md) links
   tests to constraints and validations. See [why one passing test left an open requirement](docs/behavioral-contracts.md#what-the-net-to-go-pilot-caught)
-  in the .NET to Go pilot. Follow [two tasks with the same name](docs/examples/tasks.acceptance.json)
+  in the .NET to Go pilot. Follow [two tasks with the same name](docs/examples/tasks.acceptance.ton)
   through deletion and restart, then try `./test.ps1 -Filter 'Acceptance*'`.
 
 - [UX intent](docs/ux-intent.md) shows how to brief an agent like a designer.
@@ -172,11 +186,11 @@ installation and native code generation are proposed parts of the agent workflow
   and [Gherkin scenarios](docs/examples/generated/reviews.feature).
 - [System design](docs/design.md) explains the boundary between agents and tooling.
 - [What an LDL can define](docs/definitions.md) follows a typed quote from a function
-  through approval to a versioned event in [checkout](docs/examples/checkout.ldl.json).
+  through approval to a versioned event in [checkout](docs/examples/checkout.ldl.ton).
 - [Selecting entries and database access](docs/selection.md) shows how a module shares
   resource names and how the consumer selects only the code and bindings it needs.
 - [Publisher and consumer walkthrough](docs/workflows.md) follows one dependency through a breaking change.
-- [Discount](docs/examples/discount.ldl.json) and [rounding](docs/examples/round.ldl.json) are illustrative inputs.
+- [Discount](docs/examples/discount.ldl.ton) and [rounding](docs/examples/round.ldl.ton) are illustrative inputs.
 - [Development environment](docs/development-environment.md) describes AA-SDLC setup and gaps.
 
 Run `./initialize.ps1`, `./build.ps1 -Lint` and `./test.ps1` in PowerShell 7.
@@ -192,7 +206,7 @@ Read the [publisher preview](https://ldlspec.com/#preview-publisher),
 [sample consumer skill template](scripts/reviews.skill.in).
 
 The application team owns its native implementation and can expose it through
-an API. The [application profile](docs/examples/dashboard.application.json) shows
+an API. The [application profile](docs/examples/dashboard.application.ton) shows
 how to keep database privileges on the server.
 
 This is a public mirror. The [website](https://ldlspec.com/) deploys separately.

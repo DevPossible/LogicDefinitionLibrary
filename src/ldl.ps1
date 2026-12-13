@@ -12,21 +12,21 @@ $ErrorActionPreference = 'Stop'
 $bundle = Join-Path $PSScriptRoot 'bundle'
 $installed = Test-Path -LiteralPath "$PSScriptRoot/VERSION"
 if (!$installed) { $bundle = Join-Path $PSScriptRoot '../docs/examples' }
-if (!$Manifest) { $Manifest = Join-Path $bundle 'consumer.json' }
+if (!$Manifest) { $Manifest = Join-Path $bundle 'consumer.ton' }
 switch ($Command) {
     'help' {
         'LDL sales review pilot (PowerShell 7)'
         '  ./ldl.ps1 version'
-        '  ./ldl.ps1 plan [-Manifest consumer.json]'
-        '  ./ldl.ps1 translate -OutputDirectory <new folder> [-Manifest consumer.json]'
-        '  ./ldl.ps1 check -OutputDirectory <generated folder> [-Manifest consumer.json]'
+        '  ./ldl.ps1 plan [-Manifest consumer.ton]'
+        '  ./ldl.ps1 translate -OutputDirectory <new folder> [-Manifest consumer.ton]'
+        '  ./ldl.ps1 check -OutputDirectory <generated folder> [-Manifest consumer.ton]'
     }
     'version' {
         if ($installed) { (Get-Content "$PSScriptRoot/VERSION" -Raw).Trim() }
         else { & "$PSScriptRoot/../scripts/get-version.ps1" }
     }
     'plan' {
-        $consumer = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
+        $consumer = & "$bundle/Read-Ldl.ps1" $Manifest | ConvertFrom-Json
         & "$bundle/Get-ReviewPlan.ps1" -Consumer $consumer | ConvertTo-Json -Depth 16
     }
     default {

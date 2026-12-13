@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -12,7 +11,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"unicode/utf8"
 )
 
 type source struct {
@@ -75,57 +73,6 @@ var (
 )
 
 func digest(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }
-
-// Reject ambiguous keys before decoding. Go's struct decoder otherwise folds case
-// and lets later object members silently replace a reviewed value.
-func scan(d *json.Decoder, depth int) error {
-	if depth > 64 {
-		return fmt.Errorf("JSON nesting exceeds 64")
-	}
-	tok, err := d.Token()
-	if err != nil {
-		return err
-	}
-	if tok != json.Delim('{') && tok != json.Delim('[') {
-		return nil
-	}
-	seen := map[string]bool{}
-	for d.More() {
-		if tok == json.Delim('{') {
-			k, err := d.Token()
-			if err != nil {
-				return err
-			}
-			key := strings.ToLower(k.(string))
-			if seen[key] {
-				return fmt.Errorf("duplicate key %q", k)
-			}
-			seen[key] = true
-		}
-		if err := scan(d, depth+1); err != nil {
-			return err
-		}
-	}
-	_, err = d.Token()
-	return err
-}
-
-func decode(data []byte, out any) error {
-	if !utf8.Valid(data) {
-		return fmt.Errorf("expected UTF-8 JSON")
-	}
-	d := json.NewDecoder(bytes.NewReader(data))
-	d.UseNumber()
-	if err := scan(d, 0); err != nil {
-		return err
-	}
-	if _, err := d.Token(); err != io.EOF {
-		return fmt.Errorf("unexpected trailing data")
-	}
-	d = json.NewDecoder(bytes.NewReader(data))
-	d.DisallowUnknownFields()
-	return d.Decode(out)
-}
 
 func (l library) validate() (string, error) {
 	m := signature.FindStringSubmatch(l.Operation)

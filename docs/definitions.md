@@ -42,7 +42,7 @@ Use [behavioral constraints and validations](behavioral-contracts.md) to give
 those conditions stable IDs. Bind them at the point of use. Specify failure
 precedence, permitted effects, postconditions and invariants across steps.
 
-In [checkout](examples/checkout.ldl.json), `Money` is an integer number of cents from
+In [checkout](examples/checkout.ldl.ton), `Money` is an integer number of cents from
 0 through 1,000,000 inclusive. The two fields of `QuoteTotals` are required.
 `submittedQuote: QuoteTotals?` requires a field whose value may be null. A draft
 snapshot with a missing field is malformed. Every binding must preserve these rules.
@@ -53,7 +53,7 @@ Delivery can repeat. The event envelope carries a stable event ID, qualified eve
 name, schema version, correlation ID and payload. Correlate by instance ID. Maintain
 order by instance revision where required and define how to handle gaps.
 
-The [reviews module](examples/reviews.ldl.json) consumes the version 1 event. Bind the
+The [reviews module](examples/reviews.ldl.ton) consumes the version 1 event. Bind the
 trusted tenant separately, validate the payload, and deduplicate by tenant and event ID.
 Reject the same ID with different payload data. A subscriber imports the event and
 its referenced types without importing an implementation of the producer. API calls,
@@ -127,7 +127,7 @@ Never silently reinterpret a waiting instance against the latest workflow.
 
 ## Follow the calls
 
-The [checkout document](examples/checkout.ldl.json) illustrates a function that calls
+The [checkout document](examples/checkout.ldl.ton) illustrates a function that calls
 a workflow. Arrows below mean “may call.” All the local definitions belong to checkout.
 
 ```text
@@ -163,8 +163,8 @@ returns InReview. Approval requires a separate command.
 For the draft, use case-sensitive names, one domain per document and no recursive calls.
 Report cycles with the complete path, for example `savings → quote → savings`.
 A bounded retry inside a workflow needs an explicit limit and tests. It need not create
-a recursive dependency. The earlier [discount](examples/discount.ldl.json) and
-[rounding](examples/round.ldl.json) sketches each export a single function. The checkout
+a recursive dependency. The earlier [discount](examples/discount.ldl.ton) and
+[rounding](examples/round.ldl.ton) sketches each export a single function. The checkout
 sketch uses a separate draft format revision to explore multiple named definitions.
 Neither revision is a published schema.
 

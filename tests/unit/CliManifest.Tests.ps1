@@ -1,13 +1,13 @@
 # Keep the proposed CLI example aligned with the two reviewed local snapshots.
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
-$manifest = Get-Content "$examples/discount.consumer.json" -Raw | ConvertFrom-Json
+$manifest = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/discount.consumer.ton" | ConvertFrom-Json
 if ($manifest.format -cne 'ldl-consumer-draft/1' -or $manifest.target -cne 'pricing' -or
     $manifest.roots.Count -ne 1 -or $manifest.roots[0] -cne 'example/discount@1.0.0#discount') {
     throw 'Unexpected draft pricing request.'
 }
 
-$paths = @('discount.ldl.json', 'round.ldl.json')
+$paths = @('discount.ldl.ton', 'round.ldl.ton')
 if ($manifest.sources.Count -ne $paths.Count) { throw 'Expected two pinned pricing sources.' }
 $keys = foreach ($path in $paths) {
     $pins = @($manifest.sources | Where-Object path -CEQ $path)
@@ -16,7 +16,7 @@ $keys = foreach ($path in $paths) {
     if ($pins[0].sha256 -cne (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()) {
         throw "Source digest mismatch for $path. Review the snapshot before changing its pin."
     }
-    $document = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+    $document = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" $file | ConvertFrom-Json
     if ($document.id -cne $pins[0].id -or $document.version -cne $pins[0].version) {
         throw "Source identity mismatch for $path."
     }

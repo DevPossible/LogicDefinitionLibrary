@@ -15,15 +15,17 @@ import (
 
 const usage = `Logic Definition Library · project skills and local function drafts
   ldl version [--check]
+  ldl licenses
   ldl update --check
   ldl update --skills [--workflow NAME] [--agent AGENT] [--apply]
   ldl init [--workflow NAME] [--agent AGENT]
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
-  ldl validate|plan [--manifest ldl.json]
-  ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.json]
-  ldl resolve|translate [--manifest ldl.json] [--out generated]
-  ldl check|verify --locked --offline [--manifest ldl.json] [--out generated]
+  ldl read FILE
+  ldl validate|plan [--manifest ldl.ton]
+  ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
+  ldl resolve|translate [--manifest ldl.ton] [--out generated]
+  ldl check|verify --locked --offline [--manifest ldl.ton] [--out generated]
 
 Run init in the project root. Use install to add another workflow.
 Workflows: publish, extract, migrate, consume. Omit --workflow for a prompt.
@@ -33,6 +35,7 @@ export lists or unpacks skills for manual installation.
 update --skills previews offline upgrades. --apply keeps a backup and skips edits.
 Only version --check and update --check contact GitHub for the latest release.
 explain shows the source pin and paths from selected roots to a dependency.
+read checks a TON document against its profile and prints JSON for adapters.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
@@ -149,6 +152,14 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	var list, check, skills, apply bool
 	params := args[1:]
 	switch cmd {
+	case "licenses":
+		if len(params) != 0 {
+			return fmt.Errorf("usage: ldl licenses")
+		}
+		_, err := io.WriteString(stdout, tonLicense)
+		return err
+	case "read":
+		return readDocument(stdout, params)
 	case "update":
 		flags.BoolVar(&check, "check", false, "check the latest release")
 		flags.BoolVar(&skills, "skills", false, "compare installed project skills")
@@ -156,7 +167,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.StringVar(&agent, "agent", "", "project agent")
 	case "explain":
-		flags.StringVar(&manifest, "manifest", "ldl.json", "local manifest")
+		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
 		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
 			query, params = params[0], params[1:]
 		}
@@ -170,7 +181,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	case "version", "--version":
 		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
-		flags.StringVar(&manifest, "manifest", "ldl.json", "local manifest")
+		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
 		if cmd != "plan" && cmd != "validate" {
 			flags.StringVar(&out, "out", "generated", "translation directory")
 		}

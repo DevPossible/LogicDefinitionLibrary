@@ -2,8 +2,8 @@
 # This is an independent example check, not an LDL interpreter.
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '../../docs/examples'
-$checkout = Get-Content "$root/checkout.ldl.json" -Raw | ConvertFrom-Json
-$discount = Get-Content "$root/discount.ldl.json" -Raw | ConvertFrom-Json
+$checkout = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$root/checkout.ldl.ton" | ConvertFrom-Json
+$discount = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$root/discount.ldl.ton" | ConvertFrom-Json
 $units = $checkout.domain.definitions
 $pin = $checkout.dependencies[0]
 if ($pin.id -cne $discount.id -or $pin.version -cne $discount.version -or $pin.as -cne 'offers') {

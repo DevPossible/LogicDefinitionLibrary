@@ -9,7 +9,14 @@ $ErrorActionPreference = 'Stop'
 $sums = @(Get-Content -LiteralPath "$Directory/SHA256SUMS")
 if ($sums.Count -ne 4) { throw 'Expected four archive hashes.' }
 $scratch = New-Item -ItemType Directory -Path "$PSScriptRoot/../.build/smoke-$([guid]::NewGuid())"
+$previousCLI = $env:LDL_CLI
 try {
+    if (!$env:LDL_CLI) {
+        $reader = if ($IsWindows) { 'ldl.exe' } else { 'ldl' }
+        $env:LDL_CLI = Join-Path $scratch.FullName $reader
+        go -C "$PSScriptRoot/.." build -o $env:LDL_CLI .
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to build the TON reader.' }
+    }
     foreach ($name in 'ldl-helper','ldl-extract','ldl-sales-reviews','ldl-draft') {
         $file = "$name-$Version.zip"
         $archive = Join-Path $Directory $file
@@ -31,6 +38,7 @@ try {
     }
     Write-Output "Verified LDL $Version checksums, four archives and offline helper in $Directory"
 } finally {
+    $env:LDL_CLI = $previousCLI
     $parent = (Resolve-Path "$PSScriptRoot/../.build").Path
     if ($scratch.Parent.FullName -eq $parent -and $scratch.Name -like 'smoke-*') {
         Remove-Item -LiteralPath $scratch.FullName -Recurse -Force
