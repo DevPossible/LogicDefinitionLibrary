@@ -116,5 +116,9 @@ The first package version requires an authorized npm maintainer. Publish
 the verified tarball once, then run `npm trust github @devpossible/ldl --repo DevPossible/LogicDefinitionLibrary --file publish-npm.yml --allow-publish --yes`.
 For retries, dispatch the workflow on main with the existing release tag.
 It defaults to verification only. With publishing selected, an identical
-registry version succeeds and a different digest fails. Never move a tag
-or overwrite a version. Pin the previous known-good release to recover.
+registry version succeeds and a different digest fails. The workflow checks
+the public registry for up to ten minutes after npm accepts an upload. If
+that times out, check `npm stage list @devpossible/ldl` and `npm view
+@devpossible/ldl@0.3.0 dist.integrity` for the release version before retrying.
+Never move a tag or overwrite a version. Pin the previous known-good release
+to recover.

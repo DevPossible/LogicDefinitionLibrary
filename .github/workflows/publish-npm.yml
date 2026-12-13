@@ -77,13 +77,28 @@ jobs:
           version="${RELEASE_TAG#v}"
           file="devpossible-ldl-$version.tgz"
           url="https://registry.npmjs.org/@devpossible%2fldl/$version"
-          status=$(curl -sS -o registry.json -w '%{http_code}' "$url")
-          if [ "$status" = 404 ]; then
-            npm publish "$file" --ignore-scripts --provenance --access public
-          elif [ "$status" = 200 ]; then
-            test "$(node -p 'require("./registry.json").dist.integrity')" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
-            echo "Identical package already published"
-          else
-            echo "Registry lookup failed with HTTP $status" >&2
-            exit 1
-          fi
+          expected="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+          # npm can accept a publish before the version is readable. Upload only once.
+          for attempt in {0..40}; do
+            status=$(curl -sS --max-time 30 --retry 2 -o registry.json -w '%{http_code}' "$url")
+            if [ "$status" = 200 ]; then
+              actual=$(node -p 'require("./registry.json").dist.integrity')
+              if [ "$actual" != "$expected" ]; then
+                echo "Registry integrity mismatch for $file" >&2
+                exit 1
+              fi
+              echo "Verified public registry integrity for $file"
+              exit 0
+            elif [ "$status" != 404 ]; then
+              echo "Registry lookup failed with HTTP $status" >&2
+              exit 1
+            fi
+            if [ "$attempt" = 0 ]; then
+              if ! npm publish "$file" --ignore-scripts --provenance --access public 2>&1 | tee publish.log; then
+                grep -Fq "Cannot publish over previously staged version \"$version\"" publish.log || exit 1
+              fi
+            fi
+            if [ "$attempt" -lt 40 ]; then sleep 15; fi
+          done
+          echo "Version $version is still unavailable. Check npm stage list before retrying." >&2
+          exit 1
