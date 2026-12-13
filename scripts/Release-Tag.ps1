@@ -29,7 +29,8 @@ $lines = foreach ($name in $names) {
 }
 $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n") + "`n")
 $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-$ssh = (Get-Command ssh-keygen -CommandType Application).Source.Replace('\','/')
+# A merged /usr can expose the same executable under both /bin and /usr/bin.
+$ssh = (Get-Command ssh-keygen -CommandType Application | Select-Object -First 1).Source.Replace('\','/')
 $signers = (Resolve-Path .github/ci-release-signers).Path.Replace('\','/')
 if ($Sign) {
     if (!$env:LDL_TAG_SIGNING_KEY_B64) { throw 'Missing protected tag signing key.' }
