@@ -57,11 +57,32 @@ The Linux `package` job stages them with Node.js 24, tests the npm tarball
 offline and collects both sets of downloads. Use the [CLI release procedure](cli.md#release-and-recovery).
 Example pins, schema revisions and the website have separate lifecycles.
 
-After approval, download the verified main pipeline's `package` artifacts.
-Use `./scripts/Test-Release.ps1 -Directory <folder> -Version <version>` to check
-the internal archives. Follow the [signing procedure](cli.md#release-and-recovery)
-for the version prefixed by `v`. Push the signed tag to GitLab and check the mirror
-and tag pipeline. Publish the six CLI executables and release notes. Check the
+The `portability` job runs [both native consumers](portability.md) on Linux.
+Before changing a bundled skill, add its last released fingerprint to
+`releasedSkills` in `src/cli/update.go` and test the upgrade from that release.
+
+## Sign and promote a release
+
+After release approval and successful `package` and `portability` jobs, run
+`sign-release` manually on protected `main`. The protected, hidden and masked
+`LDL_TAG_SIGNING_KEY_B64` variable is scoped to `release-signing`. The job
+signs and verifies a tag object without pushing it. Keep `v*` restricted to
+maintainers. Download `package` and `sign-release` artifacts from that same
+pipeline to `.build/release`. On a clean checkout of its commit with
+PowerShell 7.4+, Git and OpenSSH, run
+
+```powershell
+$dist = ".build/release/.dist/$(git rev-parse HEAD)"
+$tag = '.build/release/release.tag'
+./scripts/Test-Release.ps1 -Directory $dist -Version (./scripts/get-version.ps1)
+./scripts/Release-Tag.ps1 -Directory $dist -TagFile $tag
+```
+
+Review the commit, version and seven-file digest. Verification uses
+`.github/ci-release-signers`. To push that exact signed object to GitLab,
+repeat the last command with `-Promote`. This checks that main still points
+at the release commit. Check the mirror and tag pipeline. Confirm the rebuilt
+files match the signed digest. Publish the six CLI executables and release notes. Check the
 downloaded bytes against CI and verify the GitHub attestations and npm integrity.
 Never move a published tag. Restore an earlier verified bundle for rollback.
 

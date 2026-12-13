@@ -117,7 +117,8 @@ proposed tooling. The [sales example](enterprise.md) exercises a subset in Power
 ## Maintain installed versions
 
 Search checked-in locks by qualified ID and version across repositories.
-A proposed `ldl explain example/round` shows the affected roots and target paths.
+For each local manifest, `ldl explain example/round --manifest docs/examples/discount.consumer.json`
+shows the selected paths to the rounding operation. It does not search other repositories.
 Schedule update checks independently of builds. Each repository can review a proposed
 diff, defer it with a reason, or prioritize a withdrawal. A vendor fix cannot reach
 an installed application without a consumer rollout.
@@ -143,6 +144,9 @@ or maintain a fork with a new identity. A failed candidate never replaces the wo
 snapshot. Revert the adoption commit as a unit and rerun offline verification to roll back.
 
 ## First experiment
+
+See the [reproducible .NET and JavaScript results](portability.md) for the
+technical checks. Independent team review and the cost comparison remain open.
 
 Time-box the pilot to two working days after approval. Try one .NET and one JavaScript
 consumer. Keep each team's harness independent of the generator. Use the two example

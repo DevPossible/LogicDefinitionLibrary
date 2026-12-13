@@ -33,6 +33,11 @@ and ARM64. The launcher selects the local binary without another download.
 To run without Node.js, choose the matching [standalone executable](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest)
 and follow the [verification instructions](docs/cli.md#release-and-recovery).
 
+Use `ldl version --check` or `ldl update --check` to ask GitHub for the latest
+release. Ordinary commands stay offline. After `npm install -g @devpossible/ldl@latest`,
+preview project changes with `ldl update --skills`. Add `--apply` to back up
+and replace recognized, unedited skills. [Review local edits separately](docs/cli.md#export-and-update-skills).
+
 ## Start with a project skill
 
 Run `ldl init` in your project root and choose the work you want to do.
@@ -56,10 +61,16 @@ and [PowerShell sales pilot](docs/enterprise.md) live in this repository.
 Use a checkout for those exercises. If you used v0.4.0, replace `ldl init --out`
 with a workflow choice and use `ldl export --out review` for manual skill copies.
 
-For hands-on practice, [create a rewards library](https://ldlspec.com/walkthroughs#create),
-[extract Roman numeral rules from Humanizer](https://ldlspec.com/walkthroughs#extract)
-or [port Avalonia’s SimpleToDoList to Go](https://ldlspec.com/walkthroughs#port).
-Each walkthrough starts in VS Code and includes a kit with a worked answer.
+Try the [guided walkthroughs](https://ldlspec.com/walkthroughs) or trace the
+discount example from this checkout. The command below shows which root
+needs rounding, the selected version, its source hash and the case count.
+
+```sh
+ldl explain example/round --manifest docs/examples/discount.consumer.json
+```
+
+The [.NET and JavaScript experiment](docs/portability.md) shows how to
+test the same rule in two runtimes and roll back a change in rounding.
 The agent reads upstream tests directly and proposes missing requirements for
 review. The checks replay selected cases. The app exercise distinguishes a
 .NET model reload from a real Go process restart.

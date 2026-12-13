@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**LDL-4 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
+**LDL-4 and LDL-5 · experimental** · [Design](design.md) · [Decision 0017](decisions/0017-go-cli.md)
 
 ## Project setup
 
@@ -64,6 +64,7 @@ root, using fresh output directories.
 ```sh
 ldl validate --manifest docs/examples/discount.consumer.json
 ldl plan --manifest docs/examples/discount.consumer.json
+ldl explain example/round --manifest docs/examples/discount.consumer.json
 ldl resolve --manifest docs/examples/discount.consumer.json --out selection
 ldl translate --manifest docs/examples/discount.consumer.json --out candidate
 ldl verify --manifest docs/examples/discount.consumer.json --out candidate --locked --offline
@@ -74,6 +75,7 @@ ldl verify --manifest docs/examples/discount.consumer.json --out candidate --loc
 | --- | --- |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
+| `explain` | Trace every selected root to a pinned operation. See [the example report](#trace-a-dependency). |
 | `resolve` | Save `ldl.lock.json` and the selected documents in `resolved.json`. Use a fresh directory to inspect the selection independently. |
 | `translate` | Recompute the selection and write those two files plus `implementation.md` and `cases.feature` to a new directory. No prior resolve is needed. |
 | `verify` or `check` | Compare the entire translated directory with the expected file set and bytes. Both spellings are read-only, locked and offline. |
@@ -121,6 +123,21 @@ repeat verification. It should fail and preserve the edit. Update a rule
 in a separate candidate directory, review the diff and rerun the suite.
 Revert the adoption commit to restore the previous snapshot and bindings.
 
+## Trace a dependency
+
+Use `ldl explain example/round` in a project with `ldl.json`. For the example
+above, the last line shows why the rounding rule belongs in the pricing build.
+
+```text
+example/discount@1.0.0#discount -> example/round@1.0.0#nearest
+```
+
+The report includes the target, resolved operation, case count, source path,
+SHA-256 and every selected chain to that dependency. Narrow the query to
+`example/round@1.0.0` or `'example/round@1.0.0#nearest'`. LDL checks the
+manifest and pinned bytes before answering. An invalid graph or unmatched
+query fails. No output directory, lock or network access is needed.
+
 ## Export and update skills
 
 Run `ldl export --list` to inspect the bundled files. Run `ldl export --out review`
@@ -129,11 +146,28 @@ Use `--workflow` with either command to select just one skill. Both `migrate`
 and `extract` select `ldl-extract`. Use a new destination and copy the complete
 reviewed folder into your agent’s skills directory.
 
-The CLI does not check GitHub for updates. Compare `ldl version` with the
-[latest release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest).
+`ldl version` prints the installed version. Only `ldl version --check` and
+`ldl update --check` ask GitHub for the [latest release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/latest).
+Both report availability without installing anything.
 To update npm installations, run `npm install -g @devpossible/ldl@latest`.
 Otherwise verify a new standalone executable before replacing the old one.
-Updating the CLI leaves installed skills alone. To review a newer skill, run
+Updating the CLI leaves installed skills alone. From the project root, run
+
+```sh
+ldl update --skills
+ldl update --skills --workflow extract --agent claude --apply
+```
+
+The first command previews all detected project skills offline. The second
+backs up and updates just the Claude extraction skill from the installed CLI.
+Omit both filters to apply all recognized updates. A complete unedited v0.5.0
+skill qualifies. Current copies stay in place. Missing skills require `ldl install`.
+The CLI prints each backup path under the agent's `.ldl-backup-*` directory.
+Keep backups out of source control. To undo an update, move the new skill aside
+and restore the printed backup to its original directory.
+
+Local edits and unknown copies stay untouched and cause a nonzero exit.
+Other eligible skills can still update. For manual comparison, run
 
 ```sh
 ldl export --workflow extract --out review
@@ -147,14 +181,14 @@ and a copy of the previous working skill for rollback.
 
 | Draft scenarios | Owner and next evidence |
 | --- | --- |
-| F-001, F-004, F-005 | CLI resolves local functions and translates cases. Next, compare [.NET and JavaScript](workflows.md#first-experiment), including a shared child, a pin conflict, a broken tie and rollback. |
+| F-001, F-004, F-005 | CLI resolves local functions and translates cases. See the [.NET and JavaScript comparison](portability.md) for a shared child, pin conflict, tie mutation and rollback. |
 | F-002, F-003 | Keep resources, workflows and events in the [PowerShell sales example](enterprise.md) and design fixtures. Add target and permission checks before accepting those formats in Go. |
 | F-006, F-009 | Agent inventories evidence and drafts requirements. Review omissions against upstream tests. |
 | F-007, F-008, F-010 | Agent and native adapters own UX, validation timing and ordered observations. Future translations must carry those IDs and reject partial evidence. |
 
-Next, add `explain` for dependency paths and compare native observations
-against locked cases. A later receipt can cover managed native files and
-bindings. `install` and `update` need a trusted source policy. `publish`
+Next, compare native observations against locked cases across more consumers.
+A later receipt can cover managed native files and bindings. Remote library
+installation needs a trusted source policy. Publication
 needs release review and redistribution terms. Git handles rollback today.
 There is no automatic package installation, model call or registry resolver.
 
@@ -174,10 +208,9 @@ actual filename for your platform.
 gh attestation verify ldl-linux-amd64 --repo DevPossible/LogicDefinitionLibrary --signer-workflow DevPossible/LogicDefinitionLibrary/.github/workflows/publish-npm.yml
 ```
 
-For new releases, sign the tag with the release SSH key. Include a
-`Release-SHA256: <digest>` line in the tag message. Calculate the digest
-in a directory containing only the six executables and the npm tarball
-from the same tested pipeline with `LC_ALL=C bash -c 'sha256sum -- * | sha256sum'`.
+For v0.6.0 onward, use the [protected signing job](development-environment.md#sign-and-promote-a-release).
+It signs a Git tag containing `Release-SHA256: <digest>` over the six
+executables and npm tarball. The maintainer verifies and promotes that object.
 Attach only the six executables to GitHub. The [release workflow](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/.github/workflows/publish-npm.yml)
 checks the tag, packs the same binaries on Linux and verifies all seven
 files against the signed digest. It signs the downloads with Sigstore
