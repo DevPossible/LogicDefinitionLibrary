@@ -1,0 +1,108 @@
+# Requirements and governance implementation plan
+
+Local proposal against LDL v0.8.1 and checkout `b5ddbfa`. The AA-SDLC
+handoff covers eleven items. An unchecked item can have a working subset.
+Track that subset separately below. No product approvals, consumer migration,
+publication or release are implied.
+
+Keep reviewed TON in Git as the source. Agents propose edits through the
+same guarded editor as the CLI. Generate Gherkin and Markdown from validated
+snapshots offline. Retain the [spec headers and key registry](decisions/0020-entity-keys.md),
+[session boundaries](decisions/0021-workspace.md), optional [rule wording](ton.md#requirement-wording)
+and existing case translation. Keep generated files out of the authoring path.
+
+## P0 delivery sequence
+
+- [ ] **1 · LDL · Lightweight authoring.** Add a feature profile for human,
+  process and agent behavior. Test an empty feature, optional prose rules,
+  scenarios and separate concrete cases with mandatory non-test sources.
+  Exercise both editors, indexing, preview, rollback and key reissue without
+  requiring signatures, validations, operations, tests or historical evidence.
+- [ ] **2 · LDL · Review lifecycle.** Validate mixed Draft, Approved and Retired
+  scenarios in one source. Preserve public IDs through retirement and key changes.
+  Record ticket and approval references, reasons and replacement links. Reopen
+  before revising approved content. Require a separate approval change.
+  Test invalid transitions, stale approvals, editing shared context, missing
+  and duplicate selections, and invalid records outside the selected ticket.
+- [ ] **3 · LDL · Faithful identity.** Preserve titles, descriptions, ordered tags,
+  source order and relative paths. Keep public feature and scenario ID tags
+  independent of local keys. Add configurable tag groups and test exactly one
+  AA executor alongside governance tags without embedding AA policy in LDL.
+- [ ] **4 · LDL · Gherkin structure.** Share Background and keep each authored
+  Given, When, Then, And and But in order, including missing Given or When
+  and repeated pairs. Add Scenario Outline and ordered Examples with escaped
+  pipes, backslashes and line breaks. Test parsed steps and expanded examples.
+- [ ] **5 · LDL · Strict export.** Select approved IDs explicitly or export
+  all approved scenarios. Compare ordered source, selected, omitted and emitted
+  IDs with reasons. Fail before writing on unsupported data, loss, duplicates,
+  unapproved choices or empty selection. Verify parser round trips and preserve
+  lenient prose behavior and case translation with regression tests.
+- [ ] **6 · LDL and AA · Workspace generation and drift.** After 1–5, LDL
+  resolves an explicit file and ticket selection, validates every source and
+  rejects duplicate identities, unsafe paths and portable path collisions
+  before staging any writes. Record source revision, digests, approval state,
+  selection and output hashes in a deterministic ownership manifest. Test
+  offline read-only checks for missing, changed, unexpected, stale and newly
+  unapproved output. Reconcile obsolete owned files only when their old hashes
+  match. Protect unrelated and locally edited files. Test interrupted saves.
+  AA owns mapping ticket IDs, tag policy, provenance conventions, CI wiring
+  and runner execution. Agree on manifest fields and the owned root together.
+
+## P1 follow-through
+
+- [ ] **7 · LDL · Typed relationships.** After identity and workspace scope
+  settle, qualify by durable document and public entity identity. Validate
+  doctrine constrains requirement, decision establishes policy, policy governs
+  scenario, scenario verified by case and case has evidence. Return direct
+  incoming and transitive impact paths. Test duplicate local names, ambiguous
+  or broken targets, traversal bounds, cycles, rename and key reissue.
+- [ ] **8 · LDL · Structured tenets and doctrines.** Accept existing strings
+  and records with stable ID, statement, rationale, status, evidence, decisions
+  and retirement history. Test mixed input, preserved advisory versus mandatory
+  semantics and an AA opinion mapped to rationale, alternatives and review
+  questions before deciding whether it needs another type.
+- [ ] **9 · LDL · Decision amendments.** Preserve accepted text, number, date
+  and ticket. Distinguish full supersession, targeted amendments, clarification
+  and dependency. Test missing successors and cycles. AA decision 0022 changes
+  only full-suite timing in 0021. Unaffected obligations must still resolve.
+- [ ] **10 · LDL · Safe creation.** Build on 1 and existing workspace saves.
+  Preview CLI and MCP creation in an allowed empty folder, allocate the header,
+  IDs and keys, validate, register in the session and exercise immediate edits.
+  Cover read-only scope, escaping paths, collisions, races, no overwrite,
+  abort, rollback and first-file bootstrap.
+- [ ] **11 · LDL and AA · Human documentation.** After 7–9, implement a
+  deterministic Markdown renderer or versioned export API. Snapshot anchors,
+  status, provenance, decision links, rationale, retirement and amendment
+  history. Check cross-links and unchanged second renders. AA owns templates,
+  navigation and publication.
+
+## First local slice
+
+- [ ] Draft a feature, add a requirement without a case and stage a scenario
+  through MCP. Check the saved result and stable keys through the CLI.
+- [ ] Export an approved scenario with Background and tags alongside an
+  excluded draft and retained retirement. Check deterministic bytes, explicit
+  selection and failure without writes. Exercise the existing exporter too.
+- [ ] Document the profile, commands, safety boundaries and verification.
+
+## Consumer acceptance and open decisions
+
+Read-only AA snapshot `2c4c073`. Compare `cli/init` (F-006, executor and
+Background), `framework/check-currency-before-starting` (F-019, repeated
+pairs), `framework/requirements-are-gherkin` (F-037, retired records and
+Given/Then), `framework/whatsnext` (F-045, outline) and
+`framework/checkpoint-full-suite` (F-094, no Background) with their
+knowledge pages. Include F-085 for the second outline and F-034, F-063 and
+F-086 for missing Given. Use temporary inputs. Never edit consumer fixtures.
+
+The handoff reports 608 of 841 scenarios preserved by the old exporter,
+233 reduced to comments and 828 preserved after normalization. Treat those
+as baseline observations. The migration gate is 94 feature identities,
+841 approved IDs, 12 retained retirements excluded, 86 Backgrounds covering
+759 scenarios, 305 scenarios with extra tags and all 63 CLI scenarios
+selected and executed by AA. Verify independently before claiming parity.
+
+Resolve with AA how to identify historical approvals or missing retirement
+reasons without fabricating evidence, how to configure executor groups, how
+to pin a reviewed revision across files and who owns stale outputs. Decide
+whether to render Markdown directly after testing a consumer template.
