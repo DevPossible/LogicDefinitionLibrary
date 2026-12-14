@@ -191,7 +191,7 @@ func TestRequirementsWholeSource(t *testing.T) {
 		{`status = "Draft"`, `status = "Draft", description = "Given a surprise"`, "description"},
 		{`status = "Draft"`, `status = "Draft", tags = ["@F-006-01"]`, "conflicting tag"},
 		{`status = "Draft"`, `status = "Draft", tags = ["@bad tag"]`, "invalid"},
-		{`status = "Draft"`, `status = "Draft", examples = []`, "unsupported property"},
+		{`status = "Draft"`, `status = "Draft", exampels = []`, "unsupported property"},
 		{`status = "Draft"`, `status = "Draft", approval = "old"`, "draft cannot"},
 		{`status = "Draft"`, `status = "Approved", approval = "stale", ticket = "T1"`, "needs steps"},
 		{`approval = "demo-review-1"`, `approval = " "`, "approval"},

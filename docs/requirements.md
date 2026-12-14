@@ -71,6 +71,35 @@ tag. Tags cannot claim another record's identity. Titles and steps use one
 line each. Descriptions may contain multiple lines of plain text. Avoid
 Gherkin headings in descriptions and step keywords in scenario descriptions.
 
+## Scenario outlines
+
+Give a scenario an `examples` array to export it as a Scenario Outline.
+It retains one public ID across all expanded rows. Each table contains
+ordered `columns` and `rows`, with an optional `title`. For example, the
+following property supplies two inputs for the step `When I open <item>`.
+
+```ton
+examples = [
+  { title = "Saved items", columns = ["item", "result"],
+    rows = [["a|b", "found"], ["missing", "try again"]] }
+]
+```
+
+The CLI accepts individual columns and cells. This example uses the scratch
+copy above. Use a separate copy for the next walkthrough.
+
+```powershell
+go run . add $file scenario F-006-05 --title 'Read <item>' --steps 'When I open <item>' --steps 'Then I see <result>' --examples 'Saved items' --example-column item --example-column result --example-row --example-cell 'a|b' --example-cell found --example-row --example-cell missing --example-cell 'try again'
+```
+
+Start with `--example-column` for an untitled table. Repeat `--examples TITLE`
+to start another table. Each `--example-row` needs exactly one string per
+column in order. The exporter escapes pipes, backslashes and LF line breaks.
+It rejects duplicate or empty headers, missing rows, uneven widths and
+outer padding that the Gherkin reader would strip. Empty cells are valid.
+MCP takes the same ordered tables in `properties.examples`. Updates replace
+the list. Use `--clear-examples` or MCP `null` to remove it on a Draft.
+
 ## Edit and review separately
 
 Continue in the scratch copy above. Each repeated flag supplies one list
@@ -117,7 +146,7 @@ the current buffer's `ifSha256` argument and separate `status`, `ticket`
 and `approval` properties for an approved revision. Run `ldl_validate` and
 `ldl_save` before exporting. Unsaved changes stay private to that session.
 
-Scenario Outline, Examples, step tables, doc strings, workspace drift checks
+Step tables, doc strings, workspace drift checks
 and historical approval verification remain outside this preview. Unsupported
 fields fail validation. See the [profile tests](../src/cli/requirements_test.go)
 for selection, failure and reproducibility checks.

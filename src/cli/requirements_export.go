@@ -98,14 +98,21 @@ func exportRequirements(out io.Writer, root fields, hash string, selected, execu
 			return fmt.Errorf("%s: cannot emit approved scenario", id)
 		}
 		b.WriteByte('\n')
-		writeHeading(&b, s, "  ", "Scenario")
+		tables, _ := s["examples"].([]any)
+		keyword := "Scenario"
+		if len(tables) > 0 {
+			keyword = "Scenario Outline"
+		}
+		writeHeading(&b, s, "  ", keyword)
 		writeStepLines(&b, lines)
+		writeExamples(&b, tables)
 		generated = append(generated, id)
 	}
 	if len(generated) == 0 {
 		return fmt.Errorf("%s: no approved scenarios", feature["id"])
 	}
-	if len(selected) > 0 && len(generated) != len(selected) || strings.Count(b.String(), "\n  Scenario: ") != len(generated) {
+	headings := strings.Count(b.String(), "\n  Scenario: ") + strings.Count(b.String(), "\n  Scenario Outline: ")
+	if len(selected) > 0 && len(generated) != len(selected) || headings != len(generated) {
 		return fmt.Errorf("incomplete scenario export for %s", feature["id"])
 	}
 	if dest == "" {

@@ -272,6 +272,9 @@ func editCommand(out io.Writer, action string, args []string) error {
 			opt.newID, args = args[0], args[1:]
 		} else if action != "remove" {
 			opt.propertyFlags(f)
+			if opt.kind == "scenario" {
+				opt.exampleFlags(f)
+			}
 		}
 	}
 	if err := f.Parse(args); err != nil {

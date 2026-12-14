@@ -10,8 +10,8 @@ import (
 
 const requirementsFormat = "ldl-requirements-draft/1"
 
-// Keep the authoring surface closed. In particular, an unsupported Examples
-// table or a misspelled steps field must never silently disappear on export.
+// Keep the authoring surface closed. A misspelled steps field must never
+// silently disappear on export.
 func checkProperties(record fields, allowed string) error {
 	names := strings.Fields(allowed)
 	for field, value := range record {
@@ -53,8 +53,13 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 			return fmt.Errorf("invalid or duplicate scenario ID %q", sid)
 		}
 		status := stringField(scenario, "status")
-		if err := checkProperties(scenario, "id title description tags status ticket approval reason replacement steps"); err != nil {
+		if err := checkProperties(scenario, "id title description tags status ticket approval reason replacement steps examples"); err != nil {
 			return fmt.Errorf("%s: %w", sid, err)
+		}
+		if tables, ok := scenario["examples"]; ok {
+			if err := validateExamples(tables); err != nil {
+				return fmt.Errorf("%s examples: %w", sid, err)
+			}
 		}
 		switch status {
 		case "Approved":

@@ -67,6 +67,15 @@ func changeOptions(c change) (editOptions, error) {
 		if err := dec.Decode(&value); err != nil {
 			return opt, err
 		}
+		if c.Kind == "scenario" && name == "examples" {
+			if value != nil || c.Action != "update" {
+				if err := validateExamples(value); err != nil {
+					return opt, fmt.Errorf("examples: %w", err)
+				}
+			}
+			opt.properties[name] = value
+			continue
+		}
 		if c.Kind == "case" && (name == "args" || name == "result") {
 			if name == "args" {
 				if _, ok := value.([]any); !ok {

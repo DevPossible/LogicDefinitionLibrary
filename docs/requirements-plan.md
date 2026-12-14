@@ -28,11 +28,11 @@ and existing case translation. Keep generated files out of the authoring path.
   source order and relative paths. Keep public feature and scenario ID tags
   independent of local keys. Add configurable tag groups and test exactly one
   AA executor alongside governance tags without embedding AA policy in LDL.
-- [ ] **4 · LDL · Gherkin structure.** Share Background and keep each authored
+- [x] **4 · LDL · Gherkin structure.** Share Background and keep each authored
   Given, When, Then, And and But in order, including missing Given or When
   and repeated pairs. Add Scenario Outline and ordered Examples with escaped
   pipes, backslashes and line breaks. Test parsed steps and expanded examples.
-- [ ] **5 · LDL · Strict export.** Select approved IDs explicitly or export
+- [x] **5 · LDL · Strict export.** Select approved IDs explicitly or export
   all approved scenarios. Compare ordered source, selected, omitted and emitted
   IDs with reasons. Fail before writing on unsupported data, loss, duplicates,
   unapproved choices or empty selection. Verify parser round trips and preserve
@@ -99,15 +99,19 @@ Gherkin 43.1.1. Project each ordinary scenario into temporary TON with
 synthetic ticket and approval values, export with `--strict` and the three
 executor tags, then parse again. Compare titles, description lines without
 indentation, public IDs, ordered tags, shared Background and step sequences.
-The comparison passed for 839 ordinary scenarios across all 94 features,
+The first comparison passed for 839 ordinary scenarios across all 94 features,
 including the 63 under `@cli`. F-046 showed that a feature description may
 start with “When”. The regression test keeps this text as prose.
 
-This check excluded two outlines and used no historical approval records.
-The test suite uses synthetic retirements. AA runner execution and migration
-remain with AA. Next, cover both outlines with escaped Examples, validate
-real retirement metadata and agree on the workspace manifest. Keep items
-2–5 open through the consumer parity check.
+The [outline tests](../src/cli/requirements_examples_test.go) cover individual
+CLI cells, typed MCP tables, escaping, approval safeguards and rejected input.
+Run `go test ./src/cli -run 'TestOutline|TestRequirements'`. The second
+local comparison included both outlines and all 841 public scenario IDs.
+Cucumber expanded the 94 features into 853 instances. Their names, ordered
+tags and step text matched. All 12 archived retirement IDs remained in the
+source reports and out of the emitted features. This used synthetic approval
+references and retirement reasons. It checks generation only. Consumer
+execution, historical metadata and migration remain separate.
 
 ## Consumer acceptance and open decisions
 
