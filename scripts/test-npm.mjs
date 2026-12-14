@@ -1,12 +1,13 @@
 // Exercise the exact packed npm artifact in an empty consumer project.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const [archive, version] = process.argv.slice(2);
-const cwd = mkdtempSync(join(tmpdir(), 'ldl npm '));
+// The host's temp directory may be an alias such as /var on macOS.
+const cwd = mkdtempSync(join(realpathSync.native(tmpdir()), 'ldl npm '));
 const app = join(cwd, 'node_modules', '@devpossible', 'ldl');
 function run(program, args, expected = 0, input = '') {
   const result = spawnSync(program, args, { cwd, encoding: 'utf8', input });
