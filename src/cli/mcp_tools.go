@@ -13,12 +13,13 @@ import (
 )
 
 type mcpHost struct {
-	pending sync.Map
-	mu      sync.Mutex
-	files   []workspace.File
-	idx     workspace.Index
-	indexed map[string]string
-	buffers map[string]*draftBuffer
+	creation workspace.Scope
+	pending  sync.Map
+	mu       sync.Mutex
+	files    []workspace.File
+	idx      workspace.Index
+	indexed  map[string]string
+	buffers  map[string]*draftBuffer
 }
 
 func (h *mcpHost) refresh(ctx context.Context) error {
@@ -70,6 +71,9 @@ func (h *mcpHost) tools() []fields {
 	str := fields{"type": "string"}
 	file := fields{"type": "string", "description": "Absolute path or unique basename from ldl_files. Required for multi-file changes."}
 	list := []fields{tool("files", "List paths and permissions in this host's fixed scope.", fields{})}
+	if h.creation.Folder != "" {
+		list = append(list, createTool())
+	}
 	for _, name := range []string{"list", "get", "search", "references", "impact"} {
 		props := fields{"file": file, "kind": str, "limit": fields{"type": "integer", "minimum": 1, "maximum": 100}, "offset": fields{"type": "integer", "minimum": 0}}
 		var required []string
@@ -128,6 +132,13 @@ func (h *mcpHost) callContext(ctx context.Context, params json.RawMessage) (any,
 		return nil, invalid
 	}
 	switch call.Name {
+	case "ldl_create":
+		var req createRequest
+		if err := dec.Decode(&req); err != nil {
+			return nil, invalid
+		}
+		report, err := h.create(ctx, req)
+		return toolResult(string(encode(report)), err)
 	case "ldl_rename_workspace":
 		var args renameRequest
 		if err := dec.Decode(&args); err != nil {

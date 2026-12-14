@@ -2,6 +2,7 @@
 package workspace
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -162,10 +163,27 @@ func (s Scope) Discover(base string) ([]File, error) {
 		}
 	}
 	if len(files) == 0 {
-		return nil, fmt.Errorf("no LDL files in scope")
+		return nil, ErrEmpty
 	}
 	slices.SortFunc(files, func(a, b File) int { return strings.Compare(a.Path, b.Path) })
 	return files, nil
+}
+
+var ErrEmpty = errors.New("no LDL files in scope")
+
+// AllowsCreation applies the same directory filters to a future member.
+func (s Scope) AllowsCreation(rel string) bool {
+	if s.Folder == "" || !fs.ValidPath(rel) || !filepath.IsLocal(rel) || strings.ContainsAny(rel, "\\:") ||
+		!strings.HasSuffix(rel, ".ton") || strings.HasSuffix(rel, ".workspace.ton") || strings.HasSuffix(rel, ".bundle.ton") {
+		return false
+	}
+	parts := strings.Split(rel, "/")
+	for i, p := range parts {
+		if strings.HasPrefix(p, ".") || i < len(parts)-1 && (!s.Recursive || p == "generated" || p == "node_modules") {
+			return false
+		}
+	}
+	return (len(s.Include) == 0 || matches(s.Include, rel)) && !matches(s.Exclude, rel) && !matches(s.ReadOnly, rel)
 }
 
 // Select resolves only an existing member and never joins a tool-supplied
