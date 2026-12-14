@@ -1,6 +1,6 @@
 # Verify a governed user edit
 
-**CLI 0.8.0** · [Selection](selection.md) · [CLI](cli.md) · [Governance records](ton.md#governance-records)
+**CLI 0.8.1** · [Selection](selection.md) · [CLI](cli.md) · [Governance records](ton.md#governance-records)
 
 The [review library](examples/adoption/reviews.ldl.ton) contains a reader,
 a writer and an unrelated event handler. The [editor](examples/adoption/edit.ton)

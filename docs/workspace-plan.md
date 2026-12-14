@@ -432,9 +432,16 @@ credentials, private ticket content or session state in public artifacts.
 
 ## 9. Adopt the latest stable TON release
 
-- [ ] After phase 8, run `go list -m github.com/DevPossible/devpossible-ton/src/Go@latest`.
+- [x] After phase 8, run `go list -m github.com/DevPossible/devpossible-ton/src/Go@latest`.
   Record the resolved stable version on LDL-7. Compare its Go module with
   baseline `3f636bc43cf0` and check compatibility with the phase 2 editing APIs.
   Pin the reviewed version in `go.mod` and refresh `go.sum`. Run `go mod verify`,
   the Go and PowerShell suites and the offline build. Verify TON behavior,
   including lossless edits, and document any compatibility changes.
+
+The [0.8.1 patch](releases/0.8.1.md) resolves TON for Go to `v1.1.0`
+at `a03d638c8fd7def60c3bb90381b35ee9b40e8c2f`. Only its README changed
+from the baseline. Module verification, the offline build, the PowerShell
+and Go suites and the focused editing checks passed. This work followed
+the 0.8.0 distribution and both website deployments. The two GitHub wiki
+checks remain separate until the wiki repository is available.
