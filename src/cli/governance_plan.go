@@ -154,6 +154,9 @@ func (r governanceRequest) libraries(path string) (map[string]governance, error)
 }
 
 func (r governanceRequest) matches(labels []string) (match, unknown bool) {
+	if slices.Contains(labels, "always") {
+		return true, false
+	}
 	for _, label := range labels {
 		if slices.Contains(r.Labels, label) {
 			return true, false

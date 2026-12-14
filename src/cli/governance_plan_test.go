@@ -9,6 +9,27 @@ import (
 
 const consumerGovernance = "../../docs/examples/reviews.governance.ton"
 
+func TestUnconditionalPolicyAndProvenance(t *testing.T) {
+	path := draftFile(t)
+	run(t, "", "update", path, "policy", "P001", "--applies-to", "always", "--rationale", "Avoid credential exposure.", "--source", "security handbook", "--links", "guides/privacy", "--links", "guides/passwords")
+	text := run(t, "", "explain", "sales", "--governance", path, "--scope", "persistentStorage")
+	var g governanceReport
+	if err := json.Unmarshal([]byte(text), &g); err != nil {
+		t.Fatal(err)
+	}
+	p := g.Policies["P001"]
+	if p.Source != "security handbook" || p.Rationale != "Avoid credential exposure." || len(p.Links) != 2 {
+		t.Fatal(p)
+	}
+	if match, unknown := (governanceRequest{Excluded: []string{"userInterfaces"}}).matches(p.AppliesTo); !match || unknown {
+		t.Fatal("lost unconditional policy")
+	}
+	run(t, "", "update", path, "policy", "P001", "--clear-links", "--clear-source", "--clear-rationale")
+	if strings.Contains(run(t, "", "read", path), "handbook") {
+		t.Fatal("metadata still present")
+	}
+}
+
 func TestGovernancePlan(t *testing.T) {
 	args := []string{"plan", "--governance", consumerGovernance}
 	raw := run(t, "", args...)

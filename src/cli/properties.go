@@ -11,7 +11,7 @@ import (
 // Properties shared by the CLI and the typed change interface.
 func listProperty(option string) bool {
 	switch option {
-	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative":
+	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative", "links":
 		return true
 	}
 	return false
@@ -54,6 +54,14 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 			}
 			return assign(key, nil)
 		})
+	}
+	if opt.kind == "decision" || opt.kind == "policy" || opt.kind == "guidance" {
+		single("source", "source")
+		single("rationale", "rationale")
+		multi("links", "links")
+		for _, field := range []string{"source", "rationale", "links"} {
+			clear(field)
+		}
 	}
 	switch opt.kind {
 	case "policy":

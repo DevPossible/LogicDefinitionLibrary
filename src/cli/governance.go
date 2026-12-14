@@ -25,7 +25,14 @@ type governance struct {
 	Sets        map[string][]string `json:"guidanceSets"`
 }
 
+type provenance struct {
+	Source    string   `json:"source,omitempty"`
+	Rationale string   `json:"rationale,omitempty"`
+	Links     []string `json:"links,omitempty"`
+}
+
 type decision struct {
+	provenance
 	Title        string   `json:"title"`
 	Status       string   `json:"status"`
 	Context      string   `json:"context"`
@@ -36,6 +43,7 @@ type decision struct {
 }
 
 type policy struct {
+	provenance
 	Requirement string   `json:"requirement"`
 	AppliesTo   []string `json:"appliesTo"`
 	Requires    []string `json:"requires,omitempty"`
@@ -44,6 +52,7 @@ type policy struct {
 }
 
 type advice struct {
+	provenance
 	Recommendation string   `json:"recommendation"`
 	AppliesTo      []string `json:"appliesTo"`
 }
@@ -234,7 +243,7 @@ func (g governance) selectSet(report *governanceReport, id string, visited map[s
 	visited[id] = true
 	for _, ref := range g.Sets[id] {
 		if p, ok := g.Policies[ref]; ok {
-			if report.Scope != "" && !slices.Contains(p.AppliesTo, report.Scope) {
+			if report.Scope != "" && !slices.Contains(p.AppliesTo, report.Scope) && !slices.Contains(p.AppliesTo, "always") {
 				continue
 			}
 			report.Policies[ref] = p
@@ -242,7 +251,7 @@ func (g governance) selectSet(report *governanceReport, id string, visited map[s
 				report.Decisions[key] = g.Decisions[key]
 			}
 		} else if a, ok := g.Guidance[ref]; ok {
-			if report.Scope != "" && !slices.Contains(a.AppliesTo, report.Scope) {
+			if report.Scope != "" && !slices.Contains(a.AppliesTo, report.Scope) && !slices.Contains(a.AppliesTo, "always") {
 				continue
 			}
 			report.Guidance[ref] = a

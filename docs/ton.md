@@ -112,6 +112,11 @@ Only the first two participate in the Go function dependency resolver.
 
 ## Governance records
 
+Policies, decisions and guidance may include a `source`, `rationale` and a
+list of `links`. The scoped report carries these values for reviewers.
+Use `always` in `appliesTo` for an unconditional record. An unrelated
+target label or exclusion cannot remove that obligation.
+
 Use a standalone library with `id`, exact `version`, `license` and `status`
 (`Draft`, `Approved` or `Retired`). Supply all six named collections. Use
 empty objects for collections you do not need. IDs start with a letter or

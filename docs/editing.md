@@ -43,6 +43,10 @@ explicit source such as `#sales.reviews.label`.
 
 ## Properties
 
+For a policy, decision or guidance entry, use `--source`, `--rationale`
+and repeat `--links` to record documentary evidence. Use
+`--applies-to always` for an unconditional policy or recommendation.
+
 Use `ldl add|update|remove FILE KIND ID` followed by individual flags. For
 help, include an ID after the kind, for example
 `ldl add draft.ton case probe --help`. Repeat a flag for list entries.
