@@ -45,6 +45,11 @@ go run . validate --manifest docs/examples/discount.consumer.ton
 The [export](docs/cli.md#export-requirement-scenarios) shows D1 as a scenario
 and D2 as a comment. Both rules keep their linked cases.
 
+For a feature or agent workflow, try the [requirements profile preview](docs/requirements.md)
+from this checkout. Draft scenarios through the CLI or MCP, review them
+individually and export approved scenarios with their public tags and Background.
+See the [implementation checklist](docs/requirements-plan.md) for remaining work.
+
 ## Review an edit before saving
 
 From the checkout in PowerShell 7, make a disposable copy of the discount

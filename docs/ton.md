@@ -140,6 +140,7 @@ in Q2. Keep the timing and consequences of application checks in
 | Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ton) |
 | Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ton) |
 | Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ton) |
+| [Feature requirements preview](requirements.md) | `ldl-requirements-draft/1` | [Project bootstrap](examples/bootstrap.requirements.ton) |
 | Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl.ton) |
 | Consumer governance | `ldl-governance-consumer-draft/1` | [Review edits](examples/reviews.governance.ton) |
 | Exception review | `ldl-governance-exceptions-draft/1` | [Consumer approval](#consumer-governance) |

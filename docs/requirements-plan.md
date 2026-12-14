@@ -13,7 +13,7 @@ and existing case translation. Keep generated files out of the authoring path.
 
 ## P0 delivery sequence
 
-- [ ] **1 · LDL · Lightweight authoring.** Add a feature profile for human,
+- [x] **1 · LDL · Lightweight authoring.** Add a feature profile for human,
   process and agent behavior. Test an empty feature, optional prose rules,
   scenarios and separate concrete cases with mandatory non-test sources.
   Exercise both editors, indexing, preview, rollback and key reissue without
@@ -78,12 +78,36 @@ and existing case translation. Keep generated files out of the authoring path.
 
 ## First local slice
 
-- [ ] Draft a feature, add a requirement without a case and stage a scenario
+- [x] Draft a feature, add a requirement without a case and stage a scenario
   through MCP. Check the saved result and stable keys through the CLI.
-- [ ] Export an approved scenario with Background and tags alongside an
+- [x] Export an approved scenario with Background and tags alongside an
   excluded draft and retained retirement. Check deterministic bytes, explicit
   selection and failure without writes. Exercise the existing exporter too.
-- [ ] Document the profile, commands, safety boundaries and verification.
+- [x] Document the profile, commands, safety boundaries and verification.
+
+### Local evidence
+
+The [walkthrough](requirements.md) and [tests](../src/cli/requirements_test.go)
+cover the first slice in `63efb53`. Run `go test ./src/cli -run TestRequirements`.
+Editing tests exercise the shared CLI and MCP handlers on temporary files,
+including undo, save, stale revisions and source links. The round-trip test
+checks the approval boundary, ordered steps and tag policy. Strict export
+tests compare exact bytes and check that rejected inputs leave no output.
+
+For an additional local check, parse the AA feature files with Cucumber
+Gherkin 43.1.1. Project each ordinary scenario into temporary TON with
+synthetic ticket and approval values, export with `--strict` and the three
+executor tags, then parse again. Compare titles, description lines without
+indentation, public IDs, ordered tags, shared Background and step sequences.
+The comparison passed for 839 ordinary scenarios across all 94 features,
+including the 63 under `@cli`. F-046 showed that a feature description may
+start with “When”. The regression test keeps this text as prose.
+
+This check excluded two outlines and used no historical approval records.
+The test suite uses synthetic retirements. AA runner execution and migration
+remain with AA. Next, cover both outlines with escaped Examples, validate
+real retirement metadata and agree on the workspace manifest. Keep items
+2–5 open through the consumer parity check.
 
 ## Consumer acceptance and open decisions
 

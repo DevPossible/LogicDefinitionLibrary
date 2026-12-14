@@ -1,0 +1,123 @@
+# Draft and review a feature
+
+**Source preview** · [Implementation checklist](requirements-plan.md) ·
+[Example with three statuses](examples/bootstrap.requirements.ton)
+
+Use `ldl-requirements-draft/1` for a feature, a human activity, a process
+or agent behavior. Keep one feature per TON file under version control.
+The CLI and MCP editor share the same checks. Generate Gherkin from the
+saved file. No operation signature, validation block, prior evidence or
+test case is required.
+
+## Try an approved export
+
+Run this in PowerShell 7 from the checkout. The demo references are fictional.
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
+$file = Join-Path $dir.FullName 'bootstrap.requirements.ton'
+Copy-Item docs/examples/bootstrap.requirements.ton $file
+go run . gherkin $file --strict --scenario F-006-01
+go run . gherkin $file --strict --out (Join-Path $dir.FullName 'init.feature') --executor-tag '@cli' --executor-tag '@agent' --executor-tag '@health'
+```
+
+The first command prints the feature and one scenario. The second creates
+a fresh file and prints a JSON report. It includes the feature ID, relative
+path, SHA-256 of the input bytes, all source scenario IDs, generated IDs
+and omissions with reasons. Here `F-006-02` is Draft and `F-006-03` is
+Retired. An approved scenario outside an explicit selection is marked
+`not selected`. The optional executor list requires exactly one matching
+feature tag. Supply the values appropriate to the consumer.
+
+Repeat `--scenario ID` for each public ID on a ticket. Omitting this option
+selects every approved scenario in source order. The CLI validates the whole
+document before selection. Missing, repeated or unapproved requests, empty
+exports and invalid records fail before file creation. The relative `path`
+is metadata for future workspace generation. Only `--out` chooses a file
+today. The [simple rule exporter](cli.md#export-requirement-scenarios)
+still accepts prose and the existing translator still uses concrete cases.
+
+## Start small
+
+A new file can contain just this object. Creating a new file through the
+editor is [planned separately](requirements-plan.md#p1-follow-through).
+
+```ton
+{
+  specVersion = "1.0",
+  format = "ldl-requirements-draft/1",
+  feature = { id = "F-006", title = "Bootstrap a project" }
+}
+```
+
+- `feature` carries a stable public `id` and human `title`. Optional fields
+  are `path`, `description`, ordered `tags` and shared `background` steps.
+- `rules` maps names to requirements. Prefer [basic Gherkin](ton.md#requirement-wording)
+  when it fits. Prose is valid. Strict export reads the explicit scenarios.
+- `scenarios` holds ordered records with `id`, `title` and `status`. Use
+  `description` for prose and `steps` for ordered lines. Each step starts
+  with Given, When, Then, And or But followed by a space and its text.
+  The exporter preserves repeated steps, When/Then without Given and
+  Given/Then without When. No steps are inferred. Drafts can omit steps.
+- `cases` holds optional concrete examples. Use a `source` key such as
+  `#RQ1` or `#SC1`, optional `args` and exactly one `result` or `error`.
+  Another case cannot serve as the source.
+
+IDs start with an ASCII letter or underscore and continue with letters,
+digits, underscores or hyphens. Public feature and scenario IDs are unique
+in the document. Supply ordered tags with the leading `@`. An explicit
+`@F-006` keeps its position. If absent, the exporter appends the identity
+tag. Tags cannot claim another record's identity. Titles and steps use one
+line each. Descriptions may contain multiple lines of plain text. Avoid
+Gherkin headings in descriptions and step keywords in scenario descriptions.
+
+## Edit and review separately
+
+Continue in the scratch copy above. Each repeated flag supplies one list
+element, and an update replaces only the named properties.
+
+```powershell
+go run . add $file requirement R2 --text 'Let the user choose a folder.'
+go run . add $file scenario F-006-04 --title 'Select a folder' --tags '@local' --steps 'When I choose a folder' --steps 'Then that folder is used'
+go run . add $file case folder --source-key SC4 --arg-string 'docs' --result-string 'docs'
+go run . get $file scenario SC4
+```
+
+On first key allocation the header becomes `1.1`. Local keys use FE for
+the feature, RQ for requirements, SC for scenarios and TC for cases.
+[Key reissue](editing.md#keys) rewrites local references and retains public
+IDs. Scenario and feature IDs cannot be renamed or removed by the editor.
+
+After reviewing the actual bytes, bind a separate approval update to that
+revision. Use real review and ticket references in a real project.
+
+```powershell
+$reviewed = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+go run . update $file scenario SC4 --status Approved --ticket DEMO-2 --approval demo-review-2 --if-sha256 $reviewed
+go run . gherkin $file --strict --scenario F-006-04
+go run . update $file scenario SC4 --status Draft
+go run . update $file scenario SC4 --title 'Choose an existing folder'
+```
+
+- Adds start as Draft. Approval needs steps, a ticket, an approval reference
+  and the expected digest. A batch cannot approve its own edits.
+- Reopen an approved scenario with `--status Draft` alone. This clears the
+  approval. Reopen all approved scenarios before editing shared feature fields.
+- Use `--status Retired --reason '…'` and optionally `--replacement F-006-01`
+  to name an existing active scenario. Retired records retain their public
+  IDs. The editor freezes them. Git records prior wording and approvals.
+- These are editor checks. Direct file edits can bypass transition checks.
+  A reference alone does not authenticate a reviewer. An external review
+  or trusted revision comparison belongs in the consumer workflow.
+
+For [MCP](editing.md), use `ldl_add` with `kind` set to `scenario`, the
+public `id` and properties such as `title`, `tags` and `steps`. Lists are
+arrays of strings. Inspect `ldl_get` and `ldl_diff`. Use `ldl_update` with
+the current buffer's `ifSha256` argument and separate `status`, `ticket`
+and `approval` properties for an approved revision. Run `ldl_validate` and
+`ldl_save` before exporting. Unsaved changes stay private to that session.
+
+Scenario Outline, Examples, step tables, doc strings, workspace drift checks
+and historical approval verification remain outside this preview. Unsupported
+fields fail validation. See the [profile tests](../src/cli/requirements_test.go)
+for selection, failure and reproducibility checks.

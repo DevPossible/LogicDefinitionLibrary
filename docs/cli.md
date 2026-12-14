@@ -82,6 +82,7 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | --- | --- |
 | `read FILE` | Check one TON document against its built-in profile and author schemas. Print JSON for adapters without following dependencies. |
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
+| `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Source preview for [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
 | `licenses` | Display the embedded TON dependency notice. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
@@ -102,7 +103,7 @@ ldl gherkin docs/examples/discount.ldl.ton
 ldl gherkin docs/examples/discount.ldl.ton --out discount-requirements.feature
 ```
 
-The command reads function, domain and acceptance documents. It prints an
+The default command reads function, domain and acceptance documents. It prints an
 English feature to stdout by default or creates a fresh file with `--out`.
 The discount example shows D1 as a scenario and D2 as a requirement comment.
 Scenario names and `@rule.*` tags carry the requirement identity. Domain
