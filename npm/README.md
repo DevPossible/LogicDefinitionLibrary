@@ -36,14 +36,14 @@ Author libraries as `*.ldl.ton` and use `ldl.ton` as the project manifest.
 `ldl gherkin FILE` exports recognizable Given, When and Then requirements.
 It includes prose as comments. Add `--out NEW.feature` to write a fresh file.
 Use `ldl explain owner/name --manifest ldl.ton` to trace a dependency to
-its callers. The [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.0/docs/cli.md)
+its callers. The [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.1/docs/cli.md)
 includes a working example.
 
 ## Edit and verify a workspace
 
 Start each LDL document's root object with `specVersion = "1.0"` without
 keys or `specVersion = "1.1"` with `entityKeys`. Upgrade on a copy and
-review changed pins before adoption. See the [migration guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.0/docs/ton.md#move-a-v070-project).
+review changed pins before adoption. See the [migration guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.1/docs/ton.md#move-a-v070-project).
 
 On a disposable copy of the discount example, preview a new rule and test.
 
@@ -56,14 +56,14 @@ Replace `--dry-run` with `--if-sha256 HASH` using the returned source hash.
 Use `ldl mcp --file discount.ldl.ton --stdio` with an agent client. For
 local HTTP, `ldl mcp --folder . --read-only` reports the connection details
 and blocks. Add `--background` to launch a separate server. Review
-[scope, tools and recovery](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.0/docs/editing.md).
+[scope, tools and recovery](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.1/docs/editing.md).
 
 Use `ldl bundle` to transport original bytes or `ldl merge` to make a new
 library. For consumer policy, inspect `ldl plan --adoption MANIFEST` and
-check the [governed edit](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.0/docs/adoption.md)
+check the [governed edit](https://github.com/DevPossible/LogicDefinitionLibrary/blob/v0.8.1/docs/adoption.md)
 with independent observations.
 
 The package includes the Go CLI for Windows, Linux and macOS on x64 and
 ARM64. No install scripts or runtime downloads are required. The
-[examples and sales pilot](https://github.com/DevPossible/LogicDefinitionLibrary/tree/v0.8.0/docs/examples)
+[examples and sales pilot](https://github.com/DevPossible/LogicDefinitionLibrary/tree/v0.8.1/docs/examples)
 stay in the source repository. See the [project wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki).

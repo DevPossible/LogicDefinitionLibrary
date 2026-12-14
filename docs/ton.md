@@ -115,7 +115,7 @@ in Q2. Keep the timing and consequences of application checks in
 
 ## Three layers of checking
 
-1. **TON syntax and shape.** The CLI uses the [DevPossible Go reader](https://github.com/DevPossible/devpossible-ton/tree/3f636bc43cf03f6e727abcd2466793e634da8a82/src/Go)
+1. **TON syntax and shape.** The CLI uses the [DevPossible Go reader v1.1.0](https://github.com/DevPossible/devpossible-ton/tree/src/Go/v1.1.0/src/Go)
    in strict mode, with a nesting limit of 64. It rejects duplicate names,
    including case variants. The `format` field selects a bundled schema.
    Author [schema blocks](https://tonspec.com/schema-definition) and inline

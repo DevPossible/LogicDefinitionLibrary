@@ -17,8 +17,9 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
 The [Go CLI](docs/cli.md) supports pinned local functions. The
 [0.8.0 workspace changes](docs/releases/0.8.0.md) add targeted edits,
-MCP sessions, composition and a governed domain example. Use this checkout
-until your installed CLI reports 0.8.0 or later. A production LDL registry
+MCP sessions, composition and a governed domain example. The
+[0.8.1 patch](docs/releases/0.8.1.md) pins TON for Go at v1.1.0 without
+changing the document formats. A production LDL registry
 and general application resolver remain proposals.
 
 ## Author LDL in TON

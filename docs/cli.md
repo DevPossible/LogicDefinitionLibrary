@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**CLI 0.8.0 · experimental** · [Release notes](releases/0.8.0.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
+**CLI 0.8.1 · experimental** · [Release notes](releases/0.8.1.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
 
 See [combining documents](composition.md) for `bundle`, `unbundle`,
 `merge` and offline use of a bundled manifest.
@@ -58,7 +58,7 @@ Other detected destinations can still receive the skill. Use
 
 ## Run a local example
 
-Use CLI 0.8.0 with the examples from the matching release. For older
+Use CLI 0.8.1 with the examples from the matching release. For older
 projects see [TON authoring and migration](ton.md#move-a-v070-project).
 
 The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)

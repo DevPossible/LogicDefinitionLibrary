@@ -15,8 +15,31 @@ to remove the referenced rule and show why the file stays unchanged.
 This page is the working checklist. Use the matching phase numbers on the epic.
 Check an item when its test passes and the reviewed change is recorded. For
 publication items, record the deployed revision and live check as well.
-Command examples below are proposed interfaces. Plan confirmation authorizes
-implementation. The scenarios and new formats remain drafts.
+The [0.8.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.8.0)
+implements the workspace. Use the [CLI guide](cli.md) for the shipped syntax.
+The owner accepted the tooling. Scenarios and sample product policies remain drafts.
+
+### Verification record
+
+- The release at `cfe10ce` passed the protected build and tag pipelines.
+  The original six GitHub downloads and npm archive matched the signed digest.
+  The Go suites covered 85.4% of CLI statements and 95.8% of workspace statements.
+  Independent documentation review exercised all 20 MCP tools and checked
+  243 links and anchors. Both pricing consumers agreed on 50,601 input pairs
+  before upgrade, after upgrade and after rollback.
+- The [Requirements](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65175553)
+  import at v2 found 81 Draft scenarios and no Approved scenarios. F-011
+  through F-016 contributed 24 drafts. The ten earlier pages were unchanged.
+- The [release record](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65798230)
+  links the deployed packages. The [three-platform run](https://github.com/DevPossible/LogicDefinitionLibrary/actions/runs/49213577273)
+  used physical temporary directories. The published npm archive matched
+  the signed build byte for byte and passed the discount edit offline.
+- [LDLSpec.com](https://ldlspec.com/workspace) deployed `2d42cb2` with the
+  12 examples from `cfe10ce`. The live downloads, skill previews, seven
+  sharing images and page anchors matched the release. The CLI and walkthrough
+  browser checks passed at 390 and 1440 pixels. [DevPossible.com](https://devpossible.com/)
+  deployed `2050f2b`. Its 269 smoke tests passed with one retry for an
+  unrelated tool. Both production card checks passed.
 
 ## Build order
 
@@ -52,9 +75,9 @@ sample applications. They do not establish doctrines for this project.
   with `ConvertFrom-FeaturePage`. F-001 through F-010 were at v1 except F-002
   and F-009 at v2. All 57 scenarios were Draft. No approved feature files resulted.
 - [x] Compare [technology constraints v5](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65372161)
-  with [decision 0018](decisions/0018-ton.md). The page still describes JSON
-  authoring. Use the shipped TON reader and retain JSON for generated output.
-- [ ] Draft scenarios for each phase in Confluence. Link related F-001–004
+  with [decision 0018](decisions/0018-ton.md). Revision 6 corrects the earlier
+  JSON authoring description. Use TON inputs and retain JSON for generated output.
+- [x] Draft scenarios for each phase in Confluence. Link related F-001–004
   selection and access, F-005–007 workflows and UX, and F-008–010 evidence.
   Give new scenarios their own IDs. Review the proposed contracts below and
   record significant decisions in [decision records](decisions/). Keep accepted
@@ -302,7 +325,7 @@ ldl mcp --workspace enterprise.workspace.ton
 Run [the upgrade rehearsal](../scripts/Test-Adoption.ps1) with a compiled CLI.
 The [guide](adoption.md) explains the evidence, permissions and draft formats.
 
-- [ ] Record the [Gherkin authoring tenet](ton.md#requirement-wording) in
+- [x] Record the [Gherkin authoring tenet](ton.md#requirement-wording) in
   the spec and all skills. Generate scenarios mechanically from recognizable
   steps. Test prose, incomplete and mixed rules without changing validation,
   test coverage or the specification version. Refresh the public skill previews.
@@ -348,7 +371,7 @@ credentials, private ticket content or session state in public artifacts.
   [selection](selection.md), [applications](applications.md) and
   [UX intent](ux-intent.md). Show scope, inheritance, authority, evidence,
   conflict resolution and the difference between bundles, merges and selection.
-- [ ] Update the [CLI guide](cli.md), help, [npm README](../npm/README.md),
+- [x] Update the [CLI guide](cli.md), help, [npm README](../npm/README.md),
   [workflows](workflows.md), [enterprise guide](enterprise.md),
   [portability](portability.md) and [development setup](development-environment.md).
   Cover every command and MCP tool, client setup, JSON errors, schema versions,
@@ -358,26 +381,26 @@ credentials, private ticket content or session state in public artifacts.
   references, metadata and the [review skill template](../scripts/reviews.skill.in).
   Regenerate through the supplied tools and check output drift. Add versioned
   release notes, retaining historical instructions for earlier versions.
-- [ ] Reconcile Confluence Overview, Requirements, Architecture, Technology,
+- [x] Reconcile Confluence Overview, Requirements, Architecture, Technology,
   Guides, Operations and Releases with the reviewed revision. Correct the old
   JSON authoring description. Check links, page versions and feature provenance.
 
 ### Release checks
 
-- [ ] Run Go unit tests for public operations, including edge and failure
+- [x] Run Go unit tests for public operations, including edge and failure
   cases. Run `go vet ./...` and `go test -cover ./...` with at least 80%
   coverage as the target. Run `./build.ps1 -Lint` and `./test.ps1`.
   Add integration tests for filesystem recovery and protocol parity and
   end-to-end tests for editing, adoption and rollback. Verify the new tiers
   actually ran. Capture independent review and stakeholder acceptance.
-- [ ] Run `./pack.ps1` on a clean commit. Exercise standalone and npm launches
+- [x] Run `./pack.ps1` on a clean commit. Exercise standalone and npm launches
   on Windows, Linux and macOS, check x64 and ARM64 packaging and preserve
   offline installation behavior. Use the Linux package job for release files.
   Verify GitLab CI, signed artifacts, GitHub release and npm package version.
 
 ### Public destinations
 
-- [ ] **[GitHub README](https://github.com/DevPossible/LogicDefinitionLibrary#readme).**
+- [x] **[GitHub README](https://github.com/DevPossible/LogicDefinitionLibrary#readme).**
   Update the [source README](../README.md) through GitLab. Keep four distinct
   workflows beginning with skill installation and an agent request. Add a
   safe-edit example, MCP quick start, governance example, feature availability,
@@ -389,14 +412,14 @@ credentials, private ticket content or session state in public artifacts.
   workspace recipes, MCP setup, merge troubleshooting and recovery. Link to
   versioned source references. Verify public navigation and backlinks separately
   from the repository mirror.
-- [ ] **[LDLSpec.com](https://ldlspec.com/).** Under LDL-2 in
+- [x] **[LDLSpec.com](https://ldlspec.com/).** Under LDL-2 in
   `website-ldlspec-com`, refresh `site/index.html`, `spec.html`, `cli.html`,
   `guides.html`, walkthroughs, playground, diagrams and skill previews.
   Import examples from the exact reviewed source commit. Align the site README,
   tests, metadata, sitemap and sharing cards. Run `npm run build` and `npm test`
   with Node 24. Verify the production pipeline, desktop and mobile navigation,
   anchors, downloads and example output against the released binary.
-- [ ] **[DevPossible.com](https://devpossible.com/).** In
+- [x] **[DevPossible.com](https://devpossible.com/).** In
   `website-devpossible-com/site/index.html`, update the LDL project card with
   the shipped authoring and governance capabilities. Check the LDLSpec.com,
   GitHub and npm links, logo, badges and mobile layout. Run the site's
@@ -409,9 +432,16 @@ credentials, private ticket content or session state in public artifacts.
 
 ## 9. Adopt the latest stable TON release
 
-- [ ] After phase 8, run `go list -m github.com/DevPossible/devpossible-ton/src/Go@latest`.
+- [x] After phase 8, run `go list -m github.com/DevPossible/devpossible-ton/src/Go@latest`.
   Record the resolved stable version on LDL-7. Compare its Go module with
   baseline `3f636bc43cf0` and check compatibility with the phase 2 editing APIs.
   Pin the reviewed version in `go.mod` and refresh `go.sum`. Run `go mod verify`,
   the Go and PowerShell suites and the offline build. Verify TON behavior,
   including lossless edits, and document any compatibility changes.
+
+The [0.8.1 patch](releases/0.8.1.md) resolves TON for Go to `v1.1.0`
+at `a03d638c8fd7def60c3bb90381b35ee9b40e8c2f`. Only its README changed
+from the baseline. Module verification, the offline build, the PowerShell
+and Go suites and the focused editing checks passed. This work followed
+the 0.8.0 distribution and both website deployments. The two GitHub wiki
+checks remain separate until the wiki repository is available.

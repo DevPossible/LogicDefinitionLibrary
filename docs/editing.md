@@ -1,6 +1,6 @@
 # Edit an LDL draft
 
-**CLI 0.8.0 · [LDL-7](workspace-plan.md)**
+**CLI 0.8.1 · [LDL-7](workspace-plan.md)**
 
 Try this in PowerShell 7 from the repository root. Use a scratch copy so
 the [pinned example](examples/round.ldl.ton) remains unchanged.
