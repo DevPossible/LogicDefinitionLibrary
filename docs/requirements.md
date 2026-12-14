@@ -1,10 +1,10 @@
 # Draft and review a feature
 
-**CLI 0.9.0** · [Implementation checklist](requirements-plan.md) ·
-[Example with three statuses](examples/bootstrap.requirements.ton)
+**CLI 0.10.0** · [Implementation checklist](requirements-plan.md) ·
+[Example with three statuses](examples/bootstrap.requirements.ldl)
 
 Use `ldl-requirements-draft/1` for a feature, a human activity, a process
-or agent behavior. Keep one feature per TON file under version control.
+or agent behavior. Keep one feature per `.ldl` file in TON under version control.
 The CLI and MCP editor share the same checks. Generate Gherkin from the
 saved file. No operation signature, validation block, prior evidence or
 test case is required.
@@ -15,8 +15,8 @@ Run this in PowerShell 7 from the checkout. The demo references are fictional.
 
 ```powershell
 $dir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
-$file = Join-Path $dir.FullName 'bootstrap.requirements.ton'
-Copy-Item docs/examples/bootstrap.requirements.ton $file
+$file = Join-Path $dir.FullName 'bootstrap.requirements.ldl'
+Copy-Item docs/examples/bootstrap.requirements.ldl $file
 go run . gherkin $file --strict --scenario F-006-01
 go run . gherkin $file --strict --out (Join-Path $dir.FullName 'init.feature') --executor-tag '@cli' --executor-tag '@agent' --executor-tag '@health'
 ```
@@ -39,7 +39,7 @@ still accepts prose and the existing translator still uses concrete cases.
 
 ## Start small
 
-Run `go run . create bootstrap.requirements.ton --id F-006 --title 'Bootstrap a project' --dry-run`.
+Run `go run . create bootstrap.requirements.ldl --id F-006 --title 'Bootstrap a project' --dry-run`.
 Review the preview, then omit `--dry-run` to create a keyed file. See
 [first-file creation](traceability.md#create-the-first-file) for workspace
 filters, preview hashes and MCP. An unkeyed file can start this small.
@@ -165,23 +165,23 @@ for selection, failure and reproducibility checks.
 
 Use a [workspace manifest](editing.md#workspace-queries) to scope the
 requirements sources. For example, save the following beside your requirements
-files as `project.workspace.ton`. Use a dedicated output folder.
+files as `project.workspace.ldl`. Use a dedicated output folder.
 
 ```ton
 {
   specVersion = "1.0", format = "ldl-workspace-draft/1",
-  folder = ".", recursive = true, include = ["*.requirements.ton"]
+  folder = ".", recursive = true, include = ["*.requirements.ldl"]
 }
 ```
 
 ```sh
-ldl gherkin --strict --workspace project.workspace.ton --out generated
-ldl gherkin --strict --workspace project.workspace.ton --out generated --check
+ldl gherkin --strict --workspace project.workspace.ldl --out generated
+ldl gherkin --strict --workspace project.workspace.ldl --out generated --check
 ```
 
 All documents must be requirements profiles. Their public IDs must be unique
 across the workspace. Each `feature.path` is relative to the output directory.
-Without it the input path relative to the manifest changes its final `.ton`
+Without it the input path relative to the manifest changes its final `.ldl`
 to `.feature`. Source order is preserved within each file. Repeat `--scenario`
 to select IDs across files. Documents without selected approved scenarios
 produce no feature. An empty overall selection fails. Use the same selection,

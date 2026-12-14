@@ -58,15 +58,15 @@ try {
     assert.deepEqual(readFileSync(join(kit, path)), readFileSync(new URL('../skills/' + path, import.meta.url)));
   }
   // Test fixtures stay in the repository, outside the tarball and the executable.
-  const manifest = ['--manifest', resolve('docs/examples/discount.consumer.ton')];
-  assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl.ton')])).cases.length, 10);
-  const scratch = join(cwd, 'session draft.ton');
+  const manifest = ['--manifest', resolve('docs/examples/discount.consumer.ldl')];
+  assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl')])).cases.length, 10);
+  const scratch = join(cwd, 'session draft.ldl');
   // Replay each skill's inspection through the CLI and a scoped MCP client.
   const inspections = [
-    ['extract', 'discount.ldl.ton', 'requirement', 'D1'],
-    ['migrate', 'dashboard.application.ton', 'surface', 'review'],
-    ['publish', 'governance.ldl.ton', 'policy', 'P003'],
-    ['consume', 'adoption/edit.ton', 'target', 'sales.reviews.editNote']
+    ['extract', 'discount.ldl', 'requirement', 'D1'],
+    ['migrate', 'dashboard.application.ldl', 'surface', 'review'],
+    ['publish', 'governance.ldl', 'policy', 'P003'],
+    ['consume', 'adoption/edit.ldl', 'target', 'sales.reviews.editNote']
   ];
   for (const [workflow, path, kind, id] of inspections) {
     const file = resolve('docs/examples', path);
@@ -84,9 +84,9 @@ try {
     assert.equal(response.id, 2, workflow);
     assert.deepEqual(JSON.parse(response.result.content[0].text), page, workflow);
   }
-  assert.match(ldl(['explain', 'sales', '--governance', resolve('docs/examples/governance.ldl.ton'), '--scope', 'userEdits']), /P003/);
-  const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
-  const demo = join(cwd, 'discount.ldl.ton');
+  assert.match(ldl(['explain', 'sales', '--governance', resolve('docs/examples/governance.ldl'), '--scope', 'userEdits']), /P003/);
+  const source = readFileSync(resolve('docs/examples/discount.ldl'));
+  const demo = join(cwd, 'discount.ldl');
   writeFileSync(demo, source);
   const feature = ldl(['gherkin', demo]);
   assert.match(feature, /@rule\.D1\n  Scenario: D1\n    Given /);
@@ -108,14 +108,14 @@ try {
   assert.ok(candidate.endsWith(source.toString().slice(source.indexOf('// Additional checks'))));
   ldl(['remove', demo, 'requirement', 'RQ3'], 1);
   assert.equal(readFileSync(demo, 'utf8'), candidate);
-  const pricing = ['discount', 'round'].map(name => resolve('docs/examples/' + name + '.ldl.ton'));
-  ldl(['bundle', ...pricing, manifest[1], '--out', 'pricing.bundle.ton']);
-  const bundled = ['--bundle', 'pricing.bundle.ton', '--manifest', 'discount.consumer.ton'];
+  const pricing = ['discount', 'round'].map(name => resolve('docs/examples/' + name + '.ldl'));
+  ldl(['bundle', ...pricing, manifest[1], '--out', 'pricing.bundle.ldl']);
+  const bundled = ['--bundle', 'pricing.bundle.ldl', '--manifest', 'discount.consumer.ldl'];
   assert.equal(ldl(['plan', ...bundled]), ldl(['plan', ...manifest]));
-  ldl(['unbundle', 'pricing.bundle.ton', '--out', 'sources']);
-  assert.deepEqual(readFileSync(join(cwd, 'sources/discount.ldl.ton')), source);
-  ldl(['merge', ...pricing, '--id', 'example/pricing', '--version', '1.0.0', '--domain', 'pricing', '--out', 'merged.ton']);
-  assert.deepEqual(JSON.parse(ldl(['read', 'merged.ton'])).domain.definitions.discount.calls, ['nearest']);
+  ldl(['unbundle', 'pricing.bundle.ldl', '--out', 'sources']);
+  assert.deepEqual(readFileSync(join(cwd, 'sources/discount.ldl')), source);
+  ldl(['merge', ...pricing, '--id', 'example/pricing', '--version', '1.0.0', '--domain', 'pricing', '--out', 'merged.ldl']);
+  assert.deepEqual(JSON.parse(ldl(['read', 'merged.ldl'])).domain.definitions.discount.calls, ['nearest']);
   writeFileSync(scratch, source);
   const requests = [
     { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'npm-test', version } } },
@@ -139,7 +139,7 @@ try {
   ldl(['verify', ...manifest, '--locked', '--offline']);
   appendFileSync(join(cwd, 'generated/cases.feature'), '# drift\n');
   ldl(['check', ...manifest], 1);
-  const adoption = ['--adoption', resolve('docs/examples/adoption/edit.ton'), '--out', 'review'];
+  const adoption = ['--adoption', resolve('docs/examples/adoption/edit.ldl'), '--out', 'review'];
   ldl(['translate', ...adoption]);
   ldl(['verify', ...adoption], 1);
   run(process.execPath, [resolve('scripts/observe-reviews.mjs'), 'review/resolved.json', 'observed.json']);

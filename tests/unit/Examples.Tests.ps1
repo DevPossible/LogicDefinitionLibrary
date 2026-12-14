@@ -1,8 +1,8 @@
 # Cross-check the draft vectors independently using exact decimal division.
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
-$round = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/round.ldl.ton" | ConvertFrom-Json
-$discount = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/discount.ldl.ton" | ConvertFrom-Json
+$round = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/round.ldl" | ConvertFrom-Json
+$discount = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/discount.ldl" | ConvertFrom-Json
 $pin = $discount.dependencies[0]
 if ($pin.id -cne $round.id -or $pin.version -cne $round.version) { throw 'Rounding pin mismatch.' }
 

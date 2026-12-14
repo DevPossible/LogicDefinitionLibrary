@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const consumerGovernance = "../../docs/examples/reviews.governance.ton"
+const consumerGovernance = "../../docs/examples/reviews.governance.ldl"
 
 func TestUnconditionalPolicyAndProvenance(t *testing.T) {
 	path := draftFile(t)
@@ -64,14 +64,14 @@ func TestGovernancePlan(t *testing.T) {
 
 func TestGovernancePlanFailures(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "consumer.ton")
-	write(t, filepath.Join(dir, "governance.ldl.ton"), read(t, governanceExample))
+	path := filepath.Join(dir, "consumer.ldl")
+	write(t, filepath.Join(dir, "governance.ldl"), read(t, governanceExample))
 	original := string(read(t, consumerGovernance))
 	for _, tc := range []struct{ from, to, want string }{
 		{digest(read(t, governanceExample)), strings.Repeat("0", 64), "SHA-256 mismatch"},
 		{"inline = {\n    specVersion = \"1.0\"", "inline = {\n    specVersion = \"future\"", "unsupported LDL specVersion"},
-		{"governance.ldl.ton", "../outside.ton", "unsafe path"},
-		{"governance.ldl.ton", "missing.ton", "missing.ton"},
+		{"governance.ldl", "../outside.ldl", "unsafe path"},
+		{"governance.ldl", "missing.ldl", "missing.ldl"},
 		{"1.0.0", "1.2.0", "identity mismatch"},
 		{"example/review-team", "example/governance", "conflicting pins"},
 		{"@1.0.0#sales", "@1.0.1#sales", "missing pinned"},
@@ -110,10 +110,10 @@ func TestGovernancePlanFailures(t *testing.T) {
 
 func TestGovernanceConsumerReview(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "consumer.ton")
-	review := filepath.Join(dir, "exception.ton")
+	path := filepath.Join(dir, "consumer.ldl")
+	review := filepath.Join(dir, "exception.ldl")
 	raw := strings.Replace(string(read(t, governanceExample)), `"Draft"`, `"Approved"`, 1)
-	write(t, filepath.Join(dir, "governance.ldl.ton"), []byte(raw))
+	write(t, filepath.Join(dir, "governance.ldl"), []byte(raw))
 	var request governanceRequest
 	if err := decode(read(t, consumerGovernance), &request); err != nil {
 		t.Fatal(err)

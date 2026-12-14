@@ -1,6 +1,6 @@
 # One discount rule in two runtimes
 
-The [discount example](examples/discount.consumer.ton) asks for the amount
+The [discount example](examples/discount.consumer.ldl) asks for the amount
 saved in cents. At 50% off a one-cent item, version 1 saves one cent. A
 candidate version 2 rounds ties to even and saves zero. Both save two cents
 on a three-cent item at 50%. That second example catches a tempting shortcut

@@ -26,7 +26,7 @@ func renamePreview(t *testing.T, s string) string {
 func TestRenameWorkspaceOperation(t *testing.T) {
 	recoverySandbox(t)
 	dir := fixture(t)
-	round, discount, manifest := filepath.Join(dir, "round.ldl.ton"), filepath.Join(dir, "discount.ldl.ton"), filepath.Join(dir, "ldl.ton")
+	round, discount, manifest := filepath.Join(dir, "round.ldl"), filepath.Join(dir, "discount.ldl"), filepath.Join(dir, "project.ldl")
 	before := read(t, round)
 	args := []string{"rename-workspace", round, "operation", "nearest", "rounded", "--folder", dir}
 	preview := run(t, "", args...)
@@ -58,7 +58,7 @@ func TestRenameWorkspaceOperation(t *testing.T) {
 func TestRenameWorkspaceGovernance(t *testing.T) {
 	recoverySandbox(t)
 	dir := t.TempDir()
-	g, c := filepath.Join(dir, "governance.ldl.ton"), filepath.Join(dir, "consumer.ton")
+	g, c := filepath.Join(dir, "governance.ldl"), filepath.Join(dir, "consumer.ldl")
 	write(t, g, read(t, governanceExample))
 	write(t, c, read(t, consumerGovernance))
 	h := &mcpHost{files: []workspace.File{{Path: g}, {Path: c, ReadOnly: true}}}
@@ -127,8 +127,8 @@ func TestIncrementalMatchesRebuild(t *testing.T) {
 
 func TestRenameWorkspaceRejectsAmbiguousLibrary(t *testing.T) {
 	dir := fixture(t)
-	file := filepath.Join(dir, "discount.ldl.ton")
-	write(t, filepath.Join(dir, "second.ton"), read(t, file))
+	file := filepath.Join(dir, "discount.ldl")
+	write(t, filepath.Join(dir, "second.ldl"), read(t, file))
 	run(t, "ambiguous", "rename-workspace", file, "operation", "root", "savings", "--folder", dir)
 	run(t, "unknown operation", "rename", file, "operation", "other", "savings")
 	run(t, "invalid new operation", "rename", file, "operation", "root", "1invalid")

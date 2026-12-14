@@ -138,7 +138,7 @@ outside this repository.
 ### Additional verification
 
 Run `go test ./src/... -run 'TestScenarioArchive|TestTypedRelationships|TestStructuredPrinciples|TestAmendments|TestInvalidAmendments|TestCreate|TestMCPCreate|TestScopeCreation|TestMarkdown'`.
-The [checkpoint example](examples/checkpoints.governance.ton) demonstrates
+The [checkpoint example](examples/checkpoints.governance.ldl) demonstrates
 the 0021/0022 timing change using synthetic references. The walkthrough
 exercises all five relationship types and generates linked Markdown.
 The compiled stdio server also passed a first-file preview, creation,

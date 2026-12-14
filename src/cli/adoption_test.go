@@ -16,14 +16,14 @@ const adoptionExample = "../../docs/examples/adoption/"
 func sampleAdoption(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	files, err := filepath.Glob(adoptionExample + "*.ton")
+	files, err := filepath.Glob(adoptionExample + "*.ldl")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, file := range files {
 		write(t, filepath.Join(dir, filepath.Base(file)), read(t, file))
 	}
-	return filepath.Join(dir, "edit.ton")
+	return filepath.Join(dir, "edit.ldl")
 }
 
 // Update one reviewed document and its parent digest, leaving the
@@ -51,15 +51,15 @@ func TestAdoptionIndex(t *testing.T) {
 	if !strings.Contains(page, "sales.reviews.editNote") || strings.Contains(page, `"kind":"binding"`) {
 		t.Fatalf("expected the selected target without file pin fields: %s", page)
 	}
-	refs := run(t, "", "references", "--folder", filepath.Dir(path), "--document", "reviews.ldl.ton", "sales.reviews.editNote")
-	if !strings.Contains(refs, "edit.ton") || strings.Contains(refs, "summary.ton") {
+	refs := run(t, "", "references", "--folder", filepath.Dir(path), "--document", "reviews.ldl", "sales.reviews.editNote")
+	if !strings.Contains(refs, "edit.ldl") || strings.Contains(refs, "summary.ldl") {
 		t.Fatalf("incorrect adoption references: %s", refs)
 	}
 }
 
 func TestDomainAdoption(t *testing.T) {
 	for _, root := range []string{"edit", "summary"} {
-		path := adoptionExample + root + ".ton"
+		path := adoptionExample + root + ".ldl"
 		s := run(t, "", "plan", "--adoption", path)
 		if s != run(t, "", "plan", "--adoption", path) {
 			t.Fatal("unstable lock")
@@ -102,20 +102,20 @@ func TestDomainAdoption(t *testing.T) {
 
 func TestAdoptionGuards(t *testing.T) {
 	for _, tc := range []struct{ file, old, next, want string }{
-		{"bindings.ton", `revision = 1`, `revision = 2`, "incompatible binding"},
-		{"bindings.ton", "database.delete", "database.write", "denied effect"},
-		{"bindings.ton", `"note", "revision"`, `"note"`, "denied columns"},
-		{"bindings.ton", "append", "other", "missing grant"},
-		{"bindings.ton", "sales.reviews.editNote", "sales.reviews.other", "outside binding roots"},
-		{"edit.governance.ton", `excluded = []`, `excluded = ["userEdits"]`, "contradictory applicability"},
-		{"edit.governance.ton", `resources = []`, `resources = ["unknown"]`, "lacks a selected binding"},
-		{"edit.governance.ton", `id = "reviews"`, `id = "another"`, "module scope"},
-		{"edit.governance.ton", "editNote.retry", "editNote.absent", "expected a declared selected case"},
-		{"reviews.ldl.ton", `operation = "editNote(id, expectedRevision, note, requestId) -> integer | STALE | AUDIT_UNAVAILABLE",`, `operation = "broken()",`, "unsupported operation"},
-		{"reviews.ldl.ton", `calls = [], actions =`, `calls = ["editNote"], actions =`, "cycle"},
-		{"reviews.ldl.ton", `effects = ["audit.append"]`, `effects = ["audit.delete"]`, "invalid audit effects"},
-		{"reviews.ldl.ton", `Review = { columns`, `Review = { effects=["database.delete"], columns`, "denied effect database.delete"},
-		{"reviews.ldl.ton", `rule = "E1", scenario = "Commit`, `rule = "MISSING", scenario = "Commit`, "unknown rule"},
+		{"bindings.ldl", `revision = 1`, `revision = 2`, "incompatible binding"},
+		{"bindings.ldl", "database.delete", "database.write", "denied effect"},
+		{"bindings.ldl", `"note", "revision"`, `"note"`, "denied columns"},
+		{"bindings.ldl", "append", "other", "missing grant"},
+		{"bindings.ldl", "sales.reviews.editNote", "sales.reviews.other", "outside binding roots"},
+		{"edit.governance.ldl", `excluded = []`, `excluded = ["userEdits"]`, "contradictory applicability"},
+		{"edit.governance.ldl", `resources = []`, `resources = ["unknown"]`, "lacks a selected binding"},
+		{"edit.governance.ldl", `id = "reviews"`, `id = "another"`, "module scope"},
+		{"edit.governance.ldl", "editNote.retry", "editNote.absent", "expected a declared selected case"},
+		{"reviews.ldl", `operation = "editNote(id, expectedRevision, note, requestId) -> integer | STALE | AUDIT_UNAVAILABLE",`, `operation = "broken()",`, "unsupported operation"},
+		{"reviews.ldl", `calls = [], actions =`, `calls = ["editNote"], actions =`, "cycle"},
+		{"reviews.ldl", `effects = ["audit.append"]`, `effects = ["audit.delete"]`, "invalid audit effects"},
+		{"reviews.ldl", `Review = { columns`, `Review = { effects=["database.delete"], columns`, "denied effect database.delete"},
+		{"reviews.ldl", `rule = "E1", scenario = "Commit`, `rule = "MISSING", scenario = "Commit`, "unknown rule"},
 	} {
 		t.Run(tc.want, func(t *testing.T) {
 			path := sampleAdoption(t)
@@ -126,7 +126,7 @@ func TestAdoptionGuards(t *testing.T) {
 	path := sampleAdoption(t)
 	original := read(t, path)
 	for _, tc := range []struct{ old, next, want string }{
-		{"bindings.ton", "../bindings.ton", "unsafe"},
+		{"bindings.ldl", "../bindings.ldl", "unsafe"},
 		{"ldl-adoption-draft/1", "ldl-adoption-draft/2", "unsupported"},
 		{"example/audited-reviews", "example/other", "identity"},
 	} {
@@ -179,7 +179,7 @@ func TestAdoptionVerification(t *testing.T) {
 func TestAdoptionExceptionAuthority(t *testing.T) {
 	path := sampleAdoption(t)
 	dir := filepath.Dir(path)
-	file := filepath.Join(dir, "review.ton")
+	file := filepath.Join(dir, "review.ldl")
 	review := exceptionReview{SpecVersion: specUnkeyed, Format: "ldl-governance-exceptions-draft/1", ManifestSHA256: digest(read(t, path)), Target: "sales.reviews.editNote", Exceptions: []exception{{"example/retention@1.0.0#P2", "Synthetic exception", "publisher"}}}
 	args := []string{"validate", "--adoption", path, "--exceptions", file}
 	write(t, file, encode(review))
@@ -198,9 +198,9 @@ func TestPolicyReviewAndConflict(t *testing.T) {
 	} {
 		path := sampleAdoption(t)
 		dir := filepath.Dir(path)
-		consumer := filepath.Join(dir, "edit.governance.ton")
+		consumer := filepath.Join(dir, "edit.governance.ldl")
 		before := digest(read(t, consumer))
-		revisePin(t, consumer, "retention.ldl.ton", "P1 = {", "P1 = { "+tc.change)
+		revisePin(t, consumer, "retention.ldl", "P1 = {", "P1 = { "+tc.change)
 		write(t, path, bytes.Replace(read(t, path), []byte(before), []byte(digest(read(t, consumer))), 1))
 		result := run(t, "", "plan", "--adoption", path)
 		if !strings.Contains(result, tc.want) {

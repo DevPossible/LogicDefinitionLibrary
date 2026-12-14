@@ -1,6 +1,6 @@
 # Trace a requirement to its evidence
 
-**CLI 0.9.0** · [Review a feature](requirements.md) · [Editor and MCP](editing.md)
+**CLI 0.10.0** · [Review a feature](requirements.md) · [Editor and MCP](editing.md)
 
 Start with a feature and add governance when you need it. A typed link
 identifies both ends by public ID. The file name and the local editing key
@@ -9,14 +9,14 @@ can change without changing what the link means.
 ## Create the first file
 
 Run the following blocks in order in PowerShell 7 from the checkout.
-The [checkpoint library](examples/checkpoints.governance.ton), review and
+The [checkpoint library](examples/checkpoints.governance.ldl), review and
 test results are fictional. The example works in a new scratch directory.
 
 ```powershell
 $dir = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))).FullName
-$doc = Join-Path $dir 'checks.requirements.ton'
-$lib = Join-Path $dir 'checks.governance.ton'
-Copy-Item docs/examples/checkpoints.governance.ton $lib
+$doc = Join-Path $dir 'checks.requirements.ldl'
+$lib = Join-Path $dir 'checks.governance.ldl'
+Copy-Item docs/examples/checkpoints.governance.ldl $lib
 $createArgs = @('create', $doc, '--id', 'F-1', '--title', 'Check a release', '--tags', '@cli', '--background', 'Given a candidate build', '--path', 'cli/check.feature')
 $preview = go run . @createArgs --dry-run | ConvertFrom-Json
 $preview.document

@@ -159,7 +159,7 @@ func batchOptions(operations []change) (editOptions, error) {
 
 func batchCommand(in io.Reader, out io.Writer, args []string) (err error) {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: ldl apply FILE --from CHANGES.ton|-")
+		return fmt.Errorf("usage: ldl apply FILE --from CHANGES.ldl|-")
 	}
 	f := flag.NewFlagSet("apply", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
@@ -193,7 +193,7 @@ func batchCommand(in io.Reader, out io.Writer, args []string) (err error) {
 		}
 	}()
 	if *from == "" || f.NArg() != 0 {
-		return fmt.Errorf("expected --from CHANGES.ton or --from -")
+		return fmt.Errorf("expected --from CHANGES.ldl or --from -")
 	}
 	var data []byte
 	if *from == "-" {

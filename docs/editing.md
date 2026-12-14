@@ -1,14 +1,14 @@
 # Edit an LDL draft
 
-**CLI 0.9.0 · [LDL-7](workspace-plan.md)**
+**CLI 0.10.0 · [LDL-7](workspace-plan.md)**
 
 Try this in PowerShell 7 from the repository root. Use a scratch copy so
-the [pinned example](examples/round.ldl.ton) remains unchanged.
+the [pinned example](examples/round.ldl) remains unchanged.
 
 ```powershell
 $dir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
-$file = Join-Path $dir.FullName 'round.ldl.ton'
-Copy-Item docs/examples/round.ldl.ton $file
+$file = Join-Path $dir.FullName 'round.ldl'
+Copy-Item docs/examples/round.ldl $file
 $edit = @('add', $file, 'requirement', 'R3', '--before', 'RQ1',
           '--text', 'Zero stays zero. See #RQ1.', '--case-id', 'zero',
           '--arg-number', '0', '--arg-number', '1', '--result-number', '0')
@@ -49,7 +49,7 @@ and repeat `--links` to record documentary evidence. Use
 
 Use `ldl add|update|remove FILE KIND ID` followed by individual flags. For
 help, include an ID after the kind, for example
-`ldl add draft.ton case probe --help`. Repeat a flag for list entries.
+`ldl add draft.ldl case probe --help`. Repeat a flag for list entries.
 An update replaces supplied lists and retains omitted properties.
 
 | Kind | Property flags |
@@ -71,7 +71,7 @@ decisions with a [new history entry](traceability.md#amend-a-decision-and-render
 Preview a policy against the draft governance library.
 
 ```powershell
-go run . add docs/examples/governance.ldl.ton policy P004 --requirement 'Audit every edit.' --applies-to userEdits --applies-to imports --requires auditSystem --decision-key DC1 --dry-run
+go run . add docs/examples/governance.ldl policy P004 --requirement 'Audit every edit.' --applies-to userEdits --applies-to imports --requires auditSystem --decision-key DC1 --dry-run
 ```
 
 ## Write requirement steps
@@ -81,7 +81,7 @@ clear context, action and outcome. On a disposable copy of the discount
 example, update D1 and preview the result.
 
 ```powershell
-ldl update discount.ldl.ton requirement D1 --given "an integer price from 0 to 1000000 cents" --given "an integer percent from 0 to 100" --when "the discount is calculated" --then "return round.nearest(price times percent, 100) cents" --dry-run
+ldl update discount.ldl requirement D1 --given "an integer price from 0 to 1000000 cents" --given "an integer percent from 0 to 100" --when "the discount is calculated" --then "return round.nearest(price times percent, 100) cents" --dry-run
 ```
 
 A step edit replaces the full wording. Supply all three flags for an
@@ -129,15 +129,15 @@ Use a qualified ID, an entry key, or a short ID with `--owner`. An owner
 can be a qualified name or a key. Scope insertion anchors to the same
 collection. The `owner` property works in batches and MCP calls too.
 These commands use a disposable copy of the
-[reviews library](examples/reviews.ldl.ton).
+[reviews library](examples/reviews.ldl).
 
 ```powershell
-Copy-Item docs/examples/reviews.ldl.ton review-copy.ton
-ldl add review-copy.ton function greeting --owner sales.reviews --operation "greeting(id) -> string" --before FN1
-ldl add review-copy.ton requirement G1 --owner sales.reviews.greeting --text "Greet this ID." --case-id greet --arg-string A --result-string "Hello A"
-ldl update review-copy.ton case greet --owner sales.reviews.greeting --scenario "Use the supplied ID."
-ldl rename review-copy.ton function sales.reviews.greeting welcome
-ldl get review-copy.ton function sales.reviews.welcome
+Copy-Item docs/examples/reviews.ldl review-copy.ldl
+ldl add review-copy.ldl function greeting --owner sales.reviews --operation "greeting(id) -> string" --before FN1
+ldl add review-copy.ldl requirement G1 --owner sales.reviews.greeting --text "Greet this ID." --case-id greet --arg-string A --result-string "Hello A"
+ldl update review-copy.ldl case greet --owner sales.reviews.greeting --scenario "Use the supplied ID."
+ldl rename review-copy.ldl function sales.reviews.greeting welcome
+ldl get review-copy.ldl function sales.reviews.welcome
 ```
 
 | Entry | Example properties |
@@ -186,8 +186,8 @@ an ID change. The entry keeps its key. The editor rewrites local typed
 links and reports remaining lines containing the old ID for review.
 Review references in other files separately.
 
-For an ordered transaction, save the following as `changes.ton`. Use
-a fresh copy of the [discount example](examples/discount.ldl.ton).
+For an ordered transaction, save the following as `changes.ldl`. Use
+a fresh copy of the [discount example](examples/discount.ldl).
 
 ```ton
 {
@@ -204,9 +204,9 @@ a fresh copy of the [discount example](examples/discount.ldl.ton).
 ```
 
 ```powershell
-$preview = ldl apply discount.ldl.ton --from changes.ton --dry-run | ConvertFrom-Json
+$preview = ldl apply discount.ldl --from changes.ldl --dry-run | ConvertFrom-Json
 $preview.diff
-ldl apply discount.ldl.ton --from changes.ton --if-sha256 $preview.sha256
+ldl apply discount.ldl --from changes.ldl --if-sha256 $preview.sha256
 ```
 
 Pass `--from -` to read the changes from stdin. The file can also include
@@ -231,10 +231,10 @@ search an older draft. Run these examples from the checkout.
 
 ```powershell
 go run . list --folder docs/examples --kind function --limit 5
-go run . get docs/examples/reviews.ldl.ton function sales.reviews.label
-go run . search --file docs/examples/round.ldl.ton --file docs/examples/discount.ldl.ton RANGE --kind case
-go run . references docs/examples/discount.ldl.ton requirement D1
-go run . impact --folder docs/examples --document round.ldl.ton operation root
+go run . get docs/examples/reviews.ldl function sales.reviews.label
+go run . search --file docs/examples/round.ldl --file docs/examples/discount.ldl RANGE --kind case
+go run . references docs/examples/discount.ldl requirement D1
+go run . impact --folder docs/examples --document round.ldl operation root
 ```
 
 Use a qualified ID when owners reuse a name. Select a file with
@@ -252,8 +252,8 @@ The index tracks local keys, function calls, test sources, governance members
 and selected application links. Up to 25 unresolved names are shown.
 Use the resolver separately to verify pins and validate adoption.
 
-To reuse a scope, save the following as `pricing.workspace.ton` beside
-the example files. Run `ldl list --workspace pricing.workspace.ton`.
+To reuse a scope, save the following as `pricing.workspace.ldl` beside
+the example files. Run `ldl list --workspace pricing.workspace.ldl`.
 
 ```ton
 {
@@ -261,15 +261,17 @@ the example files. Run `ldl list --workspace pricing.workspace.ton`.
   format = "ldl-workspace-draft/1",
   folder = ".",
   recursive = true,
-  include = ["*.ldl.ton"],
+  include = ["*.ldl"],
   exclude = ["scratch/*"],
-  readOnly = ["round.ldl.ton"]
+  readOnly = ["round.ldl"]
 }
 ```
 
 Choose `folder` or an explicit `files` array. Paths are relative to the
 manifest. Use forward slashes. Patterns match a basename or, when they
-contain a slash, a relative path. Folder scans skip hidden names, generated
+contain a slash, a relative path. Folder scans include `.ldl` and legacy
+`.ton` files. Use `include = ["*.ldl"]` to restrict discovery and
+creation to the new convention. Folder scans skip hidden names, generated
 directories, node_modules, workspace manifests and bundles. Linked paths
 are skipped or rejected. An explicit file list cannot contain duplicates.
 
@@ -313,10 +315,10 @@ and call the [tool](https://modelcontextprotocol.io/specification/2025-06-18/ser
 immediately. To serve multiple files, choose the scope at launch.
 
 ```powershell
-ldl mcp --file discount.ldl.ton --file round.ldl.ton --stdio
+ldl mcp --file discount.ldl --file round.ldl --stdio
 ldl mcp --folder . --read-only
 ldl mcp --folder . --recursive --background
-ldl mcp --workspace pricing.workspace.ton --stdio
+ldl mcp --workspace pricing.workspace.ldl --stdio
 ```
 
 Use `ldl_files` to list allowed paths. The host takes a snapshot at startup
@@ -378,16 +380,16 @@ Close a stdio connection to abandon all unsaved changes. Key reissue with
 
 ## Review a cross-file rename
 
-Start with a disposable folder containing `discount.ldl.ton`,
-`round.ldl.ton` and `discount.consumer.ton` from [the examples](examples/).
+Start with a disposable folder containing `discount.ldl`,
+`round.ldl` and `discount.consumer.ldl` from [the examples](examples/).
 Run the commands from inside that folder.
 
 ```powershell
-$argsForRename = @('rename-workspace', 'round.ldl.ton', 'operation', 'nearest', 'rounded', '--folder', '.')
+$argsForRename = @('rename-workspace', 'round.ldl', 'operation', 'nearest', 'rounded', '--folder', '.')
 $preview = ldl @argsForRename | ConvertFrom-Json
 $preview.files | Format-List file, references, diff
 ldl @argsForRename --apply --if-sha256 $preview.sha256 --repin
-ldl plan --manifest discount.consumer.ton
+ldl plan --manifest discount.consumer.ldl
 ```
 
 The preview shows the operation signature, the dependent call

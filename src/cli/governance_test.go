@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const governanceExample = "../../docs/examples/governance.ldl.ton"
+const governanceExample = "../../docs/examples/governance.ldl"
 
 func TestReadGovernance(t *testing.T) {
 	before := read(t, governanceExample)
@@ -50,7 +50,7 @@ func TestInvalidGovernance(t *testing.T) {
 			if source == original {
 				t.Fatal("fixture no longer matches")
 			}
-			path := filepath.Join(t.TempDir(), "invalid.ldl.ton")
+			path := filepath.Join(t.TempDir(), "invalid.ldl")
 			write(t, path, []byte(source))
 			if got := run(t, tc.want, "read", path); got != "" {
 				t.Fatal("partial projection", got)
@@ -64,7 +64,7 @@ func TestGovernanceDecisionHistory(t *testing.T) {
 	if err := json.Unmarshal([]byte(run(t, "", "read", governanceExample)), &document); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(t.TempDir(), "history.ldl.ton")
+	path := filepath.Join(t.TempDir(), "history.ldl")
 	decisions := document.Decisions
 	replacement := decision{
 		Title: "Revised retention", Status: "proposed", Supersedes: "ADR1",
@@ -86,7 +86,7 @@ func TestGovernanceDecisionHistory(t *testing.T) {
 func TestGovernanceSharedSet(t *testing.T) {
 	original := string(read(t, governanceExample))
 	source := strings.Replace(original, "sales = [", "common = ['dataProtection'], sales = ['common', ", 1)
-	path := filepath.Join(t.TempDir(), "shared.ldl.ton")
+	path := filepath.Join(t.TempDir(), "shared.ldl")
 	write(t, path, []byte(source))
 	out := run(t, "", "explain", "sales", "--governance", path, "--scope", "persistentStorage")
 	if strings.Count(out, `"dataProtection"`) != 3 || strings.Count(out, `"requirement"`) != 1 ||
@@ -119,9 +119,9 @@ func TestExplainGovernance(t *testing.T) {
 		t.Fatal(scoped)
 	}
 	run(t, "unknown scope", append(args, "--scope", "typo")...)
-	run(t, "choose", append(args, "--manifest", "ldl.ton")...)
+	run(t, "choose", append(args, "--manifest", "project.ldl")...)
 	run(t, "--governance", "explain", "sales", "--scope", "userEdits")
 	run(t, "unknown set", "explain", "missing", "--governance", governanceExample)
-	run(t, "governance", "explain", "sales", "--governance", "../../docs/examples/round.ldl.ton")
-	run(t, "missing.ton", "explain", "sales", "--governance", filepath.Join(t.TempDir(), "missing.ton"))
+	run(t, "governance", "explain", "sales", "--governance", "../../docs/examples/round.ldl")
+	run(t, "missing.ldl", "explain", "sales", "--governance", filepath.Join(t.TempDir(), "missing.ldl"))
 }

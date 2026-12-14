@@ -7,7 +7,7 @@ The consuming agent designs and implements the experience for its platform.
 Give it the brief you would give a UX designer.
 
 Capture mandatory outcomes alongside the brief. For example, the
-[confidentiality policy](examples/governance.ldl.ton) forbids showing
+[confidentiality policy](examples/governance.ldl) forbids showing
 a plaintext password. Ask the owner which surfaces and reveal actions
 it covers. Use a synthetic value and check input, failed submission and
 recovery on every covered client. Keep secrets out of screenshots and
@@ -27,7 +27,7 @@ return. Both designs can meet the brief. Neither layout is a requirement.
 
 ## Write a brief for each user-facing surface
 
-The [dashboard example](examples/dashboard.application.ton) adds an optional
+The [dashboard example](examples/dashboard.application.ldl) adds an optional
 `uxIntent` to the `review` surface. The field names illustrate one possible
 format. The surface identifies the entry point and interface. Its journeys
 supply examples of what people should experience in each state.

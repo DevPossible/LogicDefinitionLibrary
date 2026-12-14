@@ -32,7 +32,7 @@ mechanically from recognized steps and keep linked tests for every style.
 
 ## Draft a feature or human process
 
-For a requirements file, use `ldl create FILE.ton --id ID --title TITLE --dry-run`
+For a requirements file, use `ldl create FILE.ldl --id ID --title TITLE --dry-run`
 or `ldl_create` in a writable MCP folder. Check the destination and document
 before creation. For MCP, repeat with `apply` and the preview hash as
 `ifSha256`. Keep feature and scenario IDs stable. Preserve Background, tags
@@ -65,7 +65,7 @@ missing coverage. Never silently promote observed behavior to policy.
 Start every LDL document with `specVersion = "1.0"` without entity keys
 or `specVersion = "1.1"` with `entityKeys`. Keep this first property
 separate from the publisher's release version.
-For the CLI subset, write one UTF-8 `.ldl.ton` object per function with `format`
+For the CLI subset, write one UTF-8 `.ldl` object per function with `format`
 `ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
 `operation` in the form `name(arg) -> type`, a `rules` map from IDs to
 requirements and a `cases` array. Each case needs `id`, `args`, a link to an
@@ -80,7 +80,7 @@ Declare `dependencies` with `id`,
 Use empty arrays for unused collections, including `requires` and `access`.
 Keep stateful operations and UX descriptions in separate reviewed drafts.
 
-Make an `ldl.ton` review manifest with `format` `ldl-consumer-draft/1`,
+Make a `project.ldl` review manifest with `format` `ldl-consumer-draft/1`,
 `target`, qualified `roots` such as `owner/name@X.Y.Z#function` and
 `sources`. Pin every source with `id`, `version`, relative `path` and the
 lowercase `sha256` of its final bytes, including comments and schemas.

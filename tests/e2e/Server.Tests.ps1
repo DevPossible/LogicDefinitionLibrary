@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $exe = $env:LDL_CLI
-$file = (Resolve-Path "$root/docs/examples/round.ldl.ton").Path
+$file = (Resolve-Path "$root/docs/examples/round.ldl").Path
 if (-not $exe) {
     $exe = Join-Path $root ".build/ldl-test-$([guid]::NewGuid()).exe"
     go -C $root build -o $exe .
@@ -14,7 +14,7 @@ try {
         $scope = switch ($mode) {
             'folder' { '--folder', "$root/docs/examples" }
             'recursive' { '--folder', "$root/docs/examples", '--recursive' }
-            'files' { '--file', $file, '--file', "$root/docs/examples/discount.ldl.ton" }
+            'files' { '--file', $file, '--file', "$root/docs/examples/discount.ldl" }
             default { '--file', $file }
         }
         $start = [Diagnostics.ProcessStartInfo]::new($exe)
@@ -49,7 +49,7 @@ try {
             $null = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","method":"notifications/initialized"}'
             $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
             if ('ldl_reissue_keys' -notin $reply.result.tools.name) { throw 'Tool missing.' }
-            $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ldl_get","arguments":{"file":"round.ldl.ton","kind":"case","id":"tie"}}}'
+            $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ldl_get","arguments":{"file":"round.ldl","kind":"case","id":"tie"}}}'
             if ($reply.result.isError) { throw "$mode scope lookup failed. $($reply.result.content[0].text)" }
             $page = $reply.result.content[0].text | ConvertFrom-Json
             if ($page.total -ne 1 -or $page.items[0].path -ne $file) { throw "Incorrect $mode scope." }

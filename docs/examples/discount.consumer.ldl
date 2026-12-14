@@ -9,13 +9,13 @@
     {
       id = "example/discount",
       version = "1.0.0",
-      path = "discount.ldl.ton",
+      path = "discount.ldl",
       sha256 = "a270d43ae1efcef5f021d1d5ec9e95f7d524d52bab0e1e08957d5282a4729481"
     },
     {
       id = "example/round",
       version = "1.0.0",
-      path = "round.ldl.ton",
+      path = "round.ldl",
       sha256 = "b6569712e81623e7d8a9425c1a23c1e2a663912f28bd4bc8a97b9468aa1e6c2b"
     }
   ]
@@ -23,5 +23,5 @@
 
 // Additional checks for this example, evaluated alongside the LDL profile.
 #! {
-  /sources/*/path = string(required, pattern('[.]ton$'))
+  /sources/*/path = string(required, pattern('[.]ldl$'))
 }

@@ -1,0 +1,9 @@
+{
+  specVersion = "1.0",
+  format = "ldl-adoption-draft/1",
+  target = "sales.reviews.editNote",
+  library = { id = "example/audited-reviews", version = "1.0.0", path = "reviews.ldl", sha256 = "79b0cd0fb93a9254ec0cba8409fb0a4c30a9acf5e55efecd971e554e03de401a" },
+  bindings = { path = "bindings.ldl", sha256 = "07be4ee5737a55bf4a94ae14731f67a16e88db7d2067d1ab2b144708c5709864" },
+  governance = { path = "edit.governance.ldl", sha256 = "39656eb12ae966377a3a4d89ccc88a578141002b0caa7d14bcfecb061aa98303" },
+  reviewers = ["example-consumer-reviewer"]
+}

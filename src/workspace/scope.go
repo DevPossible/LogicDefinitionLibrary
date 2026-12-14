@@ -68,6 +68,16 @@ func matches(patterns []string, rel string) bool {
 	return false
 }
 
+// Folder scopes also accept older TON filenames. Bundle and workspace
+// containers are inputs to commands, not editable workspace members.
+func documentName(name string) bool {
+	name = strings.ToLower(filepath.Base(name))
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+	return (ext == ".ldl" || ext == ".ton") && !strings.HasPrefix(name, ".") &&
+		!strings.HasSuffix(base, ".workspace") && !strings.HasSuffix(base, ".bundle")
+}
+
 // Discover fixes membership at launch. Explicit names grant no rights to
 // siblings. Folder globs match relative paths, or basenames when slashless.
 func (s Scope) Discover(base string) ([]File, error) {
@@ -149,7 +159,7 @@ func (s Scope) Discover(base string) ([]File, error) {
 				}
 				return nil
 			}
-			if entry.Type()&os.ModeSymlink != 0 || strings.HasPrefix(name, ".") || !strings.HasSuffix(name, ".ton") || strings.HasSuffix(name, ".workspace.ton") || strings.HasSuffix(name, ".bundle.ton") {
+			if entry.Type()&os.ModeSymlink != 0 || !documentName(name) {
 				return nil
 			}
 			rel, err := filepath.Rel(root, path)
@@ -174,7 +184,7 @@ var ErrEmpty = errors.New("no LDL files in scope")
 // AllowsCreation applies the same directory filters to a future member.
 func (s Scope) AllowsCreation(rel string) bool {
 	if s.Folder == "" || !fs.ValidPath(rel) || !filepath.IsLocal(rel) || strings.ContainsAny(rel, "\\:") ||
-		!strings.HasSuffix(rel, ".ton") || strings.HasSuffix(rel, ".workspace.ton") || strings.HasSuffix(rel, ".bundle.ton") {
+		!documentName(rel) {
 		return false
 	}
 	parts := strings.Split(rel, "/")

@@ -12,14 +12,14 @@ $ErrorActionPreference = 'Stop'
 $bundle = Join-Path $PSScriptRoot 'bundle'
 $installed = Test-Path -LiteralPath "$PSScriptRoot/VERSION"
 if (!$installed) { $bundle = Join-Path $PSScriptRoot '../docs/examples' }
-if (!$Manifest) { $Manifest = Join-Path $bundle 'consumer.ton' }
+if (!$Manifest) { $Manifest = Join-Path $bundle 'consumer.ldl' }
 switch ($Command) {
     'help' {
         'LDL sales review pilot (PowerShell 7)'
         '  ./ldl.ps1 version'
-        '  ./ldl.ps1 plan [-Manifest consumer.ton]'
-        '  ./ldl.ps1 translate -OutputDirectory <new folder> [-Manifest consumer.ton]'
-        '  ./ldl.ps1 check -OutputDirectory <generated folder> [-Manifest consumer.ton]'
+        '  ./ldl.ps1 plan [-Manifest consumer.ldl]'
+        '  ./ldl.ps1 translate -OutputDirectory <new folder> [-Manifest consumer.ldl]'
+        '  ./ldl.ps1 check -OutputDirectory <generated folder> [-Manifest consumer.ldl]'
     }
     'version' {
         if ($installed) { (Get-Content "$PSScriptRoot/VERSION" -Raw).Trim() }

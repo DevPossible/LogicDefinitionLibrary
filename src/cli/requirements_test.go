@@ -19,7 +19,7 @@ const featureDraft = `{
 
 func newFeatureFile(t *testing.T) string {
 	t.Helper()
-	file := filepath.Join(t.TempDir(), "init.ldl.ton")
+	file := filepath.Join(t.TempDir(), "init.ldl")
 	write(t, file, []byte(featureDraft))
 	return file
 }
@@ -100,7 +100,7 @@ func TestScenarioArchive(t *testing.T) {
 }
 
 func TestRequirementsStrict(t *testing.T) {
-	file := filepath.Join("..", "..", "docs", "examples", "bootstrap.requirements.ton")
+	file := filepath.Join("..", "..", "docs", "examples", "bootstrap.requirements.ldl")
 	args := []string{"gherkin", file, "--strict", "--scenario", "F-006-01"}
 	feature := run(t, "", args...)
 	if feature != run(t, "", args...) || feature != run(t, "", "gherkin", file, "--strict") || feature != `@cli @T-11 @F-006
@@ -195,7 +195,7 @@ func TestRequirementsWholeSource(t *testing.T) {
 	file := newFeatureFile(t)
 	run(t, "--strict", "gherkin", file)
 	run(t, "no approved", "gherkin", file, "--strict")
-	base := string(read(t, "../../docs/examples/bootstrap.requirements.ton"))
+	base := string(read(t, "../../docs/examples/bootstrap.requirements.ldl"))
 	dest := filepath.Join(t.TempDir(), "unwritten.feature")
 	for _, bad := range []struct{ old, next, problem string }{
 		{`id = "F-006-02"`, `id = "F-006-01"`, "duplicate scenario"},
@@ -218,7 +218,7 @@ func TestRequirementsWholeSource(t *testing.T) {
 			t.Fatal("partial output")
 		}
 	}
-	legacy := filepath.Join(fixture(t), "discount.ldl.ton")
+	legacy := filepath.Join(fixture(t), "discount.ldl")
 	run(t, "", "update", legacy, "requirement", "D2", "--text", "External ticket #SC99 or #FE1.")
 	run(t, "--strict requires", "gherkin", legacy, "--strict")
 	if !strings.Contains(run(t, "", "gherkin", legacy), "#SC99 or #FE1") {

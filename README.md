@@ -15,14 +15,16 @@ change produces an identifiable upgrade in each affected repository.
 Read the [public draft](https://ldlspec.com/spec),
 try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
-The [0.9.0 release](docs/releases/0.9.0.md) adds feature review, strict
-Gherkin generation, linked governance, Markdown and an interactive library
-browser to the [Go CLI](docs/cli.md). A production LDL registry
+The [0.10.0 release](docs/releases/0.10.0.md) uses `.ldl` filenames with
+TON content. The [Go CLI](docs/cli.md) supports feature review, Gherkin
+generation, linked governance, Markdown and a library browser. A production LDL registry
 and general application resolver remain proposals.
 
 ## Author LDL in TON
 
-Write libraries in `*.ldl.ton` and the project's consumer manifest in `ldl.ton`.
+Use `.ldl` for authored files, for example `discount.ldl`. The default
+consumer manifest is `project.ldl`. [Existing files](docs/ton.md#filenames)
+continue to work without a format conversion.
 Put `specVersion` first. Use `"1.0"` without
 entity keys and `"1.1"` with them. The [editing guide](docs/editing.md)
 shows how to introduce keys, link tests and run the local MCP server.
@@ -30,14 +32,14 @@ Prefer [Given, When and Then](docs/ton.md#requirement-wording) in requirement
 text so tools can generate scenarios directly. Prose remains valid and its
 linked cases still run. Use comments to explain why a case matters and schemas to check the document's
 shape. Keep behavior in rules and executable examples. See the [TON guide](docs/ton.md)
-and a [commented discount library](docs/examples/discount.ldl.ton).
+and a [commented discount library](docs/examples/discount.ldl).
 
 From a checkout, use Go 1.25+ to try this revision even with an older CLI installed.
 
 ```sh
-go run . read docs/examples/discount.ldl.ton
-go run . gherkin docs/examples/discount.ldl.ton
-go run . validate --manifest docs/examples/discount.consumer.ton
+go run . read docs/examples/discount.ldl
+go run . gherkin docs/examples/discount.ldl
+go run . validate --manifest docs/examples/discount.consumer.ldl
 ```
 
 The [export](docs/cli.md#export-requirement-scenarios) shows D1 as a scenario
@@ -65,8 +67,8 @@ example. Add a requirement and its test in one operation. The preview
 allocates keys and shows the diff. Review it before running the final line.
 
 ```powershell
-$file = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).ldl.ton"
-Copy-Item docs/examples/discount.ldl.ton $file
+$file = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).ldl"
+Copy-Item docs/examples/discount.ldl $file
 $edit = @('add', $file, 'requirement', 'D3', '--given', 'a price in cents',
           '--when', 'the discount rate is zero percent', '--then', 'the amount saved is zero cents',
           '--case-id', 'zeroRate', '--arg-number', '300', '--arg-number', '0', '--result-number', '0')
@@ -90,7 +92,7 @@ and stays in the foreground. Add `--background` to return to your shell.
 Keep the token private. See [client setup and shutdown](docs/editing.md#mcp).
 
 For a shared rule such as “audit every user edit”, try
-`go run . explain sales --governance docs/examples/governance.ldl.ton --scope userEdits`.
+`go run . explain sales --governance docs/examples/governance.ldl --scope userEdits`.
 The [audited edit walkthrough](docs/adoption.md) shows how to trace a
 policy to the affected operation and detect a missing audit call.
 See the [project wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki)
@@ -144,7 +146,7 @@ discount example from this checkout. The command below shows which root
 needs rounding, the selected version, its source hash and the case count.
 
 ```sh
-ldl explain example/round --manifest docs/examples/discount.consumer.ton
+ldl explain example/round --manifest docs/examples/discount.consumer.ldl
 ```
 
 The [.NET and JavaScript experiment](docs/portability.md) shows how to
@@ -224,7 +226,7 @@ The [proposed consumer workflow](https://ldlspec.com/#consumer) has eight steps.
 7. **Implement or update the code.** The translator derives a brief and Gherkin scenarios from the Resolved LDL. The agent uses both to write native code and test adapters.
 8. **Verify and integrate.** Run the scenarios and application tests, review the diff and commit the approved files. Routine builds check for drift offline without calling an agent.
 
-The [manifest](docs/examples/consumer.ton) requests one entry, `sales.reviews.summary`.
+The [manifest](docs/examples/consumer.ldl) requests one entry, `sales.reviews.summary`.
 The **Resolved LDL** includes that entry and the internal status and note readers.
 It excludes the editor and approval handler. The **lockfile** records the exact
 versions and hashes needed to reproduce the selection.
@@ -237,7 +239,7 @@ installation and native code generation are proposed parts of the agent workflow
 
 - [From an assertion to a requirement](docs/behavioral-contracts.md) links
   tests to constraints and validations. See [why one passing test left an open requirement](docs/behavioral-contracts.md#what-the-net-to-go-pilot-caught)
-  in the .NET to Go pilot. Follow [two tasks with the same name](docs/examples/tasks.acceptance.ton)
+  in the .NET to Go pilot. Follow [two tasks with the same name](docs/examples/tasks.acceptance.ldl)
   through deletion and restart, then try `./test.ps1 -Filter 'Acceptance*'`.
 
 - [UX intent](docs/ux-intent.md) shows how to brief an agent like a designer.
@@ -250,11 +252,11 @@ installation and native code generation are proposed parts of the agent workflow
   and [Gherkin scenarios](docs/examples/generated/reviews.feature).
 - [System design](docs/design.md) explains the boundary between agents and tooling.
 - [What an LDL can define](docs/definitions.md) follows a typed quote from a function
-  through approval to a versioned event in [checkout](docs/examples/checkout.ldl.ton).
+  through approval to a versioned event in [checkout](docs/examples/checkout.ldl).
 - [Selecting entries and database access](docs/selection.md) shows how a module shares
   resource names and how the consumer selects only the code and bindings it needs.
 - [Publisher and consumer walkthrough](docs/workflows.md) follows one dependency through a breaking change.
-- [Discount](docs/examples/discount.ldl.ton) and [rounding](docs/examples/round.ldl.ton) are illustrative inputs.
+- [Discount](docs/examples/discount.ldl) and [rounding](docs/examples/round.ldl) are illustrative inputs.
 - [Development environment](docs/development-environment.md) describes AA-SDLC setup and gaps.
 
 Run `./initialize.ps1`, `./build.ps1 -Lint` and `./test.ps1` in PowerShell 7.
@@ -270,7 +272,7 @@ Read the [publisher preview](https://ldlspec.com/#preview-publisher),
 [sample consumer skill template](scripts/reviews.skill.in).
 
 The application team owns its native implementation and can expose it through
-an API. The [application profile](docs/examples/dashboard.application.ton) shows
+an API. The [application profile](docs/examples/dashboard.application.ldl) shows
 how to keep database privileges on the server.
 
 This is a public mirror. The [website](https://ldlspec.com/) deploys separately.

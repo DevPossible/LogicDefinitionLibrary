@@ -1,12 +1,12 @@
 # Verify a governed user edit
 
-**CLI 0.9.0** · [Selection](selection.md) · [CLI](cli.md) · [Governance records](ton.md#governance-records)
+**CLI 0.10.0** · [Selection](selection.md) · [CLI](cli.md) · [Governance records](ton.md#governance-records)
 
-The [review library](examples/adoption/reviews.ldl.ton) contains a reader,
-a writer and an unrelated event handler. The [editor](examples/adoption/edit.ton)
-selects `sales.reviews.editNote`. The [dashboard](examples/adoption/summary.ton)
+The [review library](examples/adoption/reviews.ldl) contains a reader,
+a writer and an unrelated event handler. The [editor](examples/adoption/edit.ldl)
+selects `sales.reviews.editNote`. The [dashboard](examples/adoption/summary.ldl)
 selects `sales.reviews.summary`. Each consumer pins the same source and
-[training host](examples/adoption/bindings.ton) and chooses its own policies.
+[training host](examples/adoption/bindings.ldl) and chooses its own policies.
 
 ## Try the example
 
@@ -15,7 +15,7 @@ observer with Node.js 22 or later. The observer uses an in-memory store
 and a fake audit service.
 
 ```powershell
-$manifest = 'docs/examples/adoption/edit.ton'
+$manifest = 'docs/examples/adoption/edit.ldl'
 ldl plan --adoption $manifest
 ldl explain sales.reviews.editNote --adoption $manifest
 ldl validate --adoption $manifest
@@ -27,7 +27,7 @@ ldl verify --adoption $manifest --out review --observations observed.json --lock
 The result is one operation, three mandatory policies and four cases.
 Use `ldl resolve --adoption $manifest --out selected` for just the lock
 and Resolved LDL. Use `translate` for a complete verification directory.
-Run `ldl plan --adoption docs/examples/adoption/summary.ton` to compare.
+Run `ldl plan --adoption docs/examples/adoption/summary.ldl` to compare.
 
 | Selected operation | Calls and access | Evidence |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ The note contents are excluded. These are illustrative consumer choices.
 
 ## Determine which policies apply
 
-The [consumer declarations](examples/adoption/edit.governance.ton) order
+The [consumer declarations](examples/adoption/edit.governance.ldl) order
 organization, application, library, domain, module and definition assignments.
 The resolver combines explicit labels with operation actions, storage effects
 and the optional pinned application's surface. Storage activates
@@ -52,7 +52,7 @@ A surface calling the selected operation activates `userInterfaces`.
 revisions and permissions. Declaring a resource in a policy never grants it.
 
 The audit record `example/audit@1.0.0#P3` has two origins and one body.
-The [retention set](examples/adoption/retention.ldl.ton) applies to both
+The [retention set](examples/adoption/retention.ldl) applies to both
 targets. Guidance stays advisory. Additional mandatory rules accumulate.
 The plan reports incompatible requirements with their origins. Mark ambiguous
 policy prose with `--review-question` and resolve it with the owner before

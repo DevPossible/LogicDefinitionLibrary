@@ -56,7 +56,7 @@ func TestSessionEditHistory(t *testing.T) {
 }
 
 func TestSessionBatchParity(t *testing.T) {
-	path := filepath.Join(fixture(t), "discount.ldl.ton")
+	path := filepath.Join(fixture(t), "discount.ldl")
 	orig := read(t, path)
 	h := &mcpHost{files: []workspace.File{{Path: path}}}
 	var c changeSet

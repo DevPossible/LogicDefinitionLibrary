@@ -29,7 +29,7 @@ func (o *scopeOptions) flags(f *flag.FlagSet) {
 		o.Files = append(o.Files, path)
 		return nil
 	})
-	f.StringVar(&o.Folder, "folder", "", "include the folder's TON files")
+	f.StringVar(&o.Folder, "folder", "", "include the folder's .ldl and legacy .ton files")
 	f.BoolVar(&o.Recursive, "recursive", false, "include subfolders")
 	f.StringVar(&o.manifest, "workspace", "", "workspace manifest")
 	f.BoolVar(&o.readOnly, "read-only", false, "disable edits")

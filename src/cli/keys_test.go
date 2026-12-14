@@ -50,7 +50,7 @@ func TestKeysInCreationOrder(t *testing.T) {
 }
 
 func TestCaseSources(t *testing.T) {
-	path := filepath.Join(fixture(t), "discount.ldl.ton")
+	path := filepath.Join(fixture(t), "discount.ldl")
 	issue(t, path)
 	run(t, "", "add", path, "case", "added", "--before", "TC1", "--source-key", "OP1", "--arg-number", "10", "--arg-number", "50", "--result-number", "5")
 	run(t, "", "update", path, "requirement", "RQ1", "--text", "Use #TC11 as a separate operation probe. See #RQ2.")
@@ -75,8 +75,8 @@ func TestCaseSources(t *testing.T) {
 
 func TestDependencyCaseTranslation(t *testing.T) {
 	dir := fixture(t)
-	path := filepath.Join(dir, "discount.ldl.ton")
-	manifest := filepath.Join(dir, "ldl.ton")
+	path := filepath.Join(dir, "discount.ldl")
+	manifest := filepath.Join(dir, "project.ldl")
 	out := filepath.Join(dir, "translated")
 	before := digest(read(t, path))
 	run(t, "", "add", path, "requirement", "D3", "--text", "Round half up.", "--case-id", "half", "--arg-number", "5", "--arg-number", "50", "--result-number", "3")

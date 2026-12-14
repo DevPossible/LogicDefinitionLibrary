@@ -8,9 +8,9 @@ $Cli = (Resolve-Path $Cli).Path
 $repo = Split-Path $PSScriptRoot
 $work = (New-Item -ItemType Directory -Force "$repo/.build/portability-$([guid]::NewGuid())").FullName
 $fixtures = "$repo/docs/examples"
-$manifest = "$work/discount.consumer.ton"
+$manifest = "$work/discount.consumer.ldl"
 $out = "$work/pricing"
-$files = 'discount.consumer.ton', 'round.ldl.ton', 'discount.ldl.ton'
+$files = 'discount.consumer.ldl', 'round.ldl', 'discount.ldl'
 
 function Assert-Rejected([string]$Pattern, [string]$Tool, [string[]]$Arguments) {
     $PSNativeCommandUseErrorActionPreference = $false
@@ -97,7 +97,7 @@ try {
         } finally { Pop-Location }
     }
 
-    foreach ($file in "$out/implementation.md", "$work/round.ldl.ton") {
+    foreach ($file in "$out/implementation.md", "$work/round.ldl") {
         $before = [IO.File]::ReadAllBytes($file)
         [IO.File]::AppendAllText($file, ' ')
         $tampered = Get-Snapshot
@@ -108,11 +108,11 @@ try {
     }
 
     $consumer = & $Cli read $manifest | ConvertFrom-Json -AsHashtable
-    $other = (Get-Content discount.ldl.ton -Raw).Replace('example/discount', 'example/other')
-    Set-Content other.ldl.ton $other -NoNewline
+    $other = (Get-Content discount.ldl -Raw).Replace('example/discount', 'example/other')
+    Set-Content other.ldl $other -NoNewline
     $consumer.roots += 'example/other@1.0.0#discount'
     $consumer.sources += @{
-        id = 'example/other'; version = '1.0.0'; path = 'other.ldl.ton'; sha256 = Get-Digest other.ldl.ton
+        id = 'example/other'; version = '1.0.0'; path = 'other.ldl'; sha256 = Get-Digest other.ldl
     }
     $consumer | ConvertTo-Json -Depth 12 | Set-Content $manifest
     $plan = & $Cli plan --manifest $manifest | ConvertFrom-Json
@@ -123,10 +123,10 @@ try {
         if ("$root -> $child" -notin $trace) { throw "Missing chain for $root" }
     }
     $consumer.sources += @{
-        id = 'example/round'; version = '2.0.0'; path = 'round-v2.ton'; sha256 = '0' * 64
+        id = 'example/round'; version = '2.0.0'; path = 'round-v2.ldl'; sha256 = '0' * 64
     }
     $consumer | ConvertTo-Json -Depth 12 | Set-Content $manifest
-    Assert-Rejected 'conflicting pins.*round.ldl.ton.*round-v2.ton' $Cli @('translate', '--manifest', $manifest, '--out', 'conflict')
+    Assert-Rejected 'conflicting pins.*round.ldl.*round-v2.ldl' $Cli @('translate', '--manifest', $manifest, '--out', 'conflict')
     if (Test-Path conflict) { throw 'Conflict generated output' }
 
     Restore-Inputs

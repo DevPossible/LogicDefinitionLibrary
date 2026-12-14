@@ -11,7 +11,7 @@ import (
 
 func draftFile(t *testing.T) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "sales draft.ldl.ton")
+	path := filepath.Join(t.TempDir(), "sales draft.ldl")
 	write(t, path, read(t, governanceExample))
 	return path
 }

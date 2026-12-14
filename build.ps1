@@ -19,7 +19,7 @@ if ($Lint) {
     if ($issues) { throw ($issues -join [Environment]::NewLine) }
 }
 Write-Output "Checked $($documents.Count) Markdown files (lint=$Lint)."
-foreach ($inputFile in Get-ChildItem "$PSScriptRoot/docs/examples" -File -Filter *.ton) {
+foreach ($inputFile in Get-ChildItem "$PSScriptRoot/docs/examples" -File -Filter *.ldl) {
     $null = & "$PSScriptRoot/docs/examples/Read-Ldl.ps1" $inputFile.FullName
 }
 & "$PSScriptRoot/docs/examples/Convert-ReviewLibrary.ps1" -OutputDirectory "$PSScriptRoot/docs/examples/generated" -Check

@@ -60,7 +60,7 @@ func TestOutlineEditorParity(t *testing.T) {
 
 func TestOutlineInvalidTables(t *testing.T) {
 	file := newFeatureFile(t)
-	base := string(read(t, "../../docs/examples/bootstrap.requirements.ton"))
+	base := string(read(t, "../../docs/examples/bootstrap.requirements.ldl"))
 	dest := filepath.Join(t.TempDir(), "absent.feature")
 	for _, table := range []string{
 		`[]`, `[{}]`, `[{columns=["a"], rows=[]}]`,

@@ -1,0 +1,10 @@
+{
+  specVersion = "1.0",
+  format = "ldl-adoption-draft/1",
+  target = "sales.reviews.summary",
+  application = { id = "example/review-dashboard", version = "0.2.0", path = "dashboard.application.ldl", sha256 = "42de140bf3db6ed0c7f0a81c50a8c062f85509acafef4e9a30ed1d31d2d0dc38" },
+  library = { id = "example/audited-reviews", version = "1.0.0", path = "reviews.ldl", sha256 = "79b0cd0fb93a9254ec0cba8409fb0a4c30a9acf5e55efecd971e554e03de401a" },
+  bindings = { path = "bindings.ldl", sha256 = "07be4ee5737a55bf4a94ae14731f67a16e88db7d2067d1ab2b144708c5709864" },
+  governance = { path = "summary.governance.ldl", sha256 = "12054ea4e10f31fe95d0496d3e9d4b64b2690392c1ec2ab71c39570b3c91871e" },
+  reviewers = ["example-consumer-reviewer"]
+}

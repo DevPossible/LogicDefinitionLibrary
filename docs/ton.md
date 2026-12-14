@@ -8,6 +8,22 @@ between fields and quoted names for keys containing punctuation. Use `//` or
 For lossless transport or a new editable library, see
 [combining documents](composition.md).
 
+## Filenames
+
+Save LDL documents with the `.ldl` extension and UTF-8 TON content.
+Examples include `discount.ldl`, `checks.requirements.ldl` and
+`sales.governance.ldl`. Use `.workspace.ldl` for a workspace manifest
+and `.bundle.ldl` for a portable bundle. The CLI's built-in TON schemas
+remain `.ton` files. Generated feature files, locks and reports keep
+their own extensions.
+
+Older `.ldl.ton` and `.ton` documents still work. A rename alone leaves
+the file digest unchanged. Update exact source paths, workspace filters
+and any author schema that checks filenames. Review changed bytes before
+refreshing pins in downstream consumers. Keep published bundles intact.
+For a gradual migration, include both `*.ldl` and `*.ton` in folder filters
+and avoid loading two copies of one identity.
+
 ## Specification versions
 
 Put `specVersion` first inside the root object of every LDL file. Comments
@@ -71,7 +87,7 @@ It introduces no new profile, key or version requirement.
 
 ## A complete function
 
-Save this as `qualifies.ldl.ton`. The last case deliberately passes an
+Save this as `qualifies.ldl`. The last case deliberately passes an
 invalid value to exercise the error contract.
 
 ```ton
@@ -106,7 +122,7 @@ invalid value to exercise the error contract.
 }
 ```
 
-Run `ldl read qualifies.ldl.ton`. The command checks the structure and
+Run `ldl read qualifies.ldl`. The command checks the structure and
 prints the data as JSON for an adapter. Change `[99]` to `[]` to see an
 error at `/cases/0/args`. Restore the original file. A minimum of zero in
 the schema would exclude the negative test, so the business limit belongs
@@ -132,17 +148,17 @@ in Q2. Keep the timing and consequences of application checks in
 
 | Authored document | Format | Example |
 | --- | --- | --- |
-| Project manifest | `ldl-consumer-draft/1` | [Pricing](examples/discount.consumer.ton) |
+| Project manifest | `ldl-consumer-draft/1` | [Pricing](examples/discount.consumer.ldl) |
 | Workspace | `ldl-workspace-draft/1` | [Scoped queries](editing.md#workspace-queries) |
 | Ordered changes | `ldl-changes-draft/1` | [Batch edits](editing.md#rename-and-batch-edits) |
-| Pure function | `ldl-draft/1` | [Rounding](examples/round.ldl.ton) |
-| Domain library | `ldl-draft/3` | [Checkout](examples/checkout.ldl.ton) |
-| Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ton) |
-| Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ton) |
-| Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ton) |
-| [Feature requirements](requirements.md) | `ldl-requirements-draft/1` | [Project bootstrap](examples/bootstrap.requirements.ton) |
-| Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl.ton) |
-| Consumer governance | `ldl-governance-consumer-draft/1` | [Review edits](examples/reviews.governance.ton) |
+| Pure function | `ldl-draft/1` | [Rounding](examples/round.ldl) |
+| Domain library | `ldl-draft/3` | [Checkout](examples/checkout.ldl) |
+| Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ldl) |
+| Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ldl) |
+| Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ldl) |
+| [Feature requirements](requirements.md) | `ldl-requirements-draft/1` | [Project bootstrap](examples/bootstrap.requirements.ldl) |
+| Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl) |
+| Consumer governance | `ldl-governance-consumer-draft/1` | [Review edits](examples/reviews.governance.ldl) |
 | Exception review | `ldl-governance-exceptions-draft/1` | [Consumer approval](#consumer-governance) |
 
 The source CLI supports `read` for every profile. Domain, bindings, application
@@ -183,21 +199,21 @@ the original in effect. For full `supersedes`, update policy references
 when the successor becomes `accepted`. A targeted `amends` or `clarifies`
 needs `scope` and preserves references to the original. Use `dependsOn`
 for a list of prerequisite decisions. Accepted partial changes and dependent
-decisions require `number`, `date` and `ticket`. See [the timing amendment](examples/checkpoints.governance.ton).
+decisions require `number`, `date` and `ticket`. See [the timing amendment](examples/checkpoints.governance.ldl).
 The reader rejects competing accepted successors,
 missing references, repeated set members and cycles. It checks one file at a
 time. It cannot establish who authorized a decision or compare revision history.
 
 ## Consumer governance
 
-An [adoption manifest](examples/adoption/edit.ton) uses
+An [adoption manifest](examples/adoption/edit.ldl) uses
 `ldl-adoption-draft/1` and pins the domain library, consumer assignments,
 bindings and optionally an application. The [walkthrough](adoption.md)
 describes label inference, the exception review hash and the generated
 lock, fingerprint and observation formats. Use `reviewQuestion` on a
 policy to flag unresolved prose for its owner.
 
-The [review example](examples/reviews.governance.ton) describes one target.
+The [review example](examples/reviews.governance.ldl) describes one target.
 Pin each local library in `sources` by ID, version, relative path and SHA-256.
 An optional `inline` library uses the same schema and is covered by the
 consumer file's hash. Attach sets as `owner/library@version#set` to ordered
@@ -256,8 +272,8 @@ authored TON with JSON from an adapter.
 
 ## Move a v0.6.0 project
 
-1. Work on a copy. Rename `ldl.json` to `ldl.ton` and function documents
-   to `*.ldl.ton`. The parser accepts JSON-style assignments, so source files
+1. Work on a copy. Rename `ldl.json` to `project.ldl` and function documents
+   to `*.ldl`. The parser accepts JSON-style assignments, so source files
    can be converted incrementally. The previous pilot's `consumer.json` also
    needs `format = "ldl-bindings-draft/1"`. Add the
    [specification header](#specification-versions) first in each document's
@@ -265,7 +281,7 @@ authored TON with JSON from an adapter.
 2. Update relative paths. Add comments and schema checks. Run `ldl read FILE`
    on each source. Compare the projected data with the previous contract.
 3. Compute SHA-256 over the final LF-encoded files. In PowerShell use
-   `(Get-FileHash ./qualifies.ldl.ton).Hash.ToLowerInvariant()`. Update only
+   `(Get-FileHash ./qualifies.ldl).Hash.ToLowerInvariant()`. Update only
    reviewed manifest entries.
 4. Run `ldl validate`, `ldl plan` and `ldl translate --out candidate`. Review
    the new `ldl.lock.json`, `resolved.json`, brief and scenarios. Run

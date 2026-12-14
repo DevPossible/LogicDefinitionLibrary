@@ -5,8 +5,8 @@ LDL-1 · F-003 · F-004 · [Design](design.md)
 **Proposed build contract.** A dashboard needs the current status and note for one
 review. Its publisher also ships a note editor and a handler for approved quotes.
 Selecting `sales.reviews.summary` should produce a read-only dashboard without pulling
-in those writers. The [library](examples/reviews.ldl.ton) and
-[consumer manifest](examples/consumer.ton) show both sides of the contract.
+in those writers. The [library](examples/reviews.ldl) and
+[consumer manifest](examples/consumer.ldl) show both sides of the contract.
 
 ## What does the resolver produce?
 
@@ -46,7 +46,7 @@ No code or provider permissions are needed for `editNote`, `recordApproval` or
 Try the same module without a database.
 
 ```powershell
-$request = ./docs/examples/Read-Ldl.ps1 ./docs/examples/consumer.ton | ConvertFrom-Json
+$request = ./docs/examples/Read-Ldl.ps1 ./docs/examples/consumer.ldl | ConvertFrom-Json
 $request.roots = @('sales.reviews.label')
 $request.bindings = $null
 ./docs/examples/Get-ReviewPlan.ps1 -Consumer $request

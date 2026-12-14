@@ -81,7 +81,7 @@ detects changes against a trusted pin. It does not authenticate a first download
 For the pilot, review local snapshots and their source before pinning. No central registry
 or online model is required to read an LDL. See [decision 0002](decisions/0002-contract.md).
 
-The [discount example](examples/discount.ldl.ton) calls [rounding](examples/round.ldl.ton).
+The [discount example](examples/discount.ldl) calls [rounding](examples/round.ldl).
 The string signatures and prose are readable sketches. A future schema must define argument
 order, exact numeric domains, missing versus null, error codes and comparison semantics.
 Each simple vector links to one [source entry](decisions/0020-entity-keys.md)

@@ -4,8 +4,8 @@
   format = "ldl-governance-consumer-draft/1",
   target = "sales.reviews.editNote",
   sources = [
-    { id = "example/retention", version = "1.0.0", path = "retention.ldl.ton", sha256 = "d7f0ed9370254d953d71f7d41a4a9aa458ec37907b4bee35ddc16922f1e5ad83" },
-    { id = "example/audit", version = "1.0.0", path = "audit.ldl.ton", sha256 = "6d89a2acd50309c267d04ddfbfc30aeae8d703a08ea381bf0435ed4993dddc9d" }
+    { id = "example/retention", version = "1.0.0", path = "retention.ldl", sha256 = "d7f0ed9370254d953d71f7d41a4a9aa458ec37907b4bee35ddc16922f1e5ad83" },
+    { id = "example/audit", version = "1.0.0", path = "audit.ldl", sha256 = "6d89a2acd50309c267d04ddfbfc30aeae8d703a08ea381bf0435ed4993dddc9d" }
   ],
   scopes = [
     { kind = "organization", id = "example", sets = ["example/retention@1.0.0#standard"] },

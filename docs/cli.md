@@ -1,13 +1,13 @@
 # Use LDL from the command line
 
-**CLI 0.9.0 · experimental** · [Release notes](releases/0.9.0.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
+**CLI 0.10.0 · experimental** · [Release notes](releases/0.10.0.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
 
 See [combining documents](composition.md) for `bundle`, `unbundle`,
 `merge` and offline use of a bundled manifest.
 
 ## Import a library
 
-With CLI 0.9.0, choose a source folder and optionally a destination.
+With CLI 0.10.0, choose a source folder and optionally a destination.
 
 ```sh
 ldl LibraryImport ../library
@@ -34,12 +34,12 @@ With redirected input or output, enter a displayed row number on its own
 line to toggle it. Use `n` and `p` to page, `a` for all, `import` to
 review, then `y` to confirm. Use `q` to cancel. End of input cancels.
 
-The scan checks `.ton` and `.ldl` documents recursively against LDL's built-in
+The scan checks `.ldl` and legacy `.ton` documents recursively against LDL's built-in
 profiles and skips invalid inputs, links, `.git` and `node_modules`. The
 browser shows how many candidate documents failed validation. Choose any
 required dependencies too. Import copies only your selection, preserves
 original bytes and relative paths, and leaves source files in place. For
-example, `pricing/round.ldl.ton` goes to `project/pricing/round.ldl.ton`.
+example, `pricing/round.ldl` goes to `project/pricing/round.ldl`.
 It does not resolve dependencies, rewrite pins or update a project manifest.
 
 LDL rechecks the selected source digests and all destinations before copying.
@@ -101,7 +101,7 @@ Other detected destinations can still receive the skill. Use
 
 ## Run a local example
 
-Use CLI 0.9.0 with the examples from the matching release. For older
+Use CLI 0.10.0 with the examples from the matching release. For older
 projects see [TON authoring and migration](ton.md#move-a-v070-project).
 
 The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
@@ -111,13 +111,13 @@ function and its rounding dependency. Run these commands from the repository
 root, using fresh output directories.
 
 ```sh
-ldl read docs/examples/discount.ldl.ton
-ldl validate --manifest docs/examples/discount.consumer.ton
-ldl plan --manifest docs/examples/discount.consumer.ton
-ldl explain example/round --manifest docs/examples/discount.consumer.ton
-ldl resolve --manifest docs/examples/discount.consumer.ton --out selection
-ldl translate --manifest docs/examples/discount.consumer.ton --out candidate
-ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --locked --offline
+ldl read docs/examples/discount.ldl
+ldl validate --manifest docs/examples/discount.consumer.ldl
+ldl plan --manifest docs/examples/discount.consumer.ldl
+ldl explain example/round --manifest docs/examples/discount.consumer.ldl
+ldl resolve --manifest docs/examples/discount.consumer.ldl --out selection
+ldl translate --manifest docs/examples/discount.consumer.ldl --out candidate
+ldl verify --manifest docs/examples/discount.consumer.ldl --out candidate --locked --offline
 ```
 
 
@@ -127,7 +127,7 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
 | `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Export [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
 | `gherkin --strict --workspace FILE --out DIR [--check]` | Generate [a workspace](requirements.md#generate-and-check-a-workspace) or verify it offline. |
-| `create FILE.ton --id ID --title TITLE [--workspace FILE] [--dry-run]` | [Start a feature](traceability.md#create-the-first-file). Optionally confirm its content with `--if-sha256 HASH`. |
+| `create FILE.ldl --id ID --title TITLE [--workspace FILE] [--dry-run]` | [Start a feature](traceability.md#create-the-first-file). Optionally confirm its content with `--if-sha256 HASH`. |
 | `links --workspace FILE` | Check [typed relationships](traceability.md#record-and-check-relationships) across a scope. Also accepts `--folder` or repeated `--file`. |
 | `markdown FILE ... [--out NEW.md]` | Render [requirements and governance](traceability.md#amend-a-decision-and-render-the-history) together. Use `--workspace FILE` instead of positional files to render a manifest. |
 | `licenses` | Display the TON, Go terminal and system package notices. |
@@ -138,7 +138,9 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | `translate` | Recompute the selection and write those two files plus `implementation.md` and `cases.feature` to a new directory. No prior resolve is needed. |
 | `verify` or `check` | Compare the entire translated directory with the expected file set and bytes. Both spellings are read-only, locked and offline. |
 
-`--manifest` defaults to `ldl.ton`. `--out` defaults to `generated` for
+`--manifest` defaults to `project.ldl`. If absent, LDL checks the older
+`ldl.ton` in the same directory or bundle. An explicit path always wins.
+`--out` defaults to `generated` for
 resolution, translation and verification. Use a separate path for each
 candidate. Commands return 0 on success and 1 with a diagnostic on failure.
 The manifest target is a local label. It makes no platform compatibility claim.
@@ -146,8 +148,8 @@ The manifest target is a local label. It makes no platform compatibility claim.
 ## Export requirement scenarios
 
 ```sh
-ldl gherkin docs/examples/discount.ldl.ton
-ldl gherkin docs/examples/discount.ldl.ton --out discount-requirements.feature
+ldl gherkin docs/examples/discount.ldl
+ldl gherkin docs/examples/discount.ldl --out discount-requirements.feature
 ```
 
 The default command reads function, domain and acceptance documents. It prints an
@@ -228,7 +230,7 @@ Revert the adoption commit to restore the previous snapshot and bindings.
 
 ## Trace a dependency
 
-Use `ldl explain example/round` in a project with `ldl.ton`. For the example
+Use `ldl explain example/round` in a project with `project.ldl`. For the example
 above, the last line shows why the rounding rule belongs in the pricing build.
 
 ```text
@@ -243,13 +245,13 @@ query fails. No output directory, lock or network access is needed.
 
 ## Inspect a governance set
 
-From this source checkout, inspect the [draft sales policies](examples/governance.ldl.ton)
+From this source checkout, inspect the [draft sales policies](examples/governance.ldl)
 before designing an edit. These commands work offline with the source CLI.
 
 ```sh
-go run . read docs/examples/governance.ldl.ton
-go run . explain sales --governance docs/examples/governance.ldl.ton
-go run . explain sales --governance docs/examples/governance.ldl.ton --scope userEdits
+go run . read docs/examples/governance.ldl
+go run . explain sales --governance docs/examples/governance.ldl
+go run . explain sales --governance docs/examples/governance.ldl --scope userEdits
 ```
 
 The scoped JSON report follows `sales` through `dataProtection` to policy
@@ -271,11 +273,11 @@ second deliberately fails because both libraries are drafts and the cases
 still need evidence.
 
 ```sh
-go run . plan --governance docs/examples/reviews.governance.ton
-go run . validate --governance docs/examples/reviews.governance.ton
+go run . plan --governance docs/examples/reviews.governance.ldl
+go run . validate --governance docs/examples/reviews.governance.ldl
 ```
 
-The [consumer](examples/reviews.governance.ton) selects the same audit policy
+The [consumer](examples/reviews.governance.ldl) selects the same audit policy
 through the organization and the reviews module. Look for both origins on
 `P003` and the additional revision requirement `R1` on the definition.
 Unknown applicability, unavailable resources, conflicting requirements and
@@ -316,7 +318,7 @@ ldl update --skills --workflow extract --agent claude --apply
 The first command previews all detected project skills offline. The second
 backs up and updates just the Claude extraction skill from the installed CLI.
 Omit both filters to apply all recognized updates. The CLI recognizes
-unedited skills from 0.5.0 through 0.8.1. Current copies stay in place.
+unedited skills from 0.5.0 through 0.9.0. Current copies stay in place.
 Missing skills require `ldl install`.
 The CLI prints each backup path under the agent's `.ldl-backup-*` directory.
 Keep backups out of source control. To undo an update, move the new skill aside
@@ -351,7 +353,7 @@ There is no automatic package installation, model call or registry resolver.
 ## Release and recovery
 
 Use Go 1.25 or later for development. Run `go vet ./...`, `go test -cover ./...`
-and `go run . validate --manifest docs/examples/discount.consumer.ton`.
+and `go run . validate --manifest docs/examples/discount.consumer.ldl`.
 Follow the [release checks](development-environment.md). The same Conventional
 Commit version feeds the Go executable and npm metadata. The source package
 version is a staging placeholder. The release job stages on Linux to preserve

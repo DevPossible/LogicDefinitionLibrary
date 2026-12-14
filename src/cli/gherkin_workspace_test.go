@@ -11,11 +11,11 @@ import (
 func featureWorkspace(t *testing.T) (string, string, []string) {
 	t.Helper()
 	dir := t.TempDir()
-	manifest := filepath.Join(dir, "features.workspace.ton")
-	write(t, manifest, []byte(`{specVersion="1.0",format="ldl-workspace-draft/1",files=["b.ton","a.ton"]}`))
-	base := string(read(t, "../../docs/examples/bootstrap.requirements.ton"))
-	write(t, filepath.Join(dir, "a.ton"), []byte(base))
-	write(t, filepath.Join(dir, "b.ton"), []byte(strings.NewReplacer("F-006", "F-007", "cli/init.feature", "other/read.feature").Replace(base)))
+	manifest := filepath.Join(dir, "features.workspace.ldl")
+	write(t, manifest, []byte(`{specVersion="1.0",format="ldl-workspace-draft/1",files=["b.ldl","a.ldl"]}`))
+	base := string(read(t, "../../docs/examples/bootstrap.requirements.ldl"))
+	write(t, filepath.Join(dir, "a.ldl"), []byte(base))
+	write(t, filepath.Join(dir, "b.ldl"), []byte(strings.NewReplacer("F-006", "F-007", "cli/init.feature", "other/read.feature").Replace(base)))
 	out := filepath.Join(dir, "generated")
 	return dir, out, []string{"gherkin", "--workspace", manifest, "--strict", "--out", out, "--revision", "demo-1", "--executor-tag", "@cli"}
 }
@@ -34,7 +34,7 @@ func TestFeatureWorkspace(t *testing.T) {
 	if strings.Contains(got, dir) || !strings.Contains(got, "demo-1") || got != string(read(t, manifest)) || got != run(t, "", check...) {
 		t.Fatal(got)
 	}
-	if string(read(t, a)) != run(t, "", "gherkin", filepath.Join(dir, "a.ton"), "--strict") {
+	if string(read(t, a)) != run(t, "", "gherkin", filepath.Join(dir, "a.ldl"), "--strict") {
 		t.Fatal("single and workspace differ")
 	}
 	original := read(t, b)
@@ -61,7 +61,7 @@ func TestFeatureWorkspace(t *testing.T) {
 	}
 	run(t, "missing", check...)
 	run(t, "", args...)
-	src := filepath.Join(dir, "b.ton")
+	src := filepath.Join(dir, "b.ldl")
 	write(t, src, bytes.Replace(read(t, src), []byte("demo-review-1"), []byte("new-review"), 1))
 	run(t, "stale", check...)
 	if got != string(read(t, manifest)) {
@@ -80,7 +80,7 @@ func TestFeatureWorkspace(t *testing.T) {
 
 func TestFeatureWorkspacePreflight(t *testing.T) {
 	dir, out, args := featureWorkspace(t)
-	b := filepath.Join(dir, "b.ton")
+	b := filepath.Join(dir, "b.ldl")
 	original := read(t, b)
 	for _, bad := range []struct{ from, to, reason string }{
 		{"other/read.feature", "CLI/INIT.feature", "collision"},
@@ -141,13 +141,13 @@ func TestFeatureWorkspaceRestart(t *testing.T) {
 
 func TestFeatureWorkspaceDefaults(t *testing.T) {
 	dir, out, args := featureWorkspace(t)
-	file := filepath.Join(dir, "a.ton")
+	file := filepath.Join(dir, "a.ldl")
 	write(t, file, bytes.Replace(read(t, file), []byte(`, path = "cli/init.feature"`), nil, 1))
 	run(t, "", args...)
 	if !strings.Contains(string(read(t, filepath.Join(out, "a.feature"))), "@F-006-01") {
 		t.Fatal("missing default path")
 	}
 	run(t, "usage", append(args, "--check", "--prune")...)
-	write(t, filepath.Join(dir, "b.ton"), read(t, "../../docs/examples/discount.ldl.ton"))
+	write(t, filepath.Join(dir, "b.ldl"), read(t, "../../docs/examples/discount.ldl"))
 	run(t, "expected ldl-requirements", args...)
 }

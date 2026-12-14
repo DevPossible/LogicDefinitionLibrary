@@ -25,9 +25,9 @@ func importLibraryFixture(t *testing.T) string {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(dir, "alpha.ldl.ton"), []byte(featureDraft))
-	write(t, filepath.Join(dir, "docs", "feature.ldl"), read(t, "../../docs/examples/bootstrap.requirements.ton"))
-	write(t, filepath.Join(dir, "other.ton"), []byte(`{ note = "ordinary TON" }`))
-	write(t, filepath.Join(dir, "broken.ldl.ton"), []byte("{"))
+	write(t, filepath.Join(dir, "docs", "feature.ldl"), read(t, "../../docs/examples/bootstrap.requirements.ldl"))
+	write(t, filepath.Join(dir, "other.ldl"), []byte(`{ note = "ordinary TON" }`))
+	write(t, filepath.Join(dir, "broken.ldl"), []byte("{"))
 	write(t, filepath.Join(dir, "notes.txt"), []byte("ignore"))
 	return dir
 }
@@ -47,7 +47,7 @@ func TestLibraryImport(t *testing.T) {
 			t.Fatal(name)
 		}
 	}
-	if strings.Contains(view, "notes.txt") || strings.Contains(view, "other.ton") {
+	if strings.Contains(view, "notes.txt") || strings.Contains(view, "other.ldl") {
 		t.Fatal(view)
 	}
 	if err := os.Remove(filepath.Join(dest, "alpha.ldl.ton")); err != nil {
@@ -94,13 +94,13 @@ func TestLibraryImportConcurrentCreator(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	entries := []importEntry{{name: "first.ton", hash: digest([]byte("one"))}, {name: "second.ton", hash: digest([]byte("two"))}}
-	write(t, filepath.Join(dest, "second.ton"), []byte("another writer"))
-	if err := installSelection(root, entries, output{"first.ton": []byte("one"), "second.ton": []byte("two")}); err == nil {
+	entries := []importEntry{{name: "first.ldl", hash: digest([]byte("one"))}, {name: "second.ldl", hash: digest([]byte("two"))}}
+	write(t, filepath.Join(dest, "second.ldl"), []byte("another writer"))
+	if err := installSelection(root, entries, output{"first.ldl": []byte("one"), "second.ldl": []byte("two")}); err == nil {
 		t.Fatal("overwrote existing destination")
 	}
 	left, err := os.ReadDir(dest)
-	if err != nil || len(left) != 1 || string(read(t, filepath.Join(dest, "second.ton"))) != "another writer" {
+	if err != nil || len(left) != 1 || string(read(t, filepath.Join(dest, "second.ldl"))) != "another writer" {
 		t.Fatal(left, err)
 	}
 }

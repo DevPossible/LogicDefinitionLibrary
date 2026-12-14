@@ -1,6 +1,6 @@
 # Exercise the illustrative list contract. No production code or native client runs here.
 $ErrorActionPreference = 'Stop'
-$source = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/tasks.acceptance.ton"
+$source = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/tasks.acceptance.ldl"
 
 function Test-ListExample($document) {
     $known = @($document.rules.PSObject.Properties.Name) + @($document.behavioralConstraints.PSObject.Properties.Name)

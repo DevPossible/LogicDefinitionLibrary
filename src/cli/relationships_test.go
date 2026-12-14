@@ -15,11 +15,11 @@ func TestTypedRelationships(t *testing.T) {
 	t.Setenv("APPDATA", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	dir := t.TempDir()
-	gov := filepath.Join(dir, "policy.ton")
+	gov := filepath.Join(dir, "policy.ldl")
 	write(t, gov, read(t, governanceExample))
-	f := filepath.Join(dir, "review.ton")
-	write(t, f, read(t, "../../docs/examples/bootstrap.requirements.ton"))
-	other := filepath.Join(dir, "other.ton")
+	f := filepath.Join(dir, "review.ldl")
+	write(t, f, read(t, "../../docs/examples/bootstrap.requirements.ldl"))
+	other := filepath.Join(dir, "other.ldl")
 	write(t, other, bytes.ReplaceAll(read(t, f), []byte("F-006"), []byte("F-007")))
 	run(t, "", "add", f, "case", "probe", "--source-key", "SC1", "--result-string", "ok")
 	run(t, "", "add", f, "evidence", "log", "--source", "run/1", "--assertion", "passed")
@@ -62,7 +62,7 @@ func TestTypedRelationships(t *testing.T) {
 	if !strings.Contains(string(read(t, f)), "#policy/P99") {
 		t.Fatal("unpatched relationship")
 	}
-	copy := filepath.Join(dir, "duplicate.ton")
+	copy := filepath.Join(dir, "duplicate.ldl")
 	write(t, copy, read(t, other))
 	run(t, "ambiguous", "links", "--folder", dir)
 	if err := os.Remove(copy); err != nil {

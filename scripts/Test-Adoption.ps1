@@ -24,13 +24,13 @@ function Get-AdoptionDigest([string]$Path) {
 }
 
 function Test-SelectedReview([string]$Folder, [string]$Name) {
-    $argsForVerify = @('verify', '--adoption', "$Folder/$Name.ton", '--out', "$Folder/$Name",
+    $argsForVerify = @('verify', '--adoption', "$Folder/$Name.ldl", '--out', "$Folder/$Name",
         '--observations', "$Folder/$Name.json", '--locked', '--offline')
     & $Cli @argsForVerify
 }
 
 function New-ReviewTranslation([string]$Folder, [string]$Name) {
-    & $Cli translate --adoption "$Folder/$Name.ton" --out "$Folder/$Name"
+    & $Cli translate --adoption "$Folder/$Name.ldl" --out "$Folder/$Name"
     node $runner "$Folder/$Name/resolved.json" "$Folder/$Name.json"
     Test-SelectedReview $Folder $Name
 }
@@ -40,7 +40,7 @@ try {
     $upgrade = "$work/v2"
     foreach ($folder in @($original, $upgrade)) {
         $null = New-Item -ItemType Directory -Path $folder
-        foreach ($inputFile in Get-ChildItem "$repo/docs/examples/adoption" -Filter '*.ton' -File) {
+        foreach ($inputFile in Get-ChildItem "$repo/docs/examples/adoption" -Filter '*.ldl' -File) {
             Copy-Item -LiteralPath $inputFile.FullName -Destination $folder
         }
     }
@@ -52,7 +52,7 @@ try {
     $bindings = $summary.selection.bindingRevisions.PSObject.Properties.Name
     if ((Compare-Object $pilot.generate $operations -CaseSensitive) -or
         (Compare-Object $pilot.bindings @($bindings) -CaseSensitive)) { throw 'Selection differs from the PowerShell pilot' }
-    $verify = @('verify', '--adoption', "$original/edit.ton", '--out', "$original/edit", '--locked', '--offline')
+    $verify = @('verify', '--adoption', "$original/edit.ldl", '--out', "$original/edit", '--locked', '--offline')
     Assert-AdoptionFailure 'missing independent observations' $verify
     node $runner "$original/edit/resolved.json" "$work/fault.json" --omit-audit
     Assert-AdoptionFailure 'observation failed' ($verify + @('--observations', "$work/fault.json"))
@@ -60,9 +60,9 @@ try {
 
     # Only the editor opts into the upgraded audit set. Switch a whole release
     # directory so rollback restores exact sources, pins, lock and observations.
-    $lib = "$upgrade/audit.ldl.ton"
-    $consumer = "$upgrade/edit.governance.ton"
-    $manifest = "$upgrade/edit.ton"
+    $lib = "$upgrade/audit.ldl"
+    $consumer = "$upgrade/edit.governance.ldl"
+    $manifest = "$upgrade/edit.ldl"
     $priorLibrary = Get-AdoptionDigest $lib
     $priorConsumer = Get-AdoptionDigest $consumer
     $content = [IO.File]::ReadAllText($lib).Replace('1.0.0', '1.0.1').Replace('Omit note contents.', 'Omit note contents and credential values.')
