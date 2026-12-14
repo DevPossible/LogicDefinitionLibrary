@@ -15,8 +15,21 @@ to remove the referenced rule and show why the file stays unchanged.
 This page is the working checklist. Use the matching phase numbers on the epic.
 Check an item when its test passes and the reviewed change is recorded. For
 publication items, record the deployed revision and live check as well.
-Command examples below are proposed interfaces. Plan confirmation authorizes
-implementation. The scenarios and new formats remain drafts.
+The [0.8.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.8.0)
+implements the workspace. Use the [CLI guide](cli.md) for the shipped syntax.
+The owner accepted the tooling. Scenarios and sample product policies remain drafts.
+
+### Verification record
+
+- The release at `cfe10ce` passed the protected build and tag pipelines.
+  The original six GitHub downloads and npm archive matched the signed digest.
+  The Go suites covered 85.4% of CLI statements and 95.8% of workspace statements.
+  Independent documentation review exercised all 20 MCP tools and checked
+  243 links and anchors. Both pricing consumers agreed on 50,601 input pairs
+  before upgrade, after upgrade and after rollback.
+- The [Requirements](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65175553)
+  import at v2 found 81 Draft scenarios and no Approved scenarios. F-011
+  through F-016 contributed 24 drafts. The ten earlier pages were unchanged.
 
 ## Build order
 
@@ -52,9 +65,9 @@ sample applications. They do not establish doctrines for this project.
   with `ConvertFrom-FeaturePage`. F-001 through F-010 were at v1 except F-002
   and F-009 at v2. All 57 scenarios were Draft. No approved feature files resulted.
 - [x] Compare [technology constraints v5](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65372161)
-  with [decision 0018](decisions/0018-ton.md). The page still describes JSON
-  authoring. Use the shipped TON reader and retain JSON for generated output.
-- [ ] Draft scenarios for each phase in Confluence. Link related F-001–004
+  with [decision 0018](decisions/0018-ton.md). Revision 6 corrects the earlier
+  JSON authoring description. Use TON inputs and retain JSON for generated output.
+- [x] Draft scenarios for each phase in Confluence. Link related F-001–004
   selection and access, F-005–007 workflows and UX, and F-008–010 evidence.
   Give new scenarios their own IDs. Review the proposed contracts below and
   record significant decisions in [decision records](decisions/). Keep accepted
@@ -348,7 +361,7 @@ credentials, private ticket content or session state in public artifacts.
   [selection](selection.md), [applications](applications.md) and
   [UX intent](ux-intent.md). Show scope, inheritance, authority, evidence,
   conflict resolution and the difference between bundles, merges and selection.
-- [ ] Update the [CLI guide](cli.md), help, [npm README](../npm/README.md),
+- [x] Update the [CLI guide](cli.md), help, [npm README](../npm/README.md),
   [workflows](workflows.md), [enterprise guide](enterprise.md),
   [portability](portability.md) and [development setup](development-environment.md).
   Cover every command and MCP tool, client setup, JSON errors, schema versions,
@@ -364,7 +377,7 @@ credentials, private ticket content or session state in public artifacts.
 
 ### Release checks
 
-- [ ] Run Go unit tests for public operations, including edge and failure
+- [x] Run Go unit tests for public operations, including edge and failure
   cases. Run `go vet ./...` and `go test -cover ./...` with at least 80%
   coverage as the target. Run `./build.ps1 -Lint` and `./test.ps1`.
   Add integration tests for filesystem recovery and protocol parity and
@@ -377,7 +390,7 @@ credentials, private ticket content or session state in public artifacts.
 
 ### Public destinations
 
-- [ ] **[GitHub README](https://github.com/DevPossible/LogicDefinitionLibrary#readme).**
+- [x] **[GitHub README](https://github.com/DevPossible/LogicDefinitionLibrary#readme).**
   Update the [source README](../README.md) through GitLab. Keep four distinct
   workflows beginning with skill installation and an agent request. Add a
   safe-edit example, MCP quick start, governance example, feature availability,
