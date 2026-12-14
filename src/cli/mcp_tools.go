@@ -82,6 +82,7 @@ func (h *mcpHost) tools() []fields {
 	list = append(list, tool("reissue_keys", "Preview new keys and local references. Apply immediately only with the reviewed SHA-256.", fields{
 		"file": file, "apply": fields{"type": "boolean"}, "ifSha256": fields{"type": "string", "pattern": "^[0-9a-f]{64}$"},
 	}))
+	list = append(list, tool("save_all", "Save every dirty file in the session with recoverable replacements.", fields{}))
 	return append(list, editingTools(file)...)
 }
 
@@ -112,6 +113,12 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 		return nil, invalid
 	}
 	switch call.Name {
+	case "ldl_save_all":
+		if err := dec.Decode(&struct{}{}); err != nil {
+			return nil, invalid
+		}
+		report, err := h.saveAll()
+		return toolResult(string(encode(report)), err)
 	case "ldl_files":
 		if err := dec.Decode(&struct{}{}); err != nil {
 			return nil, invalid

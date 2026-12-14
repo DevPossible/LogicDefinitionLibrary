@@ -259,3 +259,32 @@ selected file. An external change stops a conflicting save and leaves the
 buffer available for review. `ldl_discard` reloads the file and clears history.
 Close a stdio connection to abandon all unsaved changes. Key reissue with
 `apply` writes immediately and requires a clean buffer.
+
+## Save and recover multiple files
+
+Use `ldl_diff` on each changed file before calling `ldl_save_all` with
+empty arguments. It validates every dirty buffer in the current session,
+checks disk revisions and permissions, locks all affected drafts and stages
+replacements beside the originals. Other readers may see a mixture of old
+and new files until all replacements finish. Pause consumers during a save.
+Single-file saves use the same checks and a single replacement.
+
+LDL keeps a private recovery record with original bytes under
+`ldl/recovery` in your user configuration directory. Treat it as sensitive.
+Successful saves remove the record. After an interruption, stop editing
+and run these commands from the same account.
+
+```powershell
+ldl recover
+ldl recover ID
+ldl recover ID --apply
+```
+
+Choose the ID from the first command. The preview identifies files still at
+their original revision and replacements to restore. Apply rolls back the
+group, including abandoned staging files and locks belonging to that save.
+Recovery refuses a missing file or a later change to content or permissions.
+Preserve any later edits separately and reconcile the reported paths before
+retrying. Reopen affected sessions after recovery. Keep source control and
+backups for disk failure. This procedure covers interrupted processes.
+The recovery directory must support hard links.

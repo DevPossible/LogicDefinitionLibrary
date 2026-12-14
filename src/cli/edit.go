@@ -380,44 +380,11 @@ func (d *draft) applyChange(opt editOptions, report fields) error {
 
 // Serialize cooperating writers, then recheck external changes before replacement.
 func commitDraft(path string, original, next []byte, info os.FileInfo) error {
-	lock, err := os.OpenFile(path+".ldl-lock", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return fmt.Errorf("cannot lock draft: %w", err)
-	}
-	defer os.Remove(lock.Name())
-	if err := lock.Close(); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".ldl-edit-*")
+	path, err := filepath.Abs(path)
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name())
-	if _, err = tmp.Write(next); err == nil {
-		err = tmp.Chmod(info.Mode().Perm())
-	}
-	if err == nil {
-		err = tmp.Sync()
-	}
-	closeErr := tmp.Close()
-	if err != nil {
-		return err
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	now, err := os.Lstat(path)
-	if err != nil || !os.SameFile(info, now) || now.Mode() != info.Mode() {
-		return fmt.Errorf("draft replaced during edit")
-	}
-	current, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	if !bytes.Equal(original, current) {
-		return fmt.Errorf("draft changed during edit")
-	}
-	return os.Rename(tmp.Name(), path)
+	return replaceDrafts([]replacement{{path, original, next, info}}, "", false, nil)
 }
 
 func (d *draft) selector(kind, ref string) (string, error) {

@@ -192,6 +192,38 @@ func (h *mcpHost) edit(action string, args editArguments) (fields, error) {
 	return result, nil
 }
 
+func (h *mcpHost) saveAll() (fields, error) {
+	root, err := recoveryRoot()
+	if err != nil {
+		return nil, err
+	}
+	var rows []replacement
+	for _, file := range h.files {
+		b := h.buffers[file.Path]
+		if b == nil || !b.dirty() {
+			continue
+		}
+		if file.ReadOnly {
+			return nil, fmt.Errorf("read-only workspace file %s", file.Path)
+		}
+		rows = append(rows, replacement{file.Path, b.saved, b.current, b.info})
+	}
+	if err := saveGroup(root, rows, nil); err != nil {
+		return nil, err
+	}
+	revisions := fields{}
+	for _, row := range rows {
+		b := h.buffers[row.path]
+		b.saved = b.current
+		b.info, err = os.Lstat(row.path)
+		if err != nil {
+			delete(h.buffers, row.path)
+		}
+		revisions[row.path] = digest(row.next)
+	}
+	return fields{"saved": revisions}, nil
+}
+
 func validateBuffer(data []byte) error {
 	raw, err := readTON(data)
 	if err != nil {

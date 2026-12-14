@@ -185,7 +185,7 @@ ldl apply discount.ldl.ton --from changes.ton
   diff. Allow intermediate gaps within a batch. Test a rule plus case succeeding
   together, an uncovered rule failing alone and a failed final operation leaving
   the entire original unchanged. Dry runs must write nothing.
-- [ ] Serialize cooperating writers, recheck the expected source hash and
+- [x] Serialize cooperating writers, recheck the expected source hash and
   atomically replace a single file from a validated sibling temporary file.
   Preserve file permissions. Test concurrent saves, locked files, write failures
   and interrupted writes. Report changed pins without updating published
@@ -210,7 +210,7 @@ ldl apply discount.ldl.ton --from changes.ton
 - [ ] Preview a cross-file rename with each affected file and originating
   reference. Reject a read-only dependent or stale revision before writing.
   Reload clean external changes and preserve dirty buffers for reconciliation.
-- [ ] Time-box one day to demonstrate recoverable multi-file saves on supported
+- [x] Time-box one day to demonstrate recoverable multi-file saves on supported
   platforms. Preflight all files, stage replacements, retain original bytes and
   record recovery progress outside version control. Inject failure after each
   replacement and restart. Recover or identify exact unresolved paths without
