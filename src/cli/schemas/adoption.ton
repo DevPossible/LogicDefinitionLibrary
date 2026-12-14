@@ -1,0 +1,18 @@
+// A consumer owns the selection and its review authority.
+{}
+#! {
+  /target = string(required, nonEmpty),
+  /library = object(required),
+  /library/id = string(required, nonEmpty),
+  /library/version = string(required, nonEmpty),
+  /library/path = string(required, nonEmpty),
+  /library/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /bindings = object(required),
+  /bindings/path = string(required, nonEmpty),
+  /bindings/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /governance = object(required),
+  /governance/path = string(required, nonEmpty),
+  /governance/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /application = object,
+  /reviewers = array:string(required, unique)
+}

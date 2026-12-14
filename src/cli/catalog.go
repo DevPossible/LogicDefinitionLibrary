@@ -82,6 +82,13 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 		s := text[f.value:f.end]
 		base := offset + f.value
 		switch {
+		case data["format"] == "ldl-adoption-draft/1":
+			// The bindings field pins a file. Only the selected target is named.
+			if key == "target" {
+				if err := c.add("target", stringField(data, key), data[key], base, offset+f.end); err != nil {
+					return err
+				}
+			}
 		case key == "operation" && owner == "" && offset == 0:
 			id, _ := data[key].(string)
 			if data["format"] == "ldl-draft/1" {

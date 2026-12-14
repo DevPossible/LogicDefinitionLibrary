@@ -94,7 +94,7 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		return err
 	}
 	d := &workspace.Document{File: file, SHA256: digest(data), Format: stringField(root, "format"), Text: string(data)}
-	if status := stringField(root, "status"); status != "" && status != "Draft" {
+	if status := stringField(root, "status"); status != "" && status != "Draft" || d.Format == "ldl-adoption-draft/1" {
 		d.ReadOnly = true
 	}
 	keys := map[string]string{}
@@ -219,6 +219,10 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			}
 		case "target":
 			collect("roots", attr["roots"])
+			if d.Format == "ldl-adoption-draft/1" {
+				library, _ := root["library"].(fields)
+				link(qualifiedID(library) + "#" + id)
+			}
 		case "journey":
 			collect("surface", attr["surface"])
 			collect("case", attr["case"])

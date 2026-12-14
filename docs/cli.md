@@ -200,6 +200,13 @@ Both commands accept an optional `--exceptions FILE` supplied by the consumer.
 Review its authority independently before use. See [consumer governance](ton.md#consumer-governance)
 for the review format and the limits of validation.
 
+### Adopt a domain operation
+
+Use [the audited edit walkthrough](adoption.md) for `--adoption`,
+consumer-controlled exceptions, independent `--observations`, fault injection
+and offline rollback. Compare the access and policy origins of a note
+editor and its read-only dashboard.
+
 ## Export and update skills
 
 Run `ldl export --list` to inspect the bundled files. Run `ldl export --out review`

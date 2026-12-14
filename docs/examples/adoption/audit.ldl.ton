@@ -1,0 +1,16 @@
+// Synthetic release status for this offline example only.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-draft/1",
+  id = "example/audit", version = "1.0.0", status = "Approved", license = "illustrative-only",
+  tenets = {}, doctrines = {}, decisions = {},
+  policies = {
+    P3 = {
+      requirement = "For every committed user edit record actor, time, record ID, changed fields and revision transition exactly once. Omit note contents.",
+      appliesTo = ["userEdits"], requires = ["auditSystem"],
+      source = "Example audit charter", rationale = "Reviewers need the change history without seeing private notes."
+    }
+  },
+  guidance = { G1 = { recommendation = "Prefer optimistic concurrency.", appliesTo = ["userEdits"] } },
+  guidanceSets = { standard = ["P3", "G1"] }
+}

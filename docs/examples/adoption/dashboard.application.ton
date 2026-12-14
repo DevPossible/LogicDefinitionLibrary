@@ -1,0 +1,73 @@
+// Describe what the reviewer must understand and do. Layout belongs to the host.
+{
+  specVersion = "1.0",
+  format = "ldl-application-draft/1",
+  id = "example/review-dashboard",
+  version = "0.2.0",
+  status = "Draft",
+  license = "illustrative-only",
+  libraries = [{ id = "example/audited-reviews", version = "1.0.0" }],
+  targets = {
+    browser = { roots = [], requires = ["summaryApi"] },
+    server = { roots = ["sales.reviews.summary"], requires = ["identity", "sales.ordersDb"] }
+  },
+  interfaces = {
+    summaryApi = {
+      from = "browser",
+      to = "server",
+      request = "GET /api/reviews/{id}",
+      operation = "sales.reviews.summary",
+      authorization = "Require reviewer role and derive tenant from verified identity before lookup.",
+      results = { "200" = "{status, note}", "401" = "Unauthenticated", "403" = "Forbidden", "404" = "NOT_FOUND" }
+    }
+  },
+  surfaces = [
+    {
+      id = "review",
+      target = "browser",
+      entry = "GET /reviews/{id}",
+      uses = "summaryApi",
+      states = ["loading", "found", "missing", "signIn", "forbidden", "unavailable"],
+      // Give the designer the purpose and relative importance of the information.
+      uxIntent = {
+        actors = ["reviewer"],
+        purpose = "Check the current review's status at a glance and read its latest note in context.",
+        information = [
+          { field = "status", importance = "primary", intent = "Make the decision apparent before the reviewer reads the note." },
+          { field = "note", importance = "supporting", intent = "Keep the note with its review. Distinguish a review with no note from a missing review." }
+        ],
+        actions = [
+          { id = "signIn", state = "signIn", intent = "Offer a way to sign in before accessing the review.", journey = "signedOut" },
+          { id = "retry", state = "unavailable", intent = "Request the same review again without asking for its ID or showing earlier results.", journey = "offline" }
+        ]
+      }
+    }
+  ],
+  journeys = [
+    { id = "open", surface = "review", given = "Reviewer opens Q1", case = "sales.reviews.summary.found", expect = "200, Approved and No note", state = "found" },
+    { id = "absent", surface = "review", given = "Reviewer opens Q2", case = "sales.reviews.summary.missing", expect = "404, Review not found, no note lookup", state = "missing" },
+    { id = "signedOut", surface = "review", given = "No verified session", expect = "401, offer sign in, no database calls", state = "signIn" },
+    { id = "denied", surface = "review", given = "Signed in without reviewer role", expect = "403, access denied, no database calls", state = "forbidden" },
+    { id = "tenant", surface = "review", given = "Q1 exists only in another tenant", expect = "404, Review not found, no note lookup", state = "missing" },
+    { id = "waiting", surface = "review", given = "A request is pending", expect = "Announce loading and clear the previous review", state = "loading" },
+    { id = "offline", surface = "review", given = "The server cannot be reached", expect = "Show unavailable and offer retry without displaying stale data", state = "unavailable",
+     onAction = { id = "retry", expect = "Request the current review again through summaryApi", pending = "waiting", onSuccess = "open" } }
+  ],
+  constraints = [
+    "Only the server binds the tenant-scoped, read-only database access in consumer.ton.",
+    "Expose state changes to assistive technology. All actions must support keyboard operation.",
+    "Do not persist notes in the browser or log note contents."
+  ],
+  coverage = {
+    origin = "Illustrative dashboard design, no legacy execution",
+    specified = ["open", "absent", "signedOut", "denied", "tenant", "waiting", "offline"],
+    verified = [],
+    unresolved = ["Session expiry during a request", "Production identity provider configuration"],
+    excluded = ["Editing notes", "Approval ingestion"]
+  }
+}
+
+// Additional checks for this example, evaluated alongside the LDL profile.
+#! {
+  /surfaces/*/uxIntent/information = array:object(required, minCount(1))
+}

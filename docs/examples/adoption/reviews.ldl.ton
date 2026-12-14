@@ -1,0 +1,152 @@
+// Derived from reviews.ldl.ton for the isolated adoption exercise.
+{
+  specVersion = "1.0",
+  format = "ldl-draft/3",
+  id = "example/audited-reviews",
+  version = "1.0.0",
+  license = "illustrative-only",
+  dependencies = [{ id = "example/checkout", version = "1.0.0", as = "checkout" }],
+  // Resource access still needs a host binding.
+  domain = {
+    name = "sales",
+    definitions = {
+      ordersDb = {
+        kind = "resource",
+        type = "database",
+        phase = "runtime",
+        revision = 1,
+        schemas = {
+          sales = {
+            tables = {
+              Review = { columns = { tenantId = "string", id = "string", revision = "integer", note = "string?", owner = "string" } }
+            },
+            views = {
+              ReviewStatus = {
+                columns = { tenantId = "string", id = "string", status = "string" },
+                providerReads = ["sales.Decision.tenantId", "sales.Decision.id", "sales.Decision.status"]
+              }
+            },
+            procedures = {
+              RecordApproval = {
+                inputs = { tenantId = "string", eventId = "string", id = "string", revision = "integer", saved = "integer", due = "integer" },
+                outputs = { recorded = "boolean" },
+                effects = ["database.read", "database.write"],
+                providerReads = ["sales.Decision.tenantId", "sales.Decision.eventId", "sales.Decision.id", "sales.Decision.revision", "sales.Decision.saved", "sales.Decision.due"],
+                providerInserts = ["sales.Decision.tenantId", "sales.Decision.eventId", "sales.Decision.id", "sales.Decision.revision", "sales.Decision.saved", "sales.Decision.due", "sales.Decision.status"]
+              }
+            }
+          }
+        }
+      },
+      auditSystem = {
+        kind = "resource", type = "audit", revision = 1, phase = "runtime",
+        operations = { append = { effects = ["audit.append"] } }
+      },
+      reviews = {
+        kind = "module",
+        resources = { db = "ordersDb", audit = "auditSystem" },
+        requires = [],
+        definitions = {
+          label = {
+            kind = "function", operation = "label(id) -> string", calls = [], access = [],
+            rules = { L1 = "Prefix the supplied ID with Review and one space." },
+            cases = [{ id = "label", scenario = "Format a review ID without a database", rule = "L1", args = ["Q1"], result = "Review Q1" }]
+          },
+          note = {
+            kind = "function", operation = "note(id) -> string? | NOT_FOUND", calls = [],
+            access = [
+              { resource = "db", schema = "sales", table = "Review", action = "select", columns = ["tenantId", "id", "note"], scope = "currentTenant" }
+            ],
+            rules = { N1 = "Return the note for this tenant and ID. Return NOT_FOUND for no match." },
+            cases = [{ id = "empty", scenario = "Distinguish a null note from a missing review", rule = "N1", args = ["Q1"], row = { note = null }, result = null }]
+          },
+          status = {
+            kind = "function", operation = "status(id) -> string | NOT_FOUND", calls = [],
+            access = [
+              { resource = "db", schema = "sales", view = "ReviewStatus", action = "select", columns = ["tenantId", "id", "status"], scope = "currentTenant" }
+            ],
+            rules = { S1 = "Read this tenant's status by ID. Return NOT_FOUND for no match." },
+            cases = [{ id = "approved", scenario = "Read the status of an approved review", rule = "S1", args = ["Q1"], row = { status = "Approved" }, result = "Approved" }]
+          },
+          summary = {
+            kind = "process", operation = "summary(id) -> {status, note} | NOT_FOUND",
+            calls = ["status", "note"], access = [],
+            rules = { R1 = "Combine the status and note for one ID. Stop on the first missing row." },
+            cases = [
+              { id = "found", scenario = "Show the approved status even when the note is null", rule = "R1", args = ["Q1"], replies = ["Approved", null], result = { status = "Approved", note = null } },
+              { id = "missing", scenario = "Skip the note lookup when the review is missing", rule = "R1", args = ["Q2"], replies = ["NOT_FOUND"], error = "NOT_FOUND" }
+            ]
+          },
+          editNote = {
+            kind = "function", operation = "editNote(id, expectedRevision, note, requestId) -> integer | STALE | AUDIT_UNAVAILABLE",
+            calls = [], actions = ["userEdits"],
+            access = [
+              { resource = "db", schema = "sales", table = "Review", action = "select", columns = ["tenantId", "id", "revision"], scope = "currentTenant" },
+              { resource = "db", schema = "sales", table = "Review", action = "update", columns = ["note", "revision"], scope = "currentTenant" },
+              { resource = "audit", operation = "append", scope = "currentTenant" }
+            ],
+            rules = {
+              E1 = "Update a matching tenant and revision only. Return STALE without changing the record or writing an audit entry on mismatch.",
+              E2 = "Commit the new revision and the redacted audit entry together. Fail closed on audit outage. Replay identical requests once per tenant and request ID."
+            },
+            cases = [
+              {
+                id = "saved", rule = "E1", scenario = "Commit one change with its audit record",
+                args = ["Q1", 2, "private note", "C1"],
+                given = { revision = 2, actor = "reviewer", at = "2026-01-01T00:00:00Z", auditAvailable = true, attempts = 1 },
+                expect = {
+                  result = 3, revision = 3, changed = true, records = 1,
+                  audit = [{ actor = "reviewer", at = "2026-01-01T00:00:00Z", record = "Q1", fields = ["note"], beforeRevision = 2, afterRevision = 3 }]
+                }
+              },
+              {
+                id = "stale", rule = "E1", scenario = "Reject an outdated revision",
+                args = ["Q1", 1, "private note", "C1"],
+                given = { revision = 2, actor = "reviewer", at = "2026-01-01T00:00:00Z", auditAvailable = true, attempts = 1 },
+                expect = {
+                  error = "STALE", revision = 2, changed = false, records = 1,
+                  audit = []
+                }
+              },
+              {
+                id = "retry", rule = "E2", scenario = "Return the previous result for a replay",
+                args = ["Q1", 2, "private note", "C1"],
+                given = { revision = 2, actor = "reviewer", at = "2026-01-01T00:00:00Z", auditAvailable = true, attempts = 2 },
+                expect = {
+                  result = 3, revision = 3, changed = true, records = 1,
+                  audit = [{ actor = "reviewer", at = "2026-01-01T00:00:00Z", record = "Q1", fields = ["note"], beforeRevision = 2, afterRevision = 3 }]
+                }
+              },
+              {
+                id = "unavailable", rule = "E2", scenario = "Leave the note unchanged if the audit service is unavailable",
+                args = ["Q1", 2, "private note", "C1"],
+                given = { revision = 2, actor = "reviewer", at = "2026-01-01T00:00:00Z", auditAvailable = false, attempts = 1 },
+                expect = {
+                  error = "AUDIT_UNAVAILABLE", revision = 2, changed = false, records = 1,
+                  audit = []
+                }
+              }
+            ]
+          },
+          recordApproval = {
+            kind = "function", operation = "recordApproval(event) -> boolean | EVENT_CONFLICT", calls = [],
+            consumes = ["checkout.QuoteApproved"],
+            access = [
+              { resource = "db", schema = "sales", procedure = "RecordApproval", action = "execute", inputs = ["tenantId", "eventId", "id", "revision", "saved", "due"], outputs = ["recorded"], scope = "currentTenant" }
+            ],
+            rules = { D1 = "Bind the trusted tenant, envelope eventId, payload instanceId as id, revision, quote.saved and quote.due. Record once per tenant and eventId. Return false on identical procedure input and EVENT_CONFLICT on changed input for that key." },
+            cases = [
+              { id = "repeat", scenario = "Record a repeated approval once", rule = "D1", eventId = "E1", payload = { instanceId = "Q1", revision = 2, quote = { saved = 1, due = 0 } }, deliveries = 2, results = [true, false] },
+              { id = "changed", scenario = "Reject a changed payload under an existing event ID", rule = "D1", after = "repeat", eventId = "E1", payload = { instanceId = "Q1", revision = 2, quote = { saved = 2, due = 0 } }, error = "EVENT_CONFLICT" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+
+// Additional checks for this example, evaluated alongside the LDL profile.
+#! {
+  /domain/definitions/reviews/definitions = object(required)
+}

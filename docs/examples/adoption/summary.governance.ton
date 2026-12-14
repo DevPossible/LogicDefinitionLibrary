@@ -1,0 +1,28 @@
+// The consumer declares scope and coverage. The runner must supply observations.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-consumer-draft/1",
+  target = "sales.reviews.summary",
+  sources = [
+    { id = "example/retention", version = "1.0.0", path = "retention.ldl.ton", sha256 = "d7f0ed9370254d953d71f7d41a4a9aa458ec37907b4bee35ddc16922f1e5ad83" }
+  ],
+  scopes = [
+    { kind = "organization", id = "example", sets = ["example/retention@1.0.0#standard"] },
+    { kind = "application", id = "example/review-dashboard", sets = [] },
+    { kind = "library", id = "example/audited-reviews", sets = [] },
+    { kind = "domain", id = "sales", sets = [] },
+    { kind = "module", id = "reviews", sets = [] },
+    { kind = "definition", id = "sales.reviews.summary", sets = [] }
+  ],
+  labels = [], excluded = [], resources = [],
+  evidence = [
+    { policy = "example/retention@1.0.0#P1", case = "sales.reviews.status.approved", status = "declared" },
+    { policy = "example/retention@1.0.0#P2", case = "sales.reviews.status.approved", status = "declared" },
+    { policy = "example/retention@1.0.0#P1", case = "sales.reviews.note.empty", status = "declared" },
+    { policy = "example/retention@1.0.0#P2", case = "sales.reviews.note.empty", status = "declared" },
+    { policy = "example/retention@1.0.0#P1", case = "sales.reviews.summary.found", status = "declared" },
+    { policy = "example/retention@1.0.0#P2", case = "sales.reviews.summary.found", status = "declared" },
+    { policy = "example/retention@1.0.0#P1", case = "sales.reviews.summary.missing", status = "declared" },
+    { policy = "example/retention@1.0.0#P2", case = "sales.reviews.summary.missing", status = "declared" }
+  ]
+}

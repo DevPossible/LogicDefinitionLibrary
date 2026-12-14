@@ -24,6 +24,7 @@
   /decisions/*/supersedes = string(nonEmpty),
   /policies = object(required),
   /policies/*/source = string(nonEmpty),
+  /policies/*/reviewQuestion = string(nonEmpty),
   /policies/*/rationale = string(nonEmpty),
   /policies/*/links = array:string(unique),
   /policies/*/requirement = string(required, nonEmpty),

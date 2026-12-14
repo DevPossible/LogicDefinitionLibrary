@@ -128,6 +128,8 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	format, _ := doc.Root.Properties["format"].(string)
 	var profile string
 	switch format {
+	case "ldl-adoption-draft/1":
+		profile = "adoption"
 	case "ldl-bundle-draft/1":
 		if input != documentInput {
 			return nil, fmt.Errorf("nested bundles are unsupported")
@@ -204,6 +206,8 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	// Reading or explaining governance must check the same local references.
 	if out == nil {
 		switch profile {
+		case "adoption":
+			out = &adoptionRequest{}
 		case "bundle":
 			out = &bundle{}
 		case "changes":

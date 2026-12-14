@@ -65,6 +65,15 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 	}
 	switch opt.kind {
 	case "policy":
+		single("review-question", "reviewQuestion")
+		if opt.action == "update" {
+			f.BoolFunc("clear-review-question", "clear a resolved question", func(v string) error {
+				if v != "true" {
+					return fmt.Errorf("omit the flag to keep the question")
+				}
+				return assign("reviewQuestion", nil)
+			})
+		}
 		single("requirement", "requirement")
 		multi("applies-to", "appliesTo")
 		for _, key := range []string{"requires", "forbids", "decisions"} {

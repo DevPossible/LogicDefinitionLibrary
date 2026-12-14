@@ -1,0 +1,21 @@
+// Both roots are authorized in the training host. The consumer selects just one.
+{
+  specVersion = "1.0",
+  format = "ldl-bindings-draft/1",
+  target = "review-demo",
+  roots = ["sales.reviews.editNote", "sales.reviews.summary"],
+  bindings = {
+    "sales.ordersDb" = {
+      revision = 1, denyEffects = ["database.delete"],
+      allow = [
+        { schema = "sales", table = "Review", action = "select", columns = ["tenantId", "id", "note", "revision"], scope = "currentTenant" },
+        { schema = "sales", view = "ReviewStatus", action = "select", columns = ["tenantId", "id", "status"], scope = "currentTenant" },
+        { schema = "sales", table = "Review", action = "update", columns = ["note", "revision"], scope = "currentTenant" }
+      ]
+    },
+    "sales.auditSystem" = {
+      revision = 1, denyEffects = ["audit.delete"],
+      allow = [{ operation = "append", scope = "currentTenant" }]
+    }
+  }
+}

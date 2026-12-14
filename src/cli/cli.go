@@ -39,6 +39,9 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl validate|plan [--manifest ldl.ton]
   ldl plan|validate|resolve|translate|check|verify --bundle FILE [--manifest NAME]
   ldl validate|plan --governance FILE [--exceptions FILE]
+  ldl plan|validate|resolve|translate --adoption FILE [--exceptions FILE]
+  ldl explain TARGET --adoption FILE [--exceptions FILE]
+  ldl verify|check --adoption FILE --out DIR --observations FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
   ldl explain SET --governance FILE [--scope LABEL]
   ldl resolve|translate [--manifest ldl.ton] [--out generated]
@@ -171,6 +174,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	flags.SetOutput(io.Discard)
 	var manifest, out, workflow, agent, query string
 	var bundlePath string
+	var adoption, observed string
 	var governanceFile, scope, exceptions string
 	var list, check, skills, apply bool
 	params := args[1:]
@@ -190,7 +194,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		}
 		return recoverCommand(stdout, root, params)
 	case "rename-workspace":
-		return renameWorkspaceCommand(stdout,params)
+		return renameWorkspaceCommand(stdout, params)
 	case "bundle", "unbundle":
 		return bundleCommand(stdout, cmd, params)
 	case "merge":
@@ -213,6 +217,8 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.StringVar(&agent, "agent", "", "project agent")
 	case "explain":
+		flags.StringVar(&adoption, "adoption", "", "pinned domain selection")
+		flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
 		flags.StringVar(&manifest, "manifest", "", "local manifest")
 		flags.StringVar(&governanceFile, "governance", "", "local governance library")
 		flags.StringVar(&scope, "scope", "", "filter by applicability label")
@@ -229,16 +235,18 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	case "version", "--version":
 		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
+		flags.StringVar(&adoption, "adoption", "", "pinned domain selection")
+		flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
 		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
 		flags.StringVar(&bundlePath, "bundle", "", "resolve inside this portable bundle")
 		if cmd == "plan" || cmd == "validate" {
 			flags.StringVar(&governanceFile, "governance", "", "consumer governance file")
-			flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
 		}
 		if cmd != "plan" && cmd != "validate" {
 			flags.StringVar(&out, "out", "generated", "translation directory")
 		}
 		if cmd == "check" || cmd == "verify" {
+			flags.StringVar(&observed, "observations", "", "independent case observations")
 			flags.Bool("locked", true, "always use the existing lock")
 			flags.Bool("offline", true, "always offline")
 		}
@@ -255,6 +263,22 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		query = flags.Arg(0)
 	} else if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
+	}
+	selected := map[string]bool{}
+	flags.Visit(func(f *flag.Flag) { selected[f.Name] = true })
+	if selected["adoption"] {
+		if adoption == "" || selected["manifest"] || selected["bundle"] || selected["governance"] || selected["scope"] || selected["exceptions"] && exceptions == "" {
+			return fmt.Errorf("use --adoption FILE with its own pinned inputs")
+		}
+		for _, key := range []string{"offline", "locked"} {
+			if selected[key] && flags.Lookup(key).Value.String() != "true" {
+				return fmt.Errorf("--%s cannot be disabled", key)
+			}
+		}
+		return adoptionCommand(stdout, cmd, adoption, query, exceptions, out, observed)
+	}
+	if selected["observations"] || selected["exceptions"] && cmd != "plan" && cmd != "validate" {
+		return fmt.Errorf("expected --adoption FILE")
 	}
 	if cmd == "explain" {
 		if query == "" {
@@ -274,8 +298,6 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		}
 	}
 	if cmd == "plan" || cmd == "validate" {
-		selected := map[string]bool{}
-		flags.Visit(func(f *flag.Flag) { selected[f.Name] = true })
 		if selected["governance"] || selected["exceptions"] {
 			if selected["manifest"] || bundlePath != "" || governanceFile == "" || selected["exceptions"] && exceptions == "" {
 				return fmt.Errorf("use --governance FILE [--exceptions FILE] without --manifest")

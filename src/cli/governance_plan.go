@@ -130,6 +130,10 @@ func (r governanceRequest) libraries(path string) (map[string]governance, error)
 		return nil, err
 	}
 	defer root.Close()
+	return r.loadLibraries(root)
+}
+
+func (r governanceRequest) loadLibraries(root sourceReader) (map[string]governance, error) {
 	used := map[string]string{}
 	libs := map[string]governance{}
 	if g := r.local; g != nil {
@@ -228,7 +232,7 @@ func (p *governancePlan) collect(r governanceRequest, libs map[string]governance
 	return nil
 }
 
-func (p *governancePlan) review(path string) error {
+func (p *governancePlan) review(path, manifestHash string) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -237,7 +241,7 @@ func (p *governancePlan) review(path string) error {
 	if err := decode(data, &review); err != nil {
 		return err
 	}
-	if review.Format != "ldl-governance-exceptions-draft/1" || review.ManifestSHA256 != p.ManifestSHA256 || review.Target != p.Target {
+	if review.Format != "ldl-governance-exceptions-draft/1" || review.ManifestSHA256 != manifestHash || review.Target != p.Target {
 		return fmt.Errorf("exception review does not match consumer hash and target")
 	}
 	p.ExceptionsSHA256 = digest(data)
@@ -251,7 +255,7 @@ func (p *governancePlan) review(path string) error {
 	return nil
 }
 
-func (p *governancePlan) assess(r governanceRequest) error {
+func (p *governancePlan) assess(r governanceRequest, pending bool) error {
 	seen := map[[2]string]bool{}
 	for _, e := range r.Evidence {
 		item := p.Policies[e.Policy]
@@ -269,10 +273,16 @@ func (p *governancePlan) assess(r governanceRequest) error {
 		if item.Exception != nil {
 			continue
 		}
+		if item.ReviewQuestion != "" {
+			p.Blockers = append(p.Blockers, id+": unresolved review question: "+item.ReviewQuestion)
+		}
 		if len(item.Evidence) == 0 {
 			p.Blockers = append(p.Blockers, id+": missing evidence")
 		}
 		for _, e := range item.Evidence {
+			if pending && e.Status == "declared" {
+				continue
+			}
 			if e.Result != "pass" {
 				p.Blockers = append(p.Blockers, strings.TrimSpace(fmt.Sprintf("%s: case %s %s %s", id, e.Case, e.Status, e.Result)))
 			}
@@ -291,7 +301,13 @@ func (p *governancePlan) assess(r governanceRequest) error {
 		}
 		for _, resource := range item.Forbids {
 			if needs := required[resource]; len(needs) > 0 {
-				p.Blockers = append(p.Blockers, fmt.Sprintf("%s forbids %s required by %s", id, resource, strings.Join(needs, ", ")))
+				conflict := fmt.Sprintf("%s forbids %s required by %s", id, resource, strings.Join(needs, ", "))
+				for _, policyID := range append([]string{id}, needs...) {
+					for _, o := range p.Policies[policyID].Origins {
+						conflict += fmt.Sprintf(" [%s via %s %s, %s]", policyID, o.Kind, o.ID, o.Set)
+					}
+				}
+				p.Blockers = append(p.Blockers, conflict)
 			} else if slices.Contains(r.Resources, resource) {
 				p.Blockers = append(p.Blockers, id+": forbidden resource "+resource)
 			}
@@ -319,11 +335,11 @@ func planGovernance(out io.Writer, path, exceptions string, validate bool) error
 		return err
 	}
 	if exceptions != "" {
-		if err := p.review(exceptions); err != nil {
+		if err := p.review(exceptions, p.ManifestSHA256); err != nil {
 			return err
 		}
 	}
-	if err := p.assess(r); err != nil {
+	if err := p.assess(r, false); err != nil {
 		return err
 	}
 	if validate {

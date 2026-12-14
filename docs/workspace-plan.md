@@ -67,11 +67,14 @@ sample applications. They do not establish doctrines for this project.
 
 ## 1. Reusable governance
 
-**In progress.** The [standalone governance reader and scoped report](cli.md#inspect-a-governance-set)
+The [standalone governance reader and scoped report](cli.md#inspect-a-governance-set)
 exercise the [draft profile](ton.md#governance-records). The
 [consumer plan](cli.md#review-inherited-obligations) checks explicit scope
 assignments, resource conflicts, reviewed exceptions and declared evidence.
-Automatic discovery from application operations and independent proof remain open.
+The [adoption rehearsal](adoption.md) derives applicability from selected
+operations and verifies observations from a separate JavaScript runner.
+These examples use a synthetic consumer and reviewer. Product decisions
+about confidentiality, retention and audit behavior remain open.
 
 Extend [definitions](definitions.md), [behavioral contracts](behavioral-contracts.md),
 the [profile schemas](../src/cli/schemas/) and [TON reader](../src/cli/ton.go).
@@ -86,23 +89,23 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
 | Decision | Context, alternatives, rationale and consequences | Why this product adopted logical deletion |
 | Guidance set | Reusable collection of references | Corporate data protection |
 
-- [ ] Draft a versioned governance profile, references on applicable profiles,
+- [x] Draft a versioned governance profile, references on applicable profiles,
   and fixtures for inline and standalone records. Preserve IDs, status, source,
   rationale, links and supersession history. Reject duplicate IDs, dangling
   references and cycles. Require a successor to change an accepted decision.
-- [ ] Publish a sample set with an exact ID, version and reviewed source digest.
+- [x] Publish a sample set with an exact ID, version and reviewed source digest.
   Resolve local pins offline. Test a shared dependency reached twice, mismatched
   hashes, conflicting versions and a missing library. Keep all incoming paths.
-- [ ] Compute applicability from explicit scope and declared actions, surfaces
+- [x] Compute applicability from explicit scope and declared actions, surfaces
   and resources. Cover organization, application, library, domain, module and
   definition. Show inherited and direct reasons. Permit stricter constraints.
   Report incompatible requirements with both origins. Keep advice advisory.
-- [ ] Define the exception authority with the consumer. Require an explicit,
+- [x] Define the exception authority with the consumer. Require an explicit,
   reviewed exception naming the policy, scope, reason and approving authority.
   Test that a publisher cannot waive consumer policy or grant tool permissions.
   Unknown mandatory applicability blocks adoption pending review. Flag ambiguous
   prose for people to resolve.
-- [ ] Link obligations to resources, cases and observations. Distinguish
+- [x] Link obligations to resources, cases and observations. Distinguish
   missing evidence, declared coverage, executed results and manual review.
   Prove that a passing schema check alone cannot satisfy an audit obligation.
 
@@ -294,18 +297,21 @@ ldl mcp --workspace enterprise.workspace.ton
 
 ## 7. Adoption, evidence and rollback
 
-- [ ] Extend [resolution](../src/cli/graph.go), [explanations](../src/cli/explain.go)
+Run [the upgrade rehearsal](../scripts/Test-Adoption.ps1) with a compiled CLI.
+The [guide](adoption.md) explains the evidence, permissions and draft formats.
+
+- [x] Extend [resolution](../src/cli/graph.go), [explanations](../src/cli/explain.go)
   and [translation](../src/cli/cli.go) to carry applicable policy IDs, origins,
   pins, exceptions, required resources and cases per target. Keep unconditional
   obligations. Exclude unrelated writers and their bindings. Update lock and
   fingerprint formats deliberately and test old inputs and unsupported versions.
-- [ ] Use a new draft derived from [reviews](examples/reviews.ldl.ton) for
+- [x] Use a new draft derived from [reviews](examples/reviews.ldl.ton) for
   `sales.reviews.editNote`. Declare a user edit, bind a fake audit system
   and add successful, stale, retry and outage cases. Implement the required
   domain selection and effect checks in Go using the [PowerShell selection
-  pilot](selection.md) as a comparison. The current Go resolver handles pure
-  functions only. Prove `summary` alone needs no edit-specific audit binding.
-- [ ] Trace each selected obligation through the Resolved LDL, lock,
+  pilot](selection.md) as a comparison. Keep pure function selection independent.
+  Prove `summary` alone needs no edit-specific audit binding.
+- [x] Trace each selected obligation through the Resolved LDL, lock,
   implementation brief, Gherkin and independent observations. Remove the audit
   call in a faulty adapter and require a failing check. Show missing evidence
   when the runner did not execute. Keep policy prose as data.
@@ -315,7 +321,7 @@ ldl mcp --workspace enterprise.workspace.ton
   application migration. Update [consume](../skills/ldl-consume/SKILL.md) to
   inspect impact, preview edits and verify obligations. Exercise each workflow
   with and without MCP. Preserve locally customized skills during upgrade.
-- [ ] Upgrade one governance library in a disposable consumer. Explain affected
+- [x] Upgrade one governance library in a disposable consumer. Explain affected
   operations and show unchanged unrelated targets. Detect a tampered source,
   roll back the reviewed sources, pins, lock and outputs together and rerun
   offline verification. Recheck the [.NET and JavaScript experiment](portability.md)

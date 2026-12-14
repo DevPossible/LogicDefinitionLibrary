@@ -92,6 +92,11 @@ try {
   ldl(['verify', ...manifest, '--locked', '--offline']);
   appendFileSync(join(cwd, 'generated/cases.feature'), '# drift\n');
   ldl(['check', ...manifest], 1);
+  const adoption = ['--adoption', resolve('docs/examples/adoption/edit.ton'), '--out', 'review'];
+  ldl(['translate', ...adoption]);
+  ldl(['verify', ...adoption], 1);
+  run(process.execPath, [resolve('scripts/observe-reviews.mjs'), 'review/resolved.json', 'observed.json']);
+  assert.match(ldl(['verify', ...adoption, '--observations', 'observed.json', '--locked', '--offline']), /3 policies, 4 cases/);
   console.log('Verified @devpossible/ldl', version, process.platform, process.arch);
 } finally {
   rmSync(cwd, { recursive: true, force: true });

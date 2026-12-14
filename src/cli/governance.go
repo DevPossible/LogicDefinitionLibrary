@@ -44,11 +44,12 @@ type decision struct {
 
 type policy struct {
 	provenance
-	Requirement string   `json:"requirement"`
-	AppliesTo   []string `json:"appliesTo"`
-	Requires    []string `json:"requires,omitempty"`
-	Forbids     []string `json:"forbids,omitempty"`
-	Decisions   []string `json:"decisions,omitempty"`
+	ReviewQuestion string   `json:"reviewQuestion,omitempty"`
+	Requirement    string   `json:"requirement"`
+	AppliesTo      []string `json:"appliesTo"`
+	Requires       []string `json:"requires,omitempty"`
+	Forbids        []string `json:"forbids,omitempty"`
+	Decisions      []string `json:"decisions,omitempty"`
 }
 
 type advice struct {

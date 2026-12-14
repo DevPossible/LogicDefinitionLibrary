@@ -140,6 +140,13 @@ time. It cannot establish who authorized a decision or compare revision history.
 
 ## Consumer governance
 
+An [adoption manifest](examples/adoption/edit.ton) uses
+`ldl-adoption-draft/1` and pins the domain library, consumer assignments,
+bindings and optionally an application. The [walkthrough](adoption.md)
+describes label inference, the exception review hash and the generated
+lock, fingerprint and observation formats. Use `reviewQuestion` on a
+policy to flag unresolved prose for its owner.
+
 The [review example](examples/reviews.governance.ton) describes one target.
 Pin each local library in `sources` by ID, version, relative path and SHA-256.
 An optional `inline` library uses the same schema and is covered by the

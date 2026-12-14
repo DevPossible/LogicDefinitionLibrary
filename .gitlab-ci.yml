@@ -82,6 +82,7 @@ portability:
   script:
     - chmod +x .build/native/ldl-linux-amd64
     - pwsh -NoProfile -File scripts/Test-Portability.ps1 -Cli .build/native/ldl-linux-amd64
+    - pwsh -NoProfile -File scripts/Test-Adoption.ps1 -Cli .build/native/ldl-linux-amd64
 
 package:
   image: node:24-bookworm

@@ -50,6 +50,7 @@ try {
             $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
             if ('ldl_reissue_keys' -notin $reply.result.tools.name) { throw 'Tool missing.' }
             $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ldl_get","arguments":{"file":"round.ldl.ton","kind":"case","id":"tie"}}}'
+            if ($reply.result.isError) { throw "$mode scope lookup failed. $($reply.result.content[0].text)" }
             $page = $reply.result.content[0].text | ConvertFrom-Json
             if ($page.total -ne 1 -or $page.items[0].path -ne $file) { throw "Incorrect $mode scope." }
             if ($mode -eq 'files' -and $details.files.Count -ne 2) { throw 'Explicit membership changed.' }
