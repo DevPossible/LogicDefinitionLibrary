@@ -24,7 +24,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl read FILE
   ldl add|update|remove FILE KIND ID [property flags] [--dry-run] [--if-sha256 HASH]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
-  ldl mcp --file FILE
+  ldl mcp --file FILE [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
   ldl validate|plan --governance FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
@@ -42,6 +42,8 @@ Only version --check and update --check contact GitHub for the latest release.
 explain shows the source pin and paths from selected roots to a dependency.
 explain --governance prints the selected policies and recommendations as JSON.
 read checks a TON document against its profile and prints JSON for adapters.
+mcp serves local HTTP in the foreground. --background prints details and exits.
+Use --stdio for an agent-managed process with details on stderr.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.

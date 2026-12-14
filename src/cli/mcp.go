@@ -4,9 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"io"
-	"os"
 )
 
 type rpcRequest struct {
@@ -71,60 +69,61 @@ func callKeyTool(path string, params json.RawMessage) (any, *rpcError) {
 	return map[string]any{"isError": err != nil, "content": []map[string]string{{"type": "text", "text": message}}}, nil
 }
 
-func serveMCP(in io.Reader, out io.Writer, args []string, version string) error {
-	if len(args) != 2 || args[0] != "--file" {
-		return fmt.Errorf("usage: ldl mcp --file FILE")
-	}
-	path := args[1]
-	info, err := os.Lstat(path)
-	if err != nil {
-		return err
-	}
-	if !info.Mode().IsRegular() {
-		return fmt.Errorf("expected regular draft file")
-	}
-	scanner := bufio.NewScanner(in)
-	scanner.Buffer(nil, 1<<20)
-	encoder := json.NewEncoder(out)
-	initialized, ready := false, false
-	for scanner.Scan() {
-		var req rpcRequest
-		res := rpcResponse{JSONRPC: "2.0"}
-		line := scanner.Bytes()
-		switch {
-		case !json.Valid(line):
-			res.Error = &rpcError{-32700, "parse error"}
-		case json.Unmarshal(line, &req) != nil || req.JSONRPC != "2.0" || req.Method == "":
-			res.Error = &rpcError{-32600, "invalid request"}
-		case len(req.ID) == 0:
-			if initialized && req.Method == "notifications/initialized" {
-				ready = true
-			}
-			continue
-		case req.Method == "initialize" && !initialized:
-			var init struct {
-				ProtocolVersion string `json:"protocolVersion"`
-			}
-			if json.Unmarshal(req.Params, &init) != nil || init.ProtocolVersion == "" {
-				res.Error = &rpcError{-32602, "expected protocolVersion"}
-				break
-			}
-			initialized = true
-			res.Result = map[string]any{"protocolVersion": "2025-06-18", "serverInfo": map[string]string{"name": "ldl", "version": version}, "capabilities": map[string]any{"tools": map[string]bool{"listChanged": false}}}
-		case req.Method == "ping":
-			res.Result = struct{}{}
-		case !ready:
-			res.Error = &rpcError{-32600, "initialize the server first"}
-		case req.Method == "tools/list":
-			res.Result = map[string]any{"tools": []any{keyTool()}}
-		case req.Method == "tools/call":
-			res.Result, res.Error = callKeyTool(path, req.Params)
-		default:
-			res.Error = &rpcError{-32601, "method not found"}
+const mcpVersion = "2025-06-18"
+const maxRPCBytes = 1 << 20
+
+type mcpSession struct {
+	initialized, ready bool
+}
+
+func (s *mcpSession) respond(line []byte, path, version string) *rpcResponse {
+	var req rpcRequest
+	res := rpcResponse{JSONRPC: "2.0"}
+	switch {
+	case !json.Valid(line):
+		res.Error = &rpcError{-32700, "parse error"}
+	case json.Unmarshal(line, &req) != nil || req.JSONRPC != "2.0" || req.Method == "":
+		res.Error = &rpcError{-32600, "invalid request"}
+	case len(req.ID) == 0:
+		if s.initialized && req.Method == "notifications/initialized" {
+			s.ready = true
 		}
-		res.ID = req.ID
-		if err := encoder.Encode(res); err != nil {
-			return err
+		return nil
+	case req.Method == "initialize" && !s.initialized:
+		var init struct {
+			ProtocolVersion string `json:"protocolVersion"`
+		}
+		if json.Unmarshal(req.Params, &init) != nil || init.ProtocolVersion == "" {
+			res.Error = &rpcError{-32602, "expected protocolVersion"}
+			break
+		}
+		s.initialized = true
+		res.Result = map[string]any{"protocolVersion": mcpVersion, "serverInfo": map[string]string{"name": "ldl", "version": version}, "capabilities": map[string]any{"tools": map[string]bool{"listChanged": false}}}
+	case req.Method == "ping":
+		res.Result = struct{}{}
+	case !s.ready:
+		res.Error = &rpcError{-32600, "initialize the server first"}
+	case req.Method == "tools/list":
+		res.Result = map[string]any{"tools": []any{keyTool()}}
+	case req.Method == "tools/call":
+		res.Result, res.Error = callKeyTool(path, req.Params)
+	default:
+		res.Error = &rpcError{-32601, "method not found"}
+	}
+	res.ID = req.ID
+	return &res
+}
+
+func serveStdio(in io.Reader, out io.Writer, path, version string) error {
+	scanner := bufio.NewScanner(in)
+	scanner.Buffer(nil, maxRPCBytes)
+	encoder := json.NewEncoder(out)
+	var session mcpSession
+	for scanner.Scan() {
+		if res := session.respond(scanner.Bytes(), path, version); res != nil {
+			if err := encoder.Encode(res); err != nil {
+				return err
+			}
 		}
 	}
 	return scanner.Err()

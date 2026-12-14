@@ -103,7 +103,29 @@ Use version control to recover an earlier revision.
 
 ## MCP
 
-The host can start `ldl mcp --file FILE` over standard input and output.
+Run `ldl mcp --file FILE` to serve the draft in the foreground until
+Ctrl+C or an authenticated stop request. Add `--background` to start a
+separate process and return once the listener is ready. Both print one
+JSON record with the server PID, absolute file, transport, protocol version,
+loopback URL, token file and stop URL. Use the printed server PID, which
+differs from the launcher PID in background mode.
+
+```powershell
+$server = ldl mcp --file $file --background | ConvertFrom-Json
+$server
+$headers = @{ Authorization = 'Bearer ' + [IO.File]::ReadAllText($server.tokenFile) }
+# Configure the client's Streamable HTTP transport with $server.url and $headers.
+# When the session ends, stop this server.
+Invoke-RestMethod -Method Post -Uri $server.stopUrl -Headers $headers
+```
+
+The server accepts authenticated requests on a random IPv4 loopback port.
+Keep the token private. Normal shutdown removes it from the user cache.
+The [HTTP transport](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)
+uses stateless JSON responses. For an agent host that owns the process,
+use `ldl mcp --file FILE --stdio`. It prints startup details on stderr,
+reserves stdout for the protocol and exits on EOF.
+
 Follow the [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
 and call the [tool](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 `ldl_reissue_keys` with no arguments for the same JSON preview. Pass

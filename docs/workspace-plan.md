@@ -244,13 +244,18 @@ Follow [decision 0004](decisions/0004-resolution.md) and the
   applied bytes with the CLI preview in the [executable test](../tests/e2e/KeyEditing.Tests.ps1).
   Broader session support remains below.
 
-Ship `ldl mcp` inside the [Go executable](../main.go). The agent host starts a
-local process over standard input and output and owns its lifetime. Keep files
-authoritative between sessions. No persistent daemon, database or network
-listener is needed for this workflow.
+- [x] Keep standalone launches in the foreground unless `--background`
+  starts an independent process. Print [connection details](editing.md#mcp)
+  in both modes. Test startup, loopback access, shutdown and cleanup.
+  Keep `--stdio` available for agent-managed sessions.
+
+Ship `ldl mcp` inside the [Go executable](../main.go). Keep files
+authoritative between sessions. The first three commands work today.
 
 ```powershell
 ldl mcp --file sales.ldl.ton
+ldl mcp --file sales.ldl.ton --background
+ldl mcp --file sales.ldl.ton --stdio
 ldl mcp --file customers.ldl.ton --file orders.ldl.ton
 ldl mcp --folder ./definitions
 ldl mcp --folder ./definitions --recursive

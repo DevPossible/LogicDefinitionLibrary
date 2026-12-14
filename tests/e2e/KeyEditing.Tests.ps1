@@ -26,7 +26,7 @@ try {
         } }
     )
     $messages = $requests | ForEach-Object { ConvertTo-Json -InputObject $_ -Depth 8 -Compress }
-    $responses = @($messages | & $exe @prefix mcp --file $file)
+    $responses = @($messages | & $exe @prefix mcp --file $file --stdio)
     if ($LASTEXITCODE -or $responses.Count -ne 2) { throw 'Unexpected MCP transcript.' }
     $reply = $responses[1] | ConvertFrom-Json
     if ($reply.error -or $reply.result.isError -or $reply.id -ne 2) { throw 'MCP reissue failed.' }

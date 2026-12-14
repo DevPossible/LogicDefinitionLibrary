@@ -25,7 +25,7 @@ func TestMCPReissue(t *testing.T) {
 {"jsonrpc":"2.0","id":9,"method":"ping"}
 `, digest(before), digest(before))
 	var out bytes.Buffer
-	if err := runCLI([]string{"mcp", "--file", path}, strings.NewReader(input), &out, nil, "test"); err != nil {
+	if err := runCLI([]string{"mcp", "--file", path, "--stdio"}, strings.NewReader(input), &out, nil, "test"); err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
