@@ -12,8 +12,8 @@ import (
 func TestMergeDomain(t *testing.T) {
 	for _, keyed := range []bool{false, true} {
 		dir := fixture(t)
-		a, b := filepath.Join(dir, "discount.ldl.ton"), filepath.Join(dir, "round.ldl.ton")
-		dest := filepath.Join(dir, "pricing.ldl.ton")
+		a, b := filepath.Join(dir, "discount.ldl"), filepath.Join(dir, "round.ldl")
+		dest := filepath.Join(dir, "pricing.ldl")
 		if keyed {
 			run(t, "", "add", a, "case", "probe", "--source-key", "DP1", "--arg-number", "1", "--arg-number", "50", "--result-number", "1")
 			issue(t, b)
@@ -59,13 +59,13 @@ func TestMergeDomain(t *testing.T) {
 
 func TestMergeRulesAndCollisions(t *testing.T) {
 	dir := fixture(t)
-	a, b := filepath.Join(dir, "round.ldl.ton"), filepath.Join(dir, "more.ldl.ton")
+	a, b := filepath.Join(dir, "round.ldl"), filepath.Join(dir, "more.ldl")
 	other := strings.NewReplacer("example/round", "example/more", "R1", "R3", "R2", "R4", "id = \"below\"", "id = \"small\"", "id = \"tie\"", "id = \"half\"", "id = \"above\"", "id = \"large\"", "id = \"limit\"", "id = \"max\"", "id = \"zero-divisor\"", "id = \"bad\"").Replace(string(read(t, a)))
 	write(t, b, []byte(other))
 	issue(t, a)
 	issue(t, b)
 	run(t, "", "update", b, "requirement", "RQ1", "--text", "See #RQ2.")
-	dest := filepath.Join(dir, "out.ton")
+	dest := filepath.Join(dir, "out.ldl")
 	run(t, "", "merge", a, b, b, "--out", dest, "--id", "example/combined", "--version", "1.0.0")
 	var l library
 	if err := decode(read(t, dest), &l); err != nil || l.Rules["R3"] != "See #RQ4." || l.Keys["TC6"] != "case/small" || l.Cases[5].Rule != "#RQ3" || len(l.Cases) != 10 {
@@ -77,7 +77,7 @@ func TestMergeRulesAndCollisions(t *testing.T) {
 func TestMergeConflicts(t *testing.T) {
 	a := draftFile(t)
 	dir := filepath.Dir(a)
-	b, dest := filepath.Join(dir, "b.ton"), filepath.Join(dir, "merged.ton")
+	b, dest := filepath.Join(dir, "b.ldl"), filepath.Join(dir, "merged.ldl")
 	original := string(read(t, a))
 	second := strings.Replace(original, "example/governance", "example/other", 1)
 	args := []string{"merge", a, b, "--id", "example/combined", "--version", "1.0.0", "--out", dest}
@@ -96,7 +96,7 @@ func TestMergeConflicts(t *testing.T) {
 	}
 	write(t, b, []byte(second))
 	run(t, "fresh", "merge", a, b, "--id", "example/combined", "--version", "1.0.0", "--out", a)
-	run(t, ".ldl-output-", "merge", a, b, "--id", "example/combined", "--version", "1.0.0", "--out", filepath.Join(dir, "missing", "out.ton"))
+	run(t, ".ldl-output-", "merge", a, b, "--id", "example/combined", "--version", "1.0.0", "--out", filepath.Join(dir, "missing", "out.ldl"))
 	run(t, "", args...)
 	run(t, "", "update", dest, "policy", "P001", "--requirement", "Keep private.")
 }

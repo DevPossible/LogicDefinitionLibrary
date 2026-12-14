@@ -10,7 +10,7 @@ import (
 )
 
 func TestImportBrowserKeys(t *testing.T) {
-	b := importBrowser{entries: []importEntry{{name: "a/nested.ton"}, {name: "b.ton"}, {name: "c.ton"}}, folded: map[string]bool{}}
+	b := importBrowser{entries: []importEntry{{name: "a/nested.ldl"}, {name: "b.ldl"}, {name: "c.ldl"}}, folded: map[string]bool{}}
 	press := func(key string) (bool, bool) {
 		t.Helper()
 		cmd, err := readImportKey(bufio.NewReader(strings.NewReader(key)))
@@ -35,7 +35,7 @@ func TestImportBrowserKeys(t *testing.T) {
 	press("a")
 	press("]")
 	view := b.screen(b.rows(), 80, 2, true)
-	if !strings.Contains(view, "Selected (3)") || !strings.Contains(view, "c.ton") || !strings.Contains(view, "Enter review") || b.offset != 1 {
+	if !strings.Contains(view, "Selected (3)") || !strings.Contains(view, "c.ldl") || !strings.Contains(view, "Enter review") || b.offset != 1 {
 		t.Fatal(view)
 	}
 	press("[")
@@ -61,7 +61,7 @@ func TestImportBrowserKeys(t *testing.T) {
 	if _, err := readImportKey(bufio.NewReader(strings.NewReader(""))); err != io.EOF {
 		t.Fatal(err)
 	}
-	if got := fitImportText("long\x1bfilename.ton", 11); strings.Contains(got, "\x1b") || !strings.HasSuffix(got, ".ton") {
+	if got := fitImportText("long\x1bfilename.ldl", 11); strings.Contains(got, "\x1b") || !strings.HasSuffix(got, ".ldl") {
 		t.Fatal(got)
 	}
 }
@@ -73,7 +73,7 @@ func TestImportGuards(t *testing.T) {
 	if err != nil || len(items) != 2 || skipped != 2 {
 		t.Fatal(items, skipped, err)
 	}
-	for _, bad := range [][]importEntry{nil, {{name: "../other.ton"}}, {items[0], items[0]}} {
+	for _, bad := range [][]importEntry{nil, {{name: "../other.ldl"}}, {items[0], items[0]}} {
 		if err := copySelection(src, dest, bad); err == nil {
 			t.Fatal(bad)
 		}

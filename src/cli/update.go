@@ -14,6 +14,10 @@ import (
 // Only fingerprints from reviewed releases can authorize replacing a skill.
 // Never trust a receipt supplied by the project itself.
 var releasedSkills = map[string]string{
+	// v0.9.0, before the .ldl filename convention.
+	"b14acffc7ea30ace70b662b431c1bf74f8778b48148d314f97acbf5f02d764a8": "ldl-publish",
+	"fef7b7c14d714985e95ed6c601c61b362de19c9f47bd8363b441da2393003878": "ldl-consume",
+	"5a90a06d018778c2cb7b873a72badfc1a7629ca3710f71215fdcb78ea6a4adf9": "ldl-extract",
 	// v0.8.0 and v0.8.1, before feature review and typed relationships.
 	"286f1b5cdcea69189d15746a4e1ace3ab4adfba045d83ae67f2df0f42a02925b": "ldl-publish",
 	"afc757af2fcfcbe9d1182a27bb7649324ed227e6e72a939067dfa7f1ff488512": "ldl-consume",

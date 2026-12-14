@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $dir = Join-Path $root ".build/keys-$([guid]::NewGuid())"
 $null = New-Item -ItemType Directory -Path $dir
-$file = Join-Path $dir 'draft with spaces.ton'
+$file = Join-Path $dir 'draft with spaces.ldl'
 $exe = $env:LDL_CLI
 $prefix = @()
 if (-not $exe) {
@@ -11,7 +11,7 @@ if (-not $exe) {
     $prefix = @('-C', $root, 'run', '.')
 }
 try {
-    Copy-Item -LiteralPath "$root/docs/examples/round.ldl.ton" -Destination $file
+    Copy-Item -LiteralPath "$root/docs/examples/round.ldl" -Destination $file
     $add = & $exe @prefix add $file requirement R3 --before RQ1 --text 'Check zero with #RQ1.' --case-id zero --arg-number 0 --arg-number 1 --result-number 0
     $result = $add | ConvertFrom-Json
     if ($LASTEXITCODE -or $result.key -cne 'RQ3' -or $result.originalSpecVersion -cne '1.0' -or

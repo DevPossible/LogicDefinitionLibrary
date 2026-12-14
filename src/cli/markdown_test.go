@@ -8,7 +8,7 @@ import (
 )
 
 func TestMarkdown(t *testing.T) {
-	f := "../../docs/examples/bootstrap.requirements.ton"
+	f := "../../docs/examples/bootstrap.requirements.ldl"
 	dest := filepath.Join(t.TempDir(), "manual.md")
 	for _, file := range []string{f, checkpointExample, governanceExample} {
 		got := run(t, "", "markdown", file)
@@ -34,12 +34,12 @@ func TestMarkdown(t *testing.T) {
 		t.Fatal("changed output")
 	}
 	run(t, "duplicate", "markdown", f, f)
-	run(t, "requirements or governance", "markdown", "../../docs/examples/round.ldl.ton")
+	run(t, "requirements or governance", "markdown", "../../docs/examples/round.ldl")
 	run(t, "usage", "markdown")
 }
 func TestMarkdownWorkspace(t *testing.T) {
 	dir, _, args := featureWorkspace(t)
-	file := filepath.Join(dir, "a.ton")
+	file := filepath.Join(dir, "a.ldl")
 	run(t, "", "add", file, "scenario", "A", "--title", "<script>alert(1)</script>", "--steps", "When I use <value>", "--example-column", "value", "--example-row", "--example-cell", "x|y")
 	run(t, "", "add", file, "case", "C", "--source-key", "SC1", "--result-string", "ok")
 	run(t, "", "add", file, "relationship", "Rel", "--relation", "verifiedBy", "--from", "F-007#scenario/F-007-01", "--to", "F-006#case/C")

@@ -1,6 +1,6 @@
 # Replay each example one step at a time, retaining only serialized state between calls.
 $ErrorActionPreference = 'Stop'
-$units = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/checkout.ldl.ton" | ConvertFrom-Json).domain.definitions
+$units = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/checkout.ldl" | ConvertFrom-Json).domain.definitions
 $workflow = $units.approval
 if ($units.quote.kind -cne 'process' -or $units.quote.completion -cne 'final' -or
     $workflow.kind -cne 'workflow' -or $workflow.initial -cne 'Draft' -or

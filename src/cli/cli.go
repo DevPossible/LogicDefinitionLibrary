@@ -24,15 +24,15 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl read FILE
   ldl markdown (FILE ... | --workspace FILE) [--out NEW.md]
   ldl links (--folder DIR [--recursive] | --workspace FILE | --file FILE ...)
-  ldl create FILE.ton --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH]
+  ldl create FILE.ldl --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH]
              [--workspace FILE] [--dry-run] [--if-sha256 HASH]
   ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
   ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
               [--revision LABEL] [--check | --prune]
-  ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
+  ldl bundle FILE FILE ... --out NEW.bundle.ldl [--root DIRECTORY]
   ldl unbundle FILE --out NEW_DIRECTORY
-  ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]
+  ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ldl [--domain NAME]
   ldl list FILE [--kind KIND] [--offset N] [--limit N]
   ldl search FILE TEXT [--kind KIND]
   ldl get|references|impact FILE KIND ID
@@ -40,21 +40,21 @@ const usage = `Logic Definition Library · project skills and local function dra
   Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
   ldl add|update|remove FILE KIND ID [--owner ID_OR_KEY] [property flags] [--dry-run] [--if-sha256 HASH]
   ldl rename FILE KIND ID NEW_ID [--owner ID_OR_KEY] [--dry-run] [--if-sha256 HASH]
-  ldl apply FILE --from CHANGES.ton|- [--dry-run] [--if-sha256 HASH] [--json | --human]
+  ldl apply FILE --from CHANGES.ldl|- [--dry-run] [--if-sha256 HASH] [--json | --human]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
   ldl recover [ID [--apply]]
   ldl rename-workspace FILE KIND ID NEW-ID (--workspace FILE | --folder DIR [--recursive] | --file FILE ...) [--apply --if-sha256 HASH [--repin]]
   ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
-  ldl validate|plan [--manifest ldl.ton]
+  ldl validate|plan [--manifest project.ldl]
   ldl plan|validate|resolve|translate|check|verify --bundle FILE [--manifest NAME]
   ldl validate|plan --governance FILE [--exceptions FILE]
   ldl plan|validate|resolve|translate --adoption FILE [--exceptions FILE]
   ldl explain TARGET --adoption FILE [--exceptions FILE]
   ldl verify|check --adoption FILE --out DIR --observations FILE [--exceptions FILE]
-  ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
+  ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest project.ldl]
   ldl explain SET --governance FILE [--scope LABEL]
-  ldl resolve|translate [--manifest ldl.ton] [--out generated]
-  ldl check|verify --locked --offline [--manifest ldl.ton] [--out generated]
+  ldl resolve|translate [--manifest project.ldl] [--out generated]
+  ldl check|verify --locked --offline [--manifest project.ldl] [--out generated]
 
 Run init in the project root. Use install to add another workflow.
 Workflows: publish, extract, migrate, consume. Omit --workflow for a prompt.
@@ -258,7 +258,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	case "plan", "validate", "resolve", "translate", "check", "verify":
 		flags.StringVar(&adoption, "adoption", "", "pinned domain selection")
 		flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
-		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		flags.StringVar(&manifest, "manifest", "", "local manifest")
 		flags.StringVar(&bundlePath, "bundle", "", "resolve inside this portable bundle")
 		if cmd == "plan" || cmd == "validate" {
 			flags.StringVar(&governanceFile, "governance", "", "consumer governance file")
@@ -314,9 +314,6 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		if scope != "" {
 			return fmt.Errorf("--scope requires --governance")
 		}
-		if manifest == "" {
-			manifest = "ldl.ton"
-		}
 	}
 	if cmd == "plan" || cmd == "validate" {
 		if selected["governance"] || selected["exceptions"] {
@@ -346,6 +343,9 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	}
 	if cmd == "init" || cmd == "install" {
 		return installSkills(stdin, stdout, source, workflow, agent)
+	}
+	if selected["manifest"] && manifest == "" {
+		return fmt.Errorf("expected a manifest path")
 	}
 	g, err := resolve(manifest, bundlePath)
 	if err != nil {

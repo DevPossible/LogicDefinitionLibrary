@@ -5,7 +5,7 @@
   target = "sales.reviews.editNote",
   sources = [
     {
-      id = "example/governance", version = "1.0.0", path = "governance.ldl.ton",
+      id = "example/governance", version = "1.0.0", path = "governance.ldl",
       sha256 = "c037ebd50adb67c699b0715ebf552aa3d1e6c61733922f6ac1b38a57636a8916"
     }
   ],

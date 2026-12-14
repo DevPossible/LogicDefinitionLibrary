@@ -9,9 +9,9 @@ import (
 
 func TestBundleRoundTrip(t *testing.T) {
 	dir := fixture(t)
-	a, b, m := filepath.Join(dir, "discount.ldl.ton"), filepath.Join(dir, "round.ldl.ton"), filepath.Join(dir, "ldl.ton")
-	dest := filepath.Join(dir, "pricing.bundle.ton")
-	other := filepath.Join(dir, "other.bundle.ton")
+	a, b, m := filepath.Join(dir, "discount.ldl"), filepath.Join(dir, "round.ldl"), filepath.Join(dir, "project.ldl")
+	dest := filepath.Join(dir, "pricing.bundle.ldl")
+	other := filepath.Join(dir, "other.bundle.ldl")
 	run(t, "", "bundle", a, b, m, "--out", dest)
 	run(t, "", "bundle", "--root", dir, m, b, a, "--out", other)
 	if !bytes.Equal(read(t, dest), read(t, other)) || bytes.Contains(read(t, dest), []byte(dir)) {
@@ -36,13 +36,13 @@ func TestBundleRoundTrip(t *testing.T) {
 	generated := filepath.Join(dir, "out")
 	run(t, "", "translate", "--bundle", dest, "--out", generated)
 	run(t, "", "verify", "--bundle", dest, "--out", generated, "--locked", "--offline")
-	run(t, "invalid bundle manifest", "plan", "--bundle", dest, "--manifest", "../ldl.ton")
+	run(t, "invalid bundle manifest", "plan", "--bundle", dest, "--manifest", "../project.ldl")
 }
 
 func TestRejectInvalidBundle(t *testing.T) {
 	dir := fixture(t)
-	a, b := filepath.Join(dir, "discount.ldl.ton"), filepath.Join(dir, "round.ldl.ton")
-	dest := filepath.Join(dir, "test.bundle.ton")
+	a, b := filepath.Join(dir, "discount.ldl"), filepath.Join(dir, "round.ldl")
+	dest := filepath.Join(dir, "test.bundle.ldl")
 	run(t, "duplicate", "bundle", a, a, "--out", dest)
 	run(t, "two or more", "bundle", a, "--out", dest)
 	run(t, "", "bundle", a, b, "--out", dest)
@@ -50,10 +50,10 @@ func TestRejectInvalidBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	run(t, "nested bundles", "bundle", dest, a, "--out", filepath.Join(dir, "other.ton"))
+	run(t, "nested bundles", "bundle", dest, a, "--out", filepath.Join(dir, "other.ldl"))
 	for _, tc := range []struct{ name, want string }{
-		{"../escape", "unsafe"}, {"D:/path", "unsafe"}, {".git/hooks/post-merge", "unsafe"}, {"ROUND.ldl.ton", "duplicate"},
-		{"round.ldl.ton/other", "both a file and a directory"}, {"alias.ton", "membership digest"},
+		{"../escape", "unsafe"}, {"D:/path", "unsafe"}, {".git/hooks/post-merge", "unsafe"}, {"ROUND.ldl", "duplicate"},
+		{"round.ldl/other", "both a file and a directory"}, {"alias.ldl", "membership digest"},
 	} {
 		content.Members[0].Path = tc.name
 		write(t, dest, encode(content))

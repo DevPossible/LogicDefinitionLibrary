@@ -8,9 +8,9 @@ $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path -LiteralPath $CLI).Path
 $dir = Join-Path ([IO.Path]::GetTempPath()) "ldl-measure-$([guid]::NewGuid())"
 $null = New-Item -ItemType Directory -Path $dir
-$draft = Join-Path $dir 'session.ton'
-$single = Join-Path $dir 'single.ton'
-$other = Join-Path $dir 'untouched.ton'
+$draft = Join-Path $dir 'session.ldl'
+$single = Join-Path $dir 'single.ldl'
+$other = Join-Path $dir 'untouched.ldl'
 $server = $null
 
 function New-MeasurementProcess([string[]] $Arguments) {

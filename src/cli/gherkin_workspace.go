@@ -103,7 +103,7 @@ func (o featureWorkspaceOptions) plan(selected, executors []string) (output, err
 			return nil, fmt.Errorf("%s: %w", rel, err)
 		}
 		if doc.Path == "" {
-			doc.Path = strings.TrimSuffix(rel, ".ton") + ".feature"
+			doc.Path = strings.TrimSuffix(rel, path.Ext(rel)) + ".feature"
 		}
 		idx.Documents = append(idx.Documents, doc)
 		if generated != nil {

@@ -12,13 +12,13 @@ import (
 
 func nestedFixture(t *testing.T, id string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), id+".ton")
-	write(t, path, read(t, "../../docs/examples/"+id+".ton"))
+	path := filepath.Join(t.TempDir(), id+".ldl")
+	write(t, path, read(t, "../../docs/examples/"+id+".ldl"))
 	return path
 }
 
 func TestNestedFunction(t *testing.T) {
-	file := nestedFixture(t, "reviews.ldl")
+	file := nestedFixture(t, "reviews")
 	run(t, "", "add", file, "function", "greeting", "--owner", "sales.reviews", "--operation", "greeting(id) -> string", "--before", "FN1")
 	run(t, "", "add", file, "requirement", "G1", "--owner", "sales.reviews.greeting", "--text", "Greet this ID.", "--case-id", "greet", "--arg-string", "A", "--result-string", "Hello A")
 	run(t, "", "update", file, "case", "greet", "--owner", "sales.reviews.greeting", "--scenario", "Use the supplied ID.")
@@ -60,7 +60,7 @@ func TestNestedApplication(t *testing.T) {
 }
 
 func TestNestedWorkflowAndScope(t *testing.T) {
-	file := nestedFixture(t, "checkout.ldl")
+	file := nestedFixture(t, "checkout")
 	run(t, "", "rename", file, "step", "checkout.approval.approve", "accept")
 	run(t, "", "update", file, "workflow", "WF1", "--terminal", "Approved", "--terminal", "Denied")
 	run(t, "", "update", file, "event", "EV1", "--version", "2")
@@ -91,13 +91,13 @@ func TestNestedAcceptanceAndManifests(t *testing.T) {
 	file = nestedFixture(t, "consumer")
 	run(t, "", "update", file, "binding", "sales.ordersDb", "--revision", "2")
 	run(t, "", "update", file, "access", "AX1", "--columns", "id")
-	file = filepath.Join(fixture(t), "ldl.ton")
+	file = filepath.Join(fixture(t), "project.ldl")
 	run(t, "", "update", file, "source", "example/round", "--version", "1.0.0")
 	run(t, "", "plan", "--manifest", file)
 }
 
 func TestNestedTypedSession(t *testing.T) {
-	file := nestedFixture(t, "reviews.ldl")
+	file := nestedFixture(t, "reviews")
 	h := &mcpHost{files: []workspace.File{{Path: file}}}
 	original := read(t, file)
 	args := fields{"operations": []fields{
@@ -116,7 +116,7 @@ func TestNestedTypedSession(t *testing.T) {
 }
 
 func TestNestedReferencesAndGuards(t *testing.T) {
-	file := nestedFixture(t, "reviews.ldl")
+	file := nestedFixture(t, "reviews")
 	before := read(t, file)
 	run(t, "unresolved local", "remove", file, "function", "sales.reviews.note")
 	run(t, "expected --operation", "add", file, "function", "newName", "--owner", "sales.reviews", "--operation", "different() -> string")
@@ -130,7 +130,7 @@ func TestNestedReferencesAndGuards(t *testing.T) {
 }
 
 func TestDependencyAndCallEditing(t *testing.T) {
-	file := filepath.Join(fixture(t), "discount.ldl.ton")
+	file := filepath.Join(fixture(t), "discount.ldl")
 	run(t, "", "rename", file, "dependency", "DP1", "money")
 	if !bytes.Contains(read(t, file), []byte("money.nearest")) {
 		t.Fatal("call alias not rewritten")

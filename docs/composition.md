@@ -1,6 +1,6 @@
 # Combine LDL documents
 
-**CLI 0.9.0** · [CLI](cli.md) · [Editing](editing.md)
+**CLI 0.10.0** · [CLI](cli.md) · [Editing](editing.md)
 
 Use a bundle to transport exact files, a merge to create a new editable
 library, or [resolution](selection.md) to select what a consumer adopts.
@@ -10,11 +10,11 @@ or file for each command.
 ## Transport the original documents
 
 ```powershell
-ldl bundle docs/examples/discount.ldl.ton docs/examples/round.ldl.ton docs/examples/discount.consumer.ton --out pricing.bundle.ton
-ldl plan --bundle pricing.bundle.ton --manifest discount.consumer.ton
-ldl translate --bundle pricing.bundle.ton --manifest discount.consumer.ton --out generated
-ldl verify --bundle pricing.bundle.ton --manifest discount.consumer.ton --out generated --locked --offline
-ldl unbundle pricing.bundle.ton --out originals
+ldl bundle docs/examples/discount.ldl docs/examples/round.ldl docs/examples/discount.consumer.ldl --out pricing.bundle.ldl
+ldl plan --bundle pricing.bundle.ldl --manifest discount.consumer.ldl
+ldl translate --bundle pricing.bundle.ldl --manifest discount.consumer.ldl --out generated
+ldl verify --bundle pricing.bundle.ldl --manifest discount.consumer.ldl --out generated --locked --offline
+ldl unbundle pricing.bundle.ldl --out originals
 ```
 
 The [bundle profile](../src/cli/schemas/bundle.ton) stores each member's
@@ -29,15 +29,15 @@ subdirectory tree. Input order does not affect output. Nested bundles,
 hidden paths, traversal, filename collisions including case differences and
 file/directory conflicts fail validation. Extraction stages all members
 before publishing a fresh directory. Include the manifest and all its
-sources. With `--bundle`, the manifest defaults to `ldl.ton` inside the
+sources. With `--bundle`, the manifest defaults to `project.ldl` inside the
 bundle and source lookups stay inside it. An absent pin fails resolution.
 
 ## Create an editable library
 
 ```powershell
-ldl merge docs/examples/discount.ldl.ton docs/examples/round.ldl.ton --domain pricing --id example/pricing --version 1.0.0 --out pricing.ldl.ton
-ldl read pricing.ldl.ton
-ldl list pricing.ldl.ton --kind function
+ldl merge docs/examples/discount.ldl docs/examples/round.ldl --domain pricing --id example/pricing --version 1.0.0 --out pricing.ldl
+ldl read pricing.ldl
+ldl list pricing.ldl --kind function
 ```
 
 `--domain` promotes pure operations to named functions. The pinned call from

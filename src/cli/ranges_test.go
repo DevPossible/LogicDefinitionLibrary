@@ -9,7 +9,7 @@ import (
 
 func TestRuleAndCaseSourceRanges(t *testing.T) {
 	for _, newline := range []string{"\n", "\r\n"} {
-		file := filepath.Join(fixture(t), "round.ldl.ton")
+		file := filepath.Join(fixture(t), "round.ldl")
 		text := strings.ReplaceAll(string(read(t, file)), "\r\n", "\n")
 		text = strings.Replace(text, `R2 = "`, `/* 中文, } */ R2:string = "`, 1)
 		write(t, file, []byte(strings.ReplaceAll(text, "\n", newline)))
@@ -40,7 +40,7 @@ func TestCollectionSeparators(t *testing.T) {
 	for _, kind := range []string{"type", "access"} {
 		for _, target := range []string{"first", "middle", "last", "only"} {
 			t.Run(kind+"/"+target, func(t *testing.T) {
-				file := nestedFixture(t, "reviews.ldl")
+				file := nestedFixture(t, "reviews")
 				owner := "sales"
 				if kind == "access" {
 					owner = "sales.reviews.label"

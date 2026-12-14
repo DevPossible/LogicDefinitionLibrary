@@ -67,15 +67,15 @@ func TestCheckRelease(t *testing.T) {
 
 func TestExplainSharedDependency(t *testing.T) {
 	dir := fixture(t)
-	path := filepath.Join(dir, "ldl.ton")
+	path := filepath.Join(dir, "project.ldl")
 	var m request
 	if err := decode(read(t, path), &m); err != nil {
 		t.Fatal(err)
 	}
-	other := bytes.ReplaceAll(read(t, filepath.Join(dir, "discount.ldl.ton")), []byte("example/discount"), []byte("example/other"))
-	write(t, filepath.Join(dir, "other.ton"), other)
+	other := bytes.ReplaceAll(read(t, filepath.Join(dir, "discount.ldl")), []byte("example/discount"), []byte("example/other"))
+	write(t, filepath.Join(dir, "other.ldl"), other)
 	m.Roots = append(m.Roots, "example/other@1.0.0#discount")
-	m.Sources = append(m.Sources, source{ID: "example/other", Version: "1.0.0", SHA256: digest(other), Path: "other.ton"})
+	m.Sources = append(m.Sources, source{ID: "example/other", Version: "1.0.0", SHA256: digest(other), Path: "other.ldl"})
 	write(t, path, encode(m))
 	out := run(t, "", "explain", "example/round", "--manifest", path)
 	if strings.Count(out, " -> example/round@1.0.0#nearest") != 2 || !strings.Contains(out, m.Sources[1].SHA256) {
@@ -91,7 +91,7 @@ func TestExplainSharedDependency(t *testing.T) {
 	}
 	run(t, "requires", "explain")
 	run(t, "not selected", "explain", "example/round@2.0.0", "--manifest", path)
-	write(t, filepath.Join(dir, "other.ton"), []byte("changed"))
+	write(t, filepath.Join(dir, "other.ldl"), []byte("changed"))
 	run(t, "SHA-256", "explain", "example/round", "--manifest", path)
 }
 

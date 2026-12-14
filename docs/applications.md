@@ -9,7 +9,7 @@ behaviors. A successful build alone cannot establish that claim.
 
 ## Apply policy at the application boundary
 
-The [dashboard consumer](examples/adoption/summary.ton) pins an application
+The [dashboard consumer](examples/adoption/summary.ldl) pins an application
 and a library. Its surface reaches `sales.reviews.summary` through an
 interface. The [adoption plan](adoption.md) derives UI scope from that
 path and storage scope from database reads. The dashboard receives no
@@ -52,11 +52,11 @@ Keep screenshots, source evidence, secrets and production records private.
 
 ## Follow one request across two targets
 
-The [dashboard profile](examples/dashboard.application.ton) describes a small
+The [dashboard profile](examples/dashboard.application.ldl) describes a small
 read-only app. The browser opens a review, announces loading, then presents a
 result or an actionable failure. It binds the review API. The server checks the
 session, role and tenant before it calls `sales.reviews.summary` with the
-[read-only binding](examples/consumer.ton). Its operation plan contains only
+[read-only binding](examples/consumer.ldl). Its operation plan contains only
 summary, status and note. An approved review with a null note displays “No note”.
 
 Resolve each target independently. Stop at a remote interface, importing its

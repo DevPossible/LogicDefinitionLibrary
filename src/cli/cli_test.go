@@ -41,14 +41,40 @@ func fixture(t *testing.T) string {
 	if err := os.Mkdir(dir, 0755); err != nil {
 		t.Fatal(err)
 	}
-	for _, file := range []string{"discount.consumer.ton", "discount.ldl.ton", "round.ldl.ton"} {
+	for _, file := range []string{"discount.consumer.ldl", "discount.ldl", "round.ldl"} {
 		data := read(t, filepath.Join("../../docs/examples", file))
-		if file == "discount.consumer.ton" {
-			file = "ldl.ton"
+		if file == "discount.consumer.ldl" {
+			file = "project.ldl"
 		}
 		write(t, filepath.Join(dir, file), data)
 	}
 	return dir
+}
+
+func TestManifestFilenames(t *testing.T) {
+	dir := fixture(t)
+	t.Chdir(dir)
+	current := read(t, "project.ldl")
+	valid := run(t, "", "plan", "--manifest", "project.ldl")
+	if err := os.Rename("project.ldl", "ldl.ton"); err != nil {
+		t.Fatal(err)
+	}
+	if run(t, "", "plan") != valid {
+		t.Fatal("legacy project fallback changed the plan")
+	}
+	run(t, "project.ldl", "validate", "--manifest", "project.ldl")
+	run(t, "", "bundle", "ldl.ton", "round.ldl", "discount.ldl", "--out", "old.bundle.ton")
+	if run(t, "", "plan", "--bundle", "old.bundle.ton") != valid {
+		t.Fatal("legacy bundle fallback changed the plan")
+	}
+	run(t, "no bundle member", "plan", "--bundle", "old.bundle.ton", "--manifest", "project.ldl")
+	write(t, "project.ldl", []byte("{}"))
+	run(t, "specVersion", "validate")
+	write(t, "project.ldl", current)
+	write(t, "ldl.ton", []byte("{}"))
+	run(t, "", "validate")
+	run(t, "", "explain", "example/round")
+	run(t, "specVersion", "plan", "--manifest", "ldl.ton")
 }
 
 func TestCommands(t *testing.T) {
@@ -60,7 +86,7 @@ func TestCommands(t *testing.T) {
 	run(t, "unexpected", "plan", "m")
 	dir := fixture(t)
 	run(t, "flag", "init", "--out", dir)
-	m := filepath.Join(dir, "ldl.ton")
+	m := filepath.Join(dir, "project.ldl")
 	out := filepath.Join(dir, "generated")
 	if !strings.Contains(run(t, "", "validate", "--manifest", m), "15 cases") {
 		t.Fatal("incomplete validation")
@@ -103,14 +129,14 @@ func TestInvalidInputs(t *testing.T) {
 	for _, tc := range []struct{ from, to, reason string }{
 		{`target =`, `target = "twice", target =`, "duplicate property"},
 		{`target =`, `extra = true, target =`, "unknown field"},
-		{"round.ldl.ton", "../round.ldl.ton", "unsafe path"},
-		{"round.ldl.ton", "discount.ldl.ton", "SHA-256 mismatch"},
+		{"round.ldl", "../round.ldl", "unsafe path"},
+		{"round.ldl", "discount.ldl", "SHA-256 mismatch"},
 		{"#discount", "#missing", "missing pinned"},
 		{"example/round", "example/discount", "conflicting pins"},
 		{`"pricing"`, `null`, "target"},
 	} {
 		dir := fixture(t)
-		m := filepath.Join(dir, "ldl.ton")
+		m := filepath.Join(dir, "project.ldl")
 		write(t, m, bytes.ReplaceAll(read(t, m), []byte(tc.from), []byte(tc.to)))
 		out := filepath.Join(dir, "new")
 		run(t, tc.reason, "translate", "--manifest", m, "--out", out)
@@ -142,7 +168,7 @@ func TestContracts(t *testing.T) {
 		{func(l *library) { l.ID = "new/name" }, "identity"},
 	} {
 		dir := fixture(t)
-		m := filepath.Join(dir, "ldl.ton")
+		m := filepath.Join(dir, "project.ldl")
 		var r request
 		if err := decode(read(t, m), &r); err != nil {
 			t.Fatal(err)

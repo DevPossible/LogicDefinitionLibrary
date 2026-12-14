@@ -62,7 +62,7 @@ func TestRevisionPatches(t *testing.T) {
 }
 
 func TestEditTranscript(t *testing.T) {
-	file := filepath.Join(fixture(t), "discount.ldl.ton")
+	file := filepath.Join(fixture(t), "discount.ldl")
 	files := []workspace.File{{Path: file}}
 	h := &mcpHost{files: files}
 	original := read(t, file)

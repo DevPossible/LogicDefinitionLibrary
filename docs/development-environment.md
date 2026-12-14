@@ -26,7 +26,7 @@ Use the repository root as the working directory.
 | `./docs/examples/Get-ReviewPlan.ps1` | Preview the example dashboard plan without external services |
 | `./test.ps1` | Run all available checks and show empty tiers |
 | `go build -o .build/ldl.exe .` | Build a local executable for the following checks |
-| `go run . gherkin docs/examples/discount.ldl.ton` | Preview one requirement scenario and one prose requirement comment |
+| `go run . gherkin docs/examples/discount.ldl` | Preview one requirement scenario and one prose requirement comment |
 | `./scripts/Test-Adoption.ps1 -Cli .build/ldl.exe` | Compare the PowerShell selection and Node.js observations, upgrade a policy and roll back offline |
 | `./scripts/Test-Portability.ps1 -Cli .build/ldl.exe` | Compare the .NET 8 and JavaScript pricing implementations |
 | `./scripts/measure-workspace.ps1 -CLI .build/ldl.exe` | Compare 500 staged edits with separate CLI processes on a disposable 50,000-line draft |

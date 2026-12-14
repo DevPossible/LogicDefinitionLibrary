@@ -1,13 +1,13 @@
 # Keep the proposed CLI example aligned with the two reviewed local snapshots.
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
-$manifest = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/discount.consumer.ton" | ConvertFrom-Json
+$manifest = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/discount.consumer.ldl" | ConvertFrom-Json
 if ($manifest.format -cne 'ldl-consumer-draft/1' -or $manifest.target -cne 'pricing' -or
     $manifest.roots.Count -ne 1 -or $manifest.roots[0] -cne 'example/discount@1.0.0#discount') {
     throw 'Unexpected draft pricing request.'
 }
 
-$paths = @('discount.ldl.ton', 'round.ldl.ton')
+$paths = @('discount.ldl', 'round.ldl')
 if ($manifest.sources.Count -ne $paths.Count) { throw 'Expected two pinned pricing sources.' }
 $keys = foreach ($path in $paths) {
     $pins = @($manifest.sources | Where-Object path -CEQ $path)

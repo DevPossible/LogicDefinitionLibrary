@@ -6,7 +6,7 @@
   version = "0.2.0",
   status = "Draft",
   license = "illustrative-only",
-  libraries = [{ id = "example/audited-reviews", version = "1.0.0" }],
+  libraries = [{ id = "example/reviews", version = "1.0.0" }],
   targets = {
     browser = { roots = [], requires = ["summaryApi"] },
     server = { roots = ["sales.reviews.summary"], requires = ["identity", "sales.ordersDb"] }
@@ -54,7 +54,7 @@
      onAction = { id = "retry", expect = "Request the current review again through summaryApi", pending = "waiting", onSuccess = "open" } }
   ],
   constraints = [
-    "Only the server binds the tenant-scoped, read-only database access in consumer.ton.",
+    "Only the server binds the tenant-scoped, read-only database access in consumer.ldl.",
     "Expose state changes to assistive technology. All actions must support keyboard operation.",
     "Do not persist notes in the browser or log note contents."
   ],

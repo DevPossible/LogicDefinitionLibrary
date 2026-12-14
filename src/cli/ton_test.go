@@ -15,7 +15,7 @@ func TestTONProfiles(t *testing.T) {
 		t.Fatal("missing TON license")
 	}
 	run(t, "usage", "licenses", "unexpected")
-	files, err := filepath.Glob("../../docs/examples/*.ton")
+	files, err := filepath.Glob("../../docs/examples/*.ldl")
 	if err != nil || len(files) < 8 {
 		t.Fatal("missing TON examples", err)
 	}
@@ -27,12 +27,12 @@ func TestTONProfiles(t *testing.T) {
 		}
 	}
 	run(t, "usage", "read")
-	run(t, "missing.ton", "read", filepath.Join(t.TempDir(), "missing.ton"))
+	run(t, "missing.ldl", "read", filepath.Join(t.TempDir(), "missing.ldl"))
 }
 
 func TestSpecVersion(t *testing.T) {
 	dir := fixture(t)
-	file := filepath.Join(dir, "round.ldl.ton")
+	file := filepath.Join(dir, "round.ldl")
 	original := string(read(t, file))
 	header := `specVersion = "1.0",`
 	for _, tc := range []struct{ replacement, want string }{
@@ -65,8 +65,8 @@ func TestSpecVersion(t *testing.T) {
 func TestSpecVersionInTranslation(t *testing.T) {
 	dir := fixture(t)
 	out := filepath.Join(dir, "generated")
-	manifest := filepath.Join(dir, "ldl.ton")
-	child := filepath.Join(dir, "round.ldl.ton")
+	manifest := filepath.Join(dir, "project.ldl")
+	child := filepath.Join(dir, "round.ldl")
 	oldHash := digest(read(t, child))
 	issue(t, child)
 	write(t, manifest, bytes.Replace(read(t, manifest), []byte(oldHash), []byte(digest(read(t, child))), 1))
@@ -100,7 +100,7 @@ func TestTONValidationLayers(t *testing.T) {
 		{input + "\n#! { /target = string(noSuchRule) }", "noSuchRule"},
 		{"[]", "object"},
 	} {
-		path := filepath.Join(t.TempDir(), "invalid.ton")
+		path := filepath.Join(t.TempDir(), "invalid.ldl")
 		write(t, path, []byte(tc.source))
 		if got := run(t, tc.message, "read", path); got != "" {
 			t.Errorf("partial projection %s", got)
@@ -141,17 +141,17 @@ func TestTONCommentsAndPins(t *testing.T) {
 	dir := fixture(t)
 	t.Chdir(dir)
 	run(t, "", "validate")
-	before := run(t, "", "read", "discount.ldl.ton")
+	before := run(t, "", "read", "discount.ldl")
 	if strings.Contains(before, "Keep both ties") || !strings.Contains(before, "This is the amount saved.") {
 		t.Fatal("wrong multiline rule or comment leaked")
 	}
-	data := append([]byte("/* reviewed again */\n"), read(t, "discount.ldl.ton")...)
-	write(t, "discount.ldl.ton", data)
-	if run(t, "", "read", "discount.ldl.ton") != before {
+	data := append([]byte("/* reviewed again */\n"), read(t, "discount.ldl")...)
+	write(t, "discount.ldl", data)
+	if run(t, "", "read", "discount.ldl") != before {
 		t.Fatal("comment changed data")
 	}
 	run(t, "SHA-256 mismatch", "validate")
-	if !bytes.Equal(data, read(t, "discount.ldl.ton")) {
+	if !bytes.Equal(data, read(t, "discount.ldl")) {
 		t.Fatal("source rewritten")
 	}
 }

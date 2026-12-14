@@ -1,6 +1,6 @@
 # Check the illustrative designer brief against its surface, journeys and API.
 $ErrorActionPreference = 'Stop'
-$profile = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/dashboard.application.ton" | ConvertFrom-Json
+$profile = & "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$PSScriptRoot/../../docs/examples/dashboard.application.ldl" | ConvertFrom-Json
 $surface = $profile.surfaces[0]
 $brief = $surface.uxIntent
 $api = $profile.interfaces.($surface.uses)

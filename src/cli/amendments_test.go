@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-const checkpointExample = "../../docs/examples/checkpoints.governance.ton"
+const checkpointExample = "../../docs/examples/checkpoints.governance.ldl"
 
 func TestAmendments(t *testing.T) {
-	file := filepath.Join(t.TempDir(), "checkpoint.ton")
+	file := filepath.Join(t.TempDir(), "checkpoint.ldl")
 	write(t, file, read(t, checkpointExample))
 	report := run(t, "", "explain", "review", "--governance", file)
 	for _, want := range []string{`"0021"`, `"0022"`, `"amends": "ADR21"`, "Timing of complete suite runs", "DEMO-22", "Keep the results"} {
@@ -41,7 +41,7 @@ func TestAmendments(t *testing.T) {
 	}
 }
 func TestInvalidAmendments(t *testing.T) {
-	file := filepath.Join(t.TempDir(), "checkpoint.ton")
+	file := filepath.Join(t.TempDir(), "checkpoint.ldl")
 	base := string(read(t, checkpointExample))
 	for _, bad := range []struct{ from, to, want string }{
 		{"0022", "0021", "duplicate decision number"},

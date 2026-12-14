@@ -18,10 +18,10 @@ compares both responses for each row.
 
 | Workflow | Agent request | File | Kind | ID |
 | --- | --- | --- | --- | --- |
-| `extract` | Trace the rounding rule to the original library and flag missing evidence. | `discount.ldl.ton` | requirement | D1 |
-| `migrate` | Inventory the dashboard's recovery paths and what users must be able to do. | `dashboard.application.ton` | surface | review |
-| `publish` | Review the audit policy and its required resources before pinning the set. | `governance.ldl.ton` | policy | P003 |
-| `consume` | Explain the editor's additional obligations and verify the observed cases. | `adoption/edit.ton` | target | sales.reviews.editNote |
+| `extract` | Trace the rounding rule to the original library and flag missing evidence. | `discount.ldl` | requirement | D1 |
+| `migrate` | Inventory the dashboard's recovery paths and what users must be able to do. | `dashboard.application.ldl` | surface | review |
+| `publish` | Review the audit policy and its required resources before pinning the set. | `governance.ldl` | policy | P003 |
+| `consume` | Explain the editor's additional obligations and verify the observed cases. | `adoption/edit.ldl` | target | sales.reviews.editNote |
 
 Use a disposable copy for [editing](editing.md). Review proposed changes
 with `--dry-run` or `ldl_diff`. For adoption, verify the saved files
@@ -55,8 +55,8 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
 3. **Draft the contract.** Give each operation stable rule IDs,
    domains, units, rounding and errors. Publish the amount saved in integer cents.
    Ask whether a tie favors the customer. Put that answer into both a rule and a case.
-   In [round](examples/round.ldl.ton), 50 divided by 100 rounds to 1.
-   In [discount](examples/discount.ldl.ton), 50% off one cent saves one cent.
+   In [round](examples/round.ldl), 50 divided by 100 rounds to 1.
+   In [discount](examples/discount.ldl), 50% off one cent saves one cent.
 4. **Declare dependencies and access.** Record the scope of each resource use.
    Resolve every child and native package. Review a table
    of target claims with a reason and a dependency path for every exclusion. Include
@@ -107,7 +107,7 @@ proposed tooling. The [sales example](enterprise.md) exercises a subset in Power
    locks, deployment targets, test runner and existing managed paths.
 3. **Update the manifest.** Preserve existing entries. Propose roots per target,
    including dynamic handlers, and approved bindings in the
-   [consumer manifest](examples/consumer.ton). Review the expected diff.
+   [consumer manifest](examples/consumer.ldl). Review the expected diff.
 4. **Generate the Resolved LDL.** The proposed `ldl resolve` follows selected roots
    through pinned releases. Review the [selection and access report](selection.md)
    and candidate lockfile. Each target gets its own rules, dependencies, resource
@@ -143,7 +143,7 @@ proposed tooling. The [sales example](enterprise.md) exercises a subset in Power
 ## Maintain installed versions
 
 Search checked-in locks by qualified ID and version across repositories.
-For each local manifest, `ldl explain example/round --manifest docs/examples/discount.consumer.ton`
+For each local manifest, `ldl explain example/round --manifest docs/examples/discount.consumer.ldl`
 shows the selected paths to the rounding operation. It does not search other repositories.
 Schedule update checks independently of builds. Each repository can review a proposed
 diff, defer it with a reason, or prioritize a withdrawal. A vendor fix cannot reach

@@ -14,7 +14,7 @@ import (
 
 func TestCreateRequirements(t *testing.T) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "work.ton")
+	file := filepath.Join(dir, "work.ldl")
 	args := []string{"create", file, "--id", "F-1", "--title", "Review", "--tags", "@agent", "--background", "Given setup"}
 	preview := run(t, "", append(args, "--dry-run")...)
 	if _, err := os.Stat(file); !os.IsNotExist(err) || !strings.Contains(preview, "FE1") {
@@ -26,13 +26,13 @@ func TestCreateRequirements(t *testing.T) {
 	if !bytes.Equal(before, read(t, file)) || !strings.Contains(run(t, "", "get", file, "feature", "FE1"), "F-1") {
 		t.Fatal("invalid create")
 	}
-	run(t, "invalid", "create", filepath.Join(dir, "bad.ton"), "--title", "X", "--id", "bad id")
+	run(t, "invalid", "create", filepath.Join(dir, "bad.ldl"), "--title", "X", "--id", "bad id")
 	run(t, "usage", "create")
 }
 
 func TestCreateCompetingWriters(t *testing.T) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "one.ton")
+	file := filepath.Join(dir, "one.ldl")
 	start := make(chan struct{})
 	type result struct {
 		report fields
@@ -68,17 +68,17 @@ func TestCreateCompetingWriters(t *testing.T) {
 
 func TestMCPCreate(t *testing.T) {
 	dir := t.TempDir()
-	manifest := filepath.Join(dir, "project.workspace.ton")
-	write(t, manifest, []byte(`{specVersion="1.0",format="ldl-workspace-draft/1",folder=".",include=["*.requirements.ton"],readOnly=["fixed*"],exclude=["private*"]}`))
+	manifest := filepath.Join(dir, "project.workspace.ldl")
+	write(t, manifest, []byte(`{specVersion="1.0",format="ldl-workspace-draft/1",folder=".",include=["*.requirements.ldl"],readOnly=["fixed*"],exclude=["private*"]}`))
 	scope := scopeOptions{manifest: manifest}
-	run(t, "permitted", "create", "fixed.requirements.ton", "--workspace", manifest, "--title", "Review", "--id", "F-1")
-	run(t, "", "create", "first.requirements.ton", "--workspace", manifest, "--title", "Review", "--id", "F-1", "--dry-run")
+	run(t, "permitted", "create", "fixed.requirements.ldl", "--workspace", manifest, "--title", "Review", "--id", "F-1")
+	run(t, "", "create", "first.requirements.ldl", "--workspace", manifest, "--title", "Review", "--id", "F-1", "--dry-run")
 	h, err := scope.host()
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := fields{"file": "work.requirements.ton", "id": "F-1", "title": "Review"}
-	for _, file := range []string{"fixed.requirements.ton", "private.requirements.ton", "../work.requirements.ton", "other.ton", "nested/new.requirements.ton", filepath.Join(dir, "new.requirements.ton")} {
+	req := fields{"file": "work.requirements.ldl", "id": "F-1", "title": "Review"}
+	for _, file := range []string{"fixed.requirements.ldl", "private.requirements.ldl", "../work.requirements.ldl", "other.ldl", "nested/new.requirements.ldl", filepath.Join(dir, "new.requirements.ldl")} {
 		invokeTool(t, h, "create", fields{"file": file, "id": "F-1", "title": "Review"}, true)
 	}
 	invokeTool(t, &mcpHost{files: []workspace.File{{Path: manifest}}}, "create", req, true)
@@ -104,7 +104,7 @@ func TestMCPCreate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	invokeTool(t, h, "create", fields{"file": "next.requirements.ton", "title": "Next", "id": "N"}, true)
+	invokeTool(t, h, "create", fields{"file": "next.requirements.ldl", "title": "Next", "id": "N"}, true)
 	var out bytes.Buffer
 	if err := serveMCP(strings.NewReader(""), &out, []string{"--stdio", "--folder", t.TempDir()}, "test"); err != nil {
 		t.Fatal(err)

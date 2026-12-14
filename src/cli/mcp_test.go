@@ -58,7 +58,7 @@ func TestMCPReissue(t *testing.T) {
 }
 
 func TestAddRequirementWithCase(t *testing.T) {
-	path := fixture(t) + "/round.ldl.ton"
+	path := fixture(t) + "/round.ldl"
 	old := read(t, path)
 	run(t, "--case-id", "add", path, "requirement", "R3", "--text", "Zero stays zero.")
 	if !bytes.Equal(old, read(t, path)) {

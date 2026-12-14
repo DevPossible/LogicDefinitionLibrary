@@ -11,7 +11,7 @@ import (
 
 func TestGherkinExport(t *testing.T) {
 	dir := fixture(t)
-	path := filepath.Join(dir, "discount.ldl.ton")
+	path := filepath.Join(dir, "discount.ldl")
 	before := read(t, path)
 	feature := run(t, "", "gherkin", path)
 	for _, want := range []string{"Feature: example/discount@1.0.0\n", "@rule.D1\n  Scenario: D1\n    Given an integer price", "\n    And an integer percent", "\n    When the discount", "\n    Then return round", "# Requirement \"D2\": \"Return RANGE"} {
@@ -26,9 +26,9 @@ func TestGherkinExport(t *testing.T) {
 		t.Fatal("export changed input or result")
 	}
 	run(t, "usage", "gherkin")
-	run(t, "expected a function", "gherkin", filepath.Join(dir, "ldl.ton"))
+	run(t, "expected a function", "gherkin", filepath.Join(dir, "project.ldl"))
 	run(t, "flag", "gherkin", path, "--unknown")
-	if strings.Contains(run(t, "", "gherkin", filepath.Join(dir, "round.ldl.ton")), "Scenario:") {
+	if strings.Contains(run(t, "", "gherkin", filepath.Join(dir, "round.ldl")), "Scenario:") {
 		t.Fatal("invented a scenario from prose")
 	}
 }
@@ -43,8 +43,8 @@ func TestGherkinWordingIsOptional(t *testing.T) {
 		t.Fatal(steps)
 	}
 	dir := fixture(t)
-	path := filepath.Join(dir, "discount.ldl.ton")
-	manifest := filepath.Join(dir, "ldl.ton")
+	path := filepath.Join(dir, "discount.ldl")
+	manifest := filepath.Join(dir, "project.ldl")
 	original := digest(read(t, path))
 	run(t, "", "update", path, "requirement", "D2", "--text", "Given an invalid price\nThen return RANGE\nScenario: extra")
 	report := run(t, "", "gherkin", path)
@@ -63,8 +63,8 @@ func TestGherkinWordingIsOptional(t *testing.T) {
 }
 
 func TestWordingInterfaces(t *testing.T) {
-	path := filepath.Join(fixture(t), "discount.ldl.ton")
-	other := filepath.Join(fixture(t), "discount.ldl.ton")
+	path := filepath.Join(fixture(t), "discount.ldl")
+	other := filepath.Join(fixture(t), "discount.ldl")
 	run(t, "", "update", path, "requirement", "D1", "--then", "zero", "--given", "a price", "--given", "zero percent", "--when", "calculated", "--then", "no change")
 	feature := run(t, "", "gherkin", path)
 	if !strings.Contains(feature, "Given a price\n    And zero percent\n    When calculated\n    Then zero\n    And no change") {
@@ -84,7 +84,7 @@ func TestWordingInterfaces(t *testing.T) {
 }
 
 func TestNestedGherkin(t *testing.T) {
-	for _, item := range []struct{ file, rule string }{{"tasks.acceptance.ton", "R1"}, {"reviews.ldl.ton", "sales.reviews.summary.R1"}} {
+	for _, item := range []struct{ file, rule string }{{"tasks.acceptance.ldl", "R1"}, {"reviews.ldl", "sales.reviews.summary.R1"}} {
 		path := filepath.Join(t.TempDir(), item.file)
 		write(t, path, read(t, "../../docs/examples/"+item.file))
 		run(t, "", "update", path, "requirement", item.rule, "--given", "context", "--when", "action", "--then", "outcome")

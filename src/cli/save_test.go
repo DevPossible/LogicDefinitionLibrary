@@ -32,7 +32,7 @@ func saveRows(t *testing.T, dir string) []replacement {
 	t.Helper()
 	var rows []replacement
 	for _, name := range []string{"a", "b", "c"} {
-		path := filepath.Join(dir, name+".ton")
+		path := filepath.Join(dir, name+".ldl")
 		info, err := os.Lstat(path)
 		if err != nil {
 			t.Fatal(err)
@@ -49,7 +49,7 @@ func saveFixture(t *testing.T) []replacement {
 	dir := t.TempDir()
 	data := read(t, draftFile(t))
 	for _, name := range []string{"a", "b", "c"} {
-		write(t, filepath.Join(dir, name+".ton"), data)
+		write(t, filepath.Join(dir, name+".ldl"), data)
 	}
 	return saveRows(t, dir)
 }
@@ -116,7 +116,7 @@ func TestRecoveryRejectsLaterChanges(t *testing.T) {
 	}
 	id := strings.Split(err.Error(), "ldl recover ")[1]
 	write(t, rows[2].path, []byte("later edit"))
-	run(t, "c.ton", "recover", id, "--apply")
+	run(t, "c.ldl", "recover", id, "--apply")
 	if !bytes.Equal(read(t, rows[0].path), rows[0].next) {
 		t.Fatal("partial rollback")
 	}

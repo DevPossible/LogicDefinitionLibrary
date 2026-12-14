@@ -44,7 +44,7 @@ func createCommand(out io.Writer, args []string) error {
 		return err
 	}
 	if len(files) != 1 || req.ID == "" || req.Title == "" {
-		return fmt.Errorf("usage: ldl create FILE.ton --id ID --title TITLE [--dry-run]")
+		return fmt.Errorf("usage: ldl create FILE.ldl --id ID --title TITLE [--dry-run]")
 	}
 	if *manifest != "" {
 		h, e := (scopeOptions{manifest: *manifest}).host()
@@ -97,7 +97,7 @@ func (req createRequest) write(ctx context.Context, review bool) (fields, error)
 	dir, file := filepath.Split(req.File)
 	dir = filepath.Clean(dir)
 	if !(workspace.Scope{Folder: dir}).AllowsCreation(file) {
-		return nil, fmt.Errorf("expected a visible .ton file")
+		return nil, fmt.Errorf("expected a visible .ldl file")
 	}
 	if err := checkDirectory(dir); err != nil {
 		return nil, err

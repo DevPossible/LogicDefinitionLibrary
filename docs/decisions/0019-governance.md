@@ -4,7 +4,7 @@
 
 ## Context
 
-The [sales example](../examples/governance.ldl.ton) requires an audit record
+The [sales example](../examples/governance.ldl) requires an audit record
 for a user edit. It also recommends optimistic concurrency. An agent needs
 to see which condition it must satisfy and why it applies.
 

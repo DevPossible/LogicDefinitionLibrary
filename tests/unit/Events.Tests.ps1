@@ -1,8 +1,8 @@
 # Validate event payload shape and replay against an in-memory procedure double.
 $ErrorActionPreference = 'Stop'
 $examples = Join-Path $PSScriptRoot '../../docs/examples'
-$checkout = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/checkout.ldl.ton" | ConvertFrom-Json).domain.definitions
-$sales = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/reviews.ldl.ton" | ConvertFrom-Json).domain.definitions
+$checkout = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/checkout.ldl" | ConvertFrom-Json).domain.definitions
+$sales = (& "$PSScriptRoot/../../docs/examples/Read-Ldl.ps1" "$examples/reviews.ldl" | ConvertFrom-Json).domain.definitions
 $handler = $sales.reviews.definitions.recordApproval
 if ($checkout.QuoteApproved.payload -cne 'ApprovalNotice' -or $checkout.QuoteApproved.version -ne 1 -or
     $checkout.ApprovalNotice.fields.quote -cne 'QuoteTotals' -or $checkout.Money.unit -cne 'cent') {

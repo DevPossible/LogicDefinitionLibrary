@@ -1,4 +1,4 @@
-// Derived from reviews.ldl.ton for the isolated adoption exercise.
+// Derived from reviews.ldl for the isolated adoption exercise.
 {
   specVersion = "1.0",
   format = "ldl-draft/3",

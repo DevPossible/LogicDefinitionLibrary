@@ -1,7 +1,7 @@
 # Exercise the same draft through the PowerShell reader and the CLI report.
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '../..'
-$path = Join-Path $root 'docs/examples/governance.ldl.ton'
+$path = Join-Path $root 'docs/examples/governance.ldl'
 $before = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
 $library = & "$root/docs/examples/Read-Ldl.ps1" $path | ConvertFrom-Json
 foreach ($entry in @(

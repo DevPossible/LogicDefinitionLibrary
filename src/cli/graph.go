@@ -3,6 +3,7 @@ package cli
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -154,6 +155,10 @@ func (s source) read(root sourceReader, used map[string]string) ([]byte, error) 
 
 func resolve(path, bundlePath string) (graph, error) {
 	var g graph
+	implicit := path == ""
+	if implicit {
+		path = "project.ldl"
+	}
 	var root sourceReader
 	if bundlePath != "" {
 		b, err := readBundle(bundlePath)
@@ -174,6 +179,13 @@ func resolve(path, bundlePath string) (graph, error) {
 		root = dir
 	}
 	raw, err := root.ReadFile(filepath.Base(path))
+	if implicit && errors.Is(err, fs.ErrNotExist) {
+		// Never fall back for explicit paths, invalid content or unreadable files.
+		legacy, legacyErr := root.ReadFile("ldl.ton")
+		if !errors.Is(legacyErr, fs.ErrNotExist) {
+			raw, err = legacy, legacyErr
+		}
+	}
 	if err != nil {
 		return g, err
 	}

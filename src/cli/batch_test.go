@@ -20,9 +20,9 @@ const discountChanges = `{
 
 func TestDiscountBatch(t *testing.T) {
 	dir := fixture(t)
-	path := filepath.Join(dir, "discount.ldl.ton")
+	path := filepath.Join(dir, "discount.ldl")
 	before := read(t, path)
-	file := filepath.Join(dir, "edits.ton")
+	file := filepath.Join(dir, "edits.ldl")
 	write(t, file, []byte(discountChanges))
 	if !strings.Contains(run(t, "", "apply", path, "--from", file, "--dry-run", "--human"), "Previewed 3 operations") {
 		t.Fatal("missing human summary")
@@ -61,7 +61,7 @@ func TestDiscountBatch(t *testing.T) {
 }
 
 func TestBatchRollback(t *testing.T) {
-	path := filepath.Join(fixture(t), "discount.ldl.ton")
+	path := filepath.Join(fixture(t), "discount.ldl")
 	before := read(t, path)
 	for _, tc := range []struct{ old, new, want string }{
 		{"zeroCents", "tie", "operation 3"},

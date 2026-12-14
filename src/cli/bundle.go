@@ -84,7 +84,7 @@ func (b bundle) ReadFile(name string) ([]byte, error) {
 			return m.Bytes, nil
 		}
 	}
-	return nil, fmt.Errorf("no bundle member %s", wanted)
+	return nil, fmt.Errorf("no bundle member %s: %w", wanted, fs.ErrNotExist)
 }
 
 func readBundle(file string) (bundle, error) {

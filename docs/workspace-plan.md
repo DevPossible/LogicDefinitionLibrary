@@ -7,7 +7,7 @@ operations, explains which policies apply, edits only the relevant definitions
 and cases, and shows one diff. The author can save or discard the changes.
 A consumer can then adopt the reviewed policy version and check the result offline.
 
-**First demonstration** — On a disposable copy of the [discount library](examples/discount.ldl.ton),
+**First demonstration** — On a disposable copy of the [discount library](examples/discount.ldl),
 add a rule and its case together, preview the change and save. Verify the comment
 above the tie cases, the author schema and all unrelated bytes survive. Attempt
 to remove the referenced rule and show why the file stays unchanged.
@@ -197,16 +197,16 @@ structured documents out of command arguments. Reserve files or stdin for
 optional batches. Omitted fields on update retain their values.
 
 ```powershell
-ldl list sales.ldl.ton --kind function
-ldl get sales.ldl.ton function editNote
-ldl add sales.ldl.ton function editNote --operation "editNote(id, note) -> integer"
-ldl update sales.ldl.ton function editNote --operation "editNote(id, revision, note) -> integer"
-ldl rename sales.ldl.ton function editNote updateNote
-ldl remove sales.ldl.ton function updateNote
-ldl add sales.ldl.ton policy P003 --requirement "Audit every edit" --applies-to userEdits --requires auditSystem
-ldl update sales.ldl.ton policy P003 --applies-to userEdits --applies-to imports
-ldl apply discount.ldl.ton --from changes.ton --dry-run
-ldl apply discount.ldl.ton --from changes.ton
+ldl list sales.ldl --kind function
+ldl get sales.ldl function editNote
+ldl add sales.ldl function editNote --operation "editNote(id, note) -> integer"
+ldl update sales.ldl function editNote --operation "editNote(id, revision, note) -> integer"
+ldl rename sales.ldl function editNote updateNote
+ldl remove sales.ldl function updateNote
+ldl add sales.ldl policy P003 --requirement "Audit every edit" --applies-to userEdits --requires auditSystem
+ldl update sales.ldl policy P003 --applies-to userEdits --applies-to imports
+ldl apply discount.ldl --from changes.ldl --dry-run
+ldl apply discount.ldl --from changes.ldl
 ```
 
 - [x] Implement list, get, search, references and impact. Return bounded
@@ -237,7 +237,7 @@ ldl apply discount.ldl.ton --from changes.ton
 ## 4. Work across files
 
 - [x] Support a single file, repeated explicit files, a nonrecursive directory,
-  opt-in recursion and a named `*.workspace.ton` manifest. Define roots, include
+  opt-in recursion and a named `*.workspace.ldl` manifest. Define roots, include
   and exclude rules and read-only versus writable paths. Resolve relative paths
   against the manifest. Test deterministic discovery, duplicates, nested
   folders, generated outputs, symlinks, junctions and attempted path escapes.
@@ -264,9 +264,9 @@ See [combining documents](composition.md) for tested examples.
 
 | Command | Expected output |
 | --- | --- |
-| `ldl bundle a.ldl.ton b.ldl.ton --out sales.bundle.ton` | One portable container with independent documents, source bytes, identities, pins and digests |
-| `ldl merge a.ldl.ton b.ldl.ton --id example/sales --version 1.0.0 --out sales.ldl.ton` | One new editable draft with an explicit identity, compatible definitions and traceable origins |
-| `ldl resolve --manifest ldl.ton --out generated` | The existing per-target selection and lock, extended only for supported profiles |
+| `ldl bundle a.ldl b.ldl --out sales.bundle.ldl` | One portable container with independent documents, source bytes, identities, pins and digests |
+| `ldl merge a.ldl b.ldl --id example/sales --version 1.0.0 --out sales.ldl` | One new editable draft with an explicit identity, compatible definitions and traceable origins |
+| `ldl resolve --manifest project.ldl --out generated` | The existing per-target selection and lock, extended only for supported profiles |
 
 - [x] Specify and validate bundle membership. Round-trip three inputs, including
   comments and schemas, byte for byte. Detect tampering. Avoid machine-specific
@@ -296,13 +296,13 @@ Ship `ldl mcp` inside the [Go executable](../main.go). Keep files
 authoritative between sessions. All launch forms below support scoped queries.
 
 ```powershell
-ldl mcp --file sales.ldl.ton
-ldl mcp --file sales.ldl.ton --background
-ldl mcp --file sales.ldl.ton --stdio
-ldl mcp --file customers.ldl.ton --file orders.ldl.ton
+ldl mcp --file sales.ldl
+ldl mcp --file sales.ldl --background
+ldl mcp --file sales.ldl --stdio
+ldl mcp --file customers.ldl --file orders.ldl
 ldl mcp --folder ./definitions
 ldl mcp --folder ./definitions --recursive
-ldl mcp --workspace enterprise.workspace.ton
+ldl mcp --workspace enterprise.workspace.ldl
 ```
 
 - [x] Time-box half a day to test a client handshake through the executable and
@@ -345,7 +345,7 @@ The [guide](adoption.md) explains the evidence, permissions and draft formats.
   pins, exceptions, required resources and cases per target. Keep unconditional
   obligations. Exclude unrelated writers and their bindings. Update lock and
   fingerprint formats deliberately and test old inputs and unsupported versions.
-- [x] Use a new draft derived from [reviews](examples/reviews.ldl.ton) for
+- [x] Use a new draft derived from [reviews](examples/reviews.ldl) for
   `sales.reviews.editNote`. Declare a user edit, bind a fake audit system
   and add successful, stale, retry and outage cases. Implement the required
   domain selection and effect checks in Go using the [PowerShell selection
