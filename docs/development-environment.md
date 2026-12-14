@@ -4,7 +4,10 @@ LDL-1 · [Architecture](design.md)
 
 Use Git 2+, Go 1.25+ and PowerShell 7.4+ for source builds and signing tests.
 The package-manager examples in `aa.config.yaml` assume the relevant repositories are
-configured. The CLI embeds the TON reader. Run `./initialize.ps1` once with network access
+configured. The CLI includes the TON reader. The interactive import browser
+uses `golang.org/x/term` for keyboard input and dimensions and `golang.org/x/sys`
+for Windows console modes. The [notices](../src/cli/TERMINAL-LICENSE) ship
+in `ldl licenses`. Run `./initialize.ps1` once with network access
 to populate the Go module cache. Set `GOPROXY=off` for offline builds.
 PowerShell runs the local reader from Go source by default. For repeated runs,
 set `LDL_CLI` to the absolute path of your freshly built executable. Packaged

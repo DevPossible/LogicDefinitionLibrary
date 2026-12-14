@@ -22,6 +22,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
   ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
               [--revision LABEL] [--check | --prune]
@@ -190,8 +191,10 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		if len(params) != 0 {
 			return fmt.Errorf("usage: ldl licenses")
 		}
-		_, err := io.WriteString(stdout, tonLicense)
+		_, err := io.WriteString(stdout, tonLicense+"\n"+terminalLicense)
 		return err
+	case "LibraryImport", "library-import", "libraryimport":
+		return libraryImport(stdin, stdout, params)
 	case "read":
 		return readDocument(stdout, params)
 	case "gherkin":

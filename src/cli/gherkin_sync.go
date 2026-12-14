@@ -10,6 +10,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 )
@@ -36,7 +37,7 @@ func checkDirectory(dir string) error {
 		if err != nil {
 			return err
 		}
-		if !info.IsDir() || real != dir {
+		if !info.IsDir() || real != dir && !(runtime.GOOS == "windows" && strings.EqualFold(real, dir)) {
 			return fmt.Errorf("linked or invalid directory %s", dir)
 		}
 		return nil
@@ -45,12 +46,23 @@ func checkDirectory(dir string) error {
 
 // Publish complete bytes, using a no-replace link for new files.
 func putOutput(root *os.Root, name string, data []byte, replace bool) error {
-	tmp := ".ldl-stage-" + rand.Text()
-	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	tmp, err := stageOutput(root, data)
 	if err != nil {
 		return err
 	}
 	defer root.Remove(tmp)
+	if replace {
+		return root.Rename(tmp, name)
+	}
+	return root.Link(tmp, name)
+}
+
+func stageOutput(root *os.Root, data []byte) (string, error) {
+	tmp := ".ldl-stage-" + rand.Text()
+	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return "", err
+	}
 	if _, err = f.Write(data); err == nil {
 		err = f.Sync()
 	}
@@ -58,12 +70,10 @@ func putOutput(root *os.Root, name string, data []byte, replace bool) error {
 		err = closeErr
 	}
 	if err != nil {
-		return err
+		root.Remove(tmp)
+		return "", err
 	}
-	if replace {
-		return root.Rename(tmp, name)
-	}
-	return root.Link(tmp, name)
+	return tmp, nil
 }
 
 func scanFeatures(root *os.Root) (output, error) {

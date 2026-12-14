@@ -78,11 +78,17 @@ and existing case translation. Keep generated files out of the authoring path.
 
 ## Additional LDL CLI work
 
-- [ ] **12 · LDL · LibraryImport.** Browse a local library recursively.
+- [x] **12 · LDL · LibraryImport.** Browse a local library recursively.
   Show file checkboxes and a selection count and list in a second pane.
   Copy confirmed selections to the current project or `--targetdir`,
   preserve relative paths and original bytes, and prevent overwrites.
   Test cancellation, invalid documents, linked paths and collisions.
+
+The [import browser](cli.md#import-a-library) supports arrow keys, Space,
+review and confirmation, and numbered input in noninteractive terminals.
+Run `go test ./src/cli -run 'TestImport|TestLibraryImport'`. A Windows
+pseudo-terminal check also exercised folder collapse, selection and copy.
+The copied file matched its source byte for byte.
 
 ## First local slice
 
@@ -120,6 +126,12 @@ tags and step text matched. All 12 archived retirement IDs remained in the
 source reports and out of the emitted features. This used synthetic approval
 references and retirement reasons. It checks generation only. Consumer
 execution, historical metadata and migration remain separate.
+
+The [workspace commands](requirements.md#generate-and-check-a-workspace)
+implement the LDL portion of item 6. Run `go test ./src/cli -run TestFeatureWorkspace`
+for validation, selection, stable output, read-only comparison, guarded
+pruning and interrupted-write recovery. The consumer integration remains
+outside this repository.
 
 ## Consumer acceptance and open decisions
 

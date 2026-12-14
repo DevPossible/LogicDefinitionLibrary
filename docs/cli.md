@@ -5,6 +5,50 @@
 See [combining documents](composition.md) for `bundle`, `unbundle`,
 `merge` and offline use of a bundled manifest.
 
+## Import a library
+
+**Source preview** · From a checkout use `go run . LibraryImport docs/examples --targetdir .build/sample-project`.
+With a CLI built from this revision, run either command below.
+
+```sh
+ldl LibraryImport ../library
+ldl LibraryImport ../library --targetdir ./project
+```
+
+The browser shows the source and destination above two columns. The left
+side lists folders and files with checkboxes. The right side lists the
+selected paths and their total, even when a folder is collapsed. By default
+LDL copies to the current directory. `library-import` is an alias.
+
+| Key | Action |
+| --- | --- |
+| Up / Down, Page Up / Page Down | Move through the library |
+| Space | Toggle a file or fold a folder |
+| Left / Right | Collapse or expand a folder |
+| A | Select all files, including collapsed folders, or clear all |
+| `[` / `]` | Scroll the selected paths |
+| Enter, then Y | Review the destination and confirm the copy |
+| N at confirmation | Return to the browser |
+| Q or Ctrl+C | Cancel |
+
+With redirected input or output, enter a displayed row number on its own
+line to toggle it. Use `n` and `p` to page, `a` for all, `import` to
+review, then `y` to confirm. Use `q` to cancel. End of input cancels.
+
+The scan checks `.ton` and `.ldl` documents recursively against LDL's built-in
+profiles and skips invalid inputs, links, `.git` and `node_modules`. The
+browser shows how many candidate documents failed validation. Choose any
+required dependencies too. Import copies only your selection, preserves
+original bytes and relative paths, and leaves source files in place. For
+example, `pricing/round.ldl.ton` goes to `project/pricing/round.ldl.ton`.
+It does not resolve dependencies, rewrite pins or update a project manifest.
+
+LDL rechecks the selected source digests and all destinations before copying.
+Existing paths stop the import. New files are staged on the target filesystem,
+which must support hard links. If publication of a later file fails, LDL
+removes earlier copies that still match its staged files. A process crash
+can leave partial output. Review the target before retrying.
+
 ## Project setup
 
 Install with Node.js 22 or later, then run the CLI in your project directory.
@@ -84,7 +128,7 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
 | `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Source preview for [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
 | `gherkin --strict --workspace FILE --out DIR [--check]` | Generate [a workspace](requirements.md#generate-and-check-a-workspace) or verify it offline. |
-| `licenses` | Display the embedded TON dependency notice. |
+| `licenses` | Display the TON, Go terminal and system package notices. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
 | `explain` | Trace every selected root to a pinned operation. See [the example report](#trace-a-dependency). |

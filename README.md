@@ -50,6 +50,14 @@ from this checkout. Draft scenarios through the CLI or MCP, review them
 individually and export approved scenarios with their public tags and Background.
 See the [implementation checklist](docs/requirements-plan.md) for remaining work.
 
+## Import files from a local library
+
+From this checkout, try `go run . LibraryImport docs/examples --targetdir .build/sample-project`.
+Move with the arrow keys, press Space to check files and review the selection
+on the right. Press Enter and then Y to copy. Without `--targetdir` the
+[import browser](docs/cli.md#import-a-library) uses the current directory.
+It keeps subfolders intact and refuses to overwrite existing files.
+
 ## Review an edit before saving
 
 From the checkout in PowerShell 7, make a disposable copy of the discount
