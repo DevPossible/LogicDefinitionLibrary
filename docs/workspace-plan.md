@@ -31,7 +31,7 @@ implementation. The scenarios and new formats remain drafts.
 | 6. MCP | 4 | Repeat CLI operations in a long-running design session |
 | 7. Adoption | 5, 6 | Verify an audited edit and a policy upgrade across workflows |
 | 8. Publication | 7 | Verify the released CLI, documentation and public sites |
-| 9. TON release | 8 | Verify LDL against the stable TON Go module |
+| 9. TON release | 8 | Verify LDL against the latest stable TON Go release |
 
 Write examples, tests and reference material alongside each step. Keep new
 formats opt-in. A phase can ship independently once its advertised capabilities
@@ -394,10 +394,11 @@ credentials, private ticket content or session state in public artifacts.
   destinations. If one fails, restore its previous reviewed content, record
   the gap and recheck it before closing the epic.
 
-## 9. Adopt TON 1.0.0
+## 9. Adopt the latest stable TON release
 
-- [ ] Once published, compare the Go module at `src/Go/v1.0.0` with the
-  baseline `3f636bc43cf0`. Update `github.com/DevPossible/devpossible-ton/src/Go`
-  to `v1.0.0` in `go.mod` and refresh `go.sum`. Check for any newer APIs
-  required by phase 2 before replacing the pin. Run `go mod verify`, the Go
-  and PowerShell suites and the offline build. Confirm unchanged TON behavior.
+- [ ] After phase 8, run `go list -m github.com/DevPossible/devpossible-ton/src/Go@latest`.
+  Record the resolved stable version on LDL-7. Compare its Go module with
+  baseline `3f636bc43cf0` and check compatibility with the phase 2 editing APIs.
+  Pin the reviewed version in `go.mod` and refresh `go.sum`. Run `go mod verify`,
+  the Go and PowerShell suites and the offline build. Verify TON behavior,
+  including lossless edits, and document any compatibility changes.
