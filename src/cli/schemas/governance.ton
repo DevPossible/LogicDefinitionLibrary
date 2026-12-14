@@ -21,6 +21,7 @@
   /policies/*/requirement = string(required, nonEmpty),
   /policies/*/appliesTo = array:string(required, minCount(1), unique),
   /policies/*/requires = array:string(minCount(1), unique),
+  /policies/*/forbids = array:string(minCount(1), unique),
   /policies/*/decisions = array:string(minCount(1), unique),
   /guidance = object(required),
   /guidance/*/recommendation = string(required, nonEmpty),

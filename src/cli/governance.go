@@ -37,6 +37,7 @@ type policy struct {
 	Requirement string   `json:"requirement"`
 	AppliesTo   []string `json:"appliesTo"`
 	Requires    []string `json:"requires,omitempty"`
+	Forbids     []string `json:"forbids,omitempty"`
 	Decisions   []string `json:"decisions,omitempty"`
 }
 
@@ -100,7 +101,7 @@ func (g governance) validate() error {
 				return fmt.Errorf("policy %s: decision %s superseded by %s", id, ref, next)
 			}
 		}
-		for _, resource := range p.Requires {
+		for _, resource := range slices.Concat(p.Requires, p.Forbids) {
 			if !name.MatchString(resource) {
 				return fmt.Errorf("policy %s: invalid resource %q", id, resource)
 			}

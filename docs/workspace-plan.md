@@ -68,8 +68,10 @@ sample applications. They do not establish doctrines for this project.
 ## 1. Reusable governance
 
 **In progress.** The [standalone governance reader and scoped report](cli.md#inspect-a-governance-set)
-exercise the [draft profile](ton.md#governance-records). See
-[decision 0019](decisions/0019-governance.md) for what remains outside this check.
+exercise the [draft profile](ton.md#governance-records). The
+[consumer plan](cli.md#review-inherited-obligations) checks explicit scope
+assignments, resource conflicts, reviewed exceptions and declared evidence.
+Automatic discovery from application operations and independent proof remain open.
 
 Extend [definitions](definitions.md), [behavioral contracts](behavioral-contracts.md),
 the [profile schemas](../src/cli/schemas/) and [TON reader](../src/cli/ton.go).
@@ -140,15 +142,19 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
 Extend [CLI dispatch](../src/cli/cli.go) and [CLI tests](../src/cli/cli_test.go).
 The existing `ldl update --check` and `ldl update --skills` must stay compatible.
 Use the positional file and entity form for edits and reject mixed maintenance flags.
+Give each property its own named flag. Repeat the flag for list items. Keep
+structured documents out of command arguments. Reserve files or stdin for
+optional batches. Omitted fields on update retain their values.
 
 ```powershell
 ldl list sales.ldl.ton --kind function
 ldl get sales.ldl.ton function editNote
-ldl add sales.ldl.ton function --from editNote.ton
-ldl update sales.ldl.ton function editNote --from changes.ton
+ldl add sales.ldl.ton function editNote --operation "editNote(id, note) -> integer"
+ldl update sales.ldl.ton function editNote --operation "editNote(id, revision, note) -> integer"
 ldl rename sales.ldl.ton function editNote updateNote
 ldl remove sales.ldl.ton function updateNote
-ldl add sales.ldl.ton policy --stdin --json
+ldl add sales.ldl.ton policy P003 --requirement "Audit every edit" --applies-to userEdits --requires auditSystem
+ldl update sales.ldl.ton policy P003 --applies-to userEdits --applies-to imports
 ldl apply discount.ldl.ton --from changes.ton --dry-run
 ldl apply discount.ldl.ton --from changes.ton
 ```

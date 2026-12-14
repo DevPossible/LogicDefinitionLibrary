@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -120,6 +119,25 @@ func (l library) validate() (string, error) {
 	return m[1], nil
 }
 
+// A pin authorizes one exact local document under the consumer directory.
+func (s source) read(root *os.Root, used map[string]string) ([]byte, error) {
+	if !identity.MatchString(s.ID) || !semver.MatchString(s.Version) || !fs.ValidPath(s.Path) || strings.ContainsAny(s.Path, "\\:") {
+		return nil, fmt.Errorf("invalid source %q or unsafe path %q", s.ID, s.Path)
+	}
+	if prev, ok := used[s.ID]; ok {
+		return nil, fmt.Errorf("conflicting pins for %s at %s and %s", s.ID, prev, s.Path)
+	}
+	used[s.ID] = s.Path
+	data, err := root.ReadFile(s.Path)
+	if err != nil {
+		return nil, err
+	}
+	if digest(data) != s.SHA256 {
+		return nil, fmt.Errorf("SHA-256 mismatch for %s", s.Path)
+	}
+	return data, nil
+}
+
 func resolve(path string) (graph, error) {
 	var g graph
 	raw, err := os.ReadFile(path)
@@ -141,24 +159,9 @@ func resolve(path string) (graph, error) {
 	libs := map[string]library{}
 	used := map[string]string{}
 	for _, s := range r.Sources {
-		if !identity.MatchString(s.ID) || !semver.MatchString(s.Version) || !fs.ValidPath(s.Path) || strings.ContainsAny(s.Path, "\\:") {
-			return g, fmt.Errorf("invalid source %q or unsafe path %q", s.ID, s.Path)
-		}
-		if prev, ok := used[s.ID]; ok {
-			return g, fmt.Errorf("conflicting pins for %s at %s and %s", s.ID, prev, s.Path)
-		}
-		used[s.ID] = s.Path
-		file, err := root.Open(s.Path)
+		data, err := s.read(root, used)
 		if err != nil {
 			return g, err
-		}
-		data, err := io.ReadAll(file)
-		file.Close()
-		if err != nil {
-			return g, err
-		}
-		if digest(data) != s.SHA256 {
-			return g, fmt.Errorf("SHA-256 mismatch for %s", s.Path)
 		}
 		var l library
 		if err := decode(data, &l); err != nil {

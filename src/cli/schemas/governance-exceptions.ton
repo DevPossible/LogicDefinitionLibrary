@@ -1,0 +1,9 @@
+{}
+#! {
+  /manifestSha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /target = string(required, nonEmpty),
+  /exceptions = array:object(required, minCount(1)),
+  /exceptions/*/policy = string(required, nonEmpty),
+  /exceptions/*/reason = string(required, nonEmpty),
+  /exceptions/*/approvedBy = string(required, nonEmpty)
+}

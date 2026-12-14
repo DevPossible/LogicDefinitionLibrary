@@ -23,6 +23,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
   ldl validate|plan [--manifest ldl.ton]
+  ldl validate|plan --governance FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
   ldl explain SET --governance FILE [--scope LABEL]
   ldl resolve|translate [--manifest ldl.ton] [--out generated]
@@ -151,7 +152,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var manifest, out, workflow, agent, query string
-	var governanceFile, scope string
+	var governanceFile, scope, exceptions string
 	var list, check, skills, apply bool
 	params := args[1:]
 	switch cmd {
@@ -187,6 +188,10 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
 		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		if cmd == "plan" || cmd == "validate" {
+			flags.StringVar(&governanceFile, "governance", "", "consumer governance file")
+			flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
+		}
 		if cmd != "plan" && cmd != "validate" {
 			flags.StringVar(&out, "out", "generated", "translation directory")
 		}
@@ -223,6 +228,16 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		}
 		if manifest == "" {
 			manifest = "ldl.ton"
+		}
+	}
+	if cmd == "plan" || cmd == "validate" {
+		selected := map[string]bool{}
+		flags.Visit(func(f *flag.Flag) { selected[f.Name] = true })
+		if selected["governance"] || selected["exceptions"] {
+			if selected["manifest"] || governanceFile == "" || selected["exceptions"] && exceptions == "" {
+				return fmt.Errorf("use --governance FILE [--exceptions FILE] without --manifest")
+			}
+			return planGovernance(stdout, governanceFile, exceptions, cmd == "validate")
 		}
 	}
 	if cmd == "update" {

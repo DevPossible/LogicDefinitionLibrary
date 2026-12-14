@@ -167,6 +167,28 @@ standalone file or `--manifest` for the existing pinned dependency report.
 The [governance profile](ton.md#governance-records) describes declarations.
 An application still needs to bind resources and verify its behavior.
 
+### Review inherited obligations
+
+Run these from the checkout. The first command produces a JSON report. The
+second deliberately fails because both libraries are drafts and the cases
+still need evidence.
+
+```sh
+go run . plan --governance docs/examples/reviews.governance.ton
+go run . validate --governance docs/examples/reviews.governance.ton
+```
+
+The [consumer](examples/reviews.governance.ton) selects the same audit policy
+through the organization and the reviews module. Look for both origins on
+`P003` and the additional revision requirement `R1` on the definition.
+Unknown applicability, unavailable resources, conflicting requirements and
+missing or failed observations appear in `blockers`. Invalid references or
+changed pins fail before any report is printed.
+
+Both commands accept an optional `--exceptions FILE` supplied by the consumer.
+Review its authority independently before use. See [consumer governance](ton.md#consumer-governance)
+for the review format and the limits of validation.
+
 ## Export and update skills
 
 Run `ldl export --list` to inspect the bundled files. Run `ldl export --out review`

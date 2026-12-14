@@ -72,10 +72,12 @@ in Q2. Keep the timing and consequences of application checks in
 | Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ton) |
 | Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ton) |
 | Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl.ton) |
+| Consumer governance | `ldl-governance-consumer-draft/1` | [Review edits](examples/reviews.governance.ton) |
+| Exception review | `ldl-governance-exceptions-draft/1` | [Consumer approval](#consumer-governance) |
 
 The source CLI supports `read` for every profile. Domain, bindings, application
 and acceptance drafts have structural checks. The sales pilot adds PowerShell checks.
-Only the first two participate in the Go dependency resolver.
+Only the first two participate in the Go function dependency resolver.
 
 ## Governance records
 
@@ -100,10 +102,32 @@ references to the successor. The reader rejects competing accepted successors,
 missing references, repeated set members and cycles. It checks one file at a
 time. It cannot establish who authorized a decision or compare revision history.
 
-Try [the scoped report](cli.md#inspect-a-governance-set). Scope labels and
-resource names are explicit declarations. Application inheritance, trusted
-exceptions, cross-library pins and runtime evidence remain on the
-[implementation checklist](workspace-plan.md).
+## Consumer governance
+
+The [review example](examples/reviews.governance.ton) describes one target.
+Pin each local library in `sources` by ID, version, relative path and SHA-256.
+An optional `inline` library uses the same schema and is covered by the
+consumer file's hash. Attach sets as `owner/library@version#set` to ordered
+`scopes` from organization through application, library, domain, module and
+definition. Levels may be skipped. The last ID must equal `target`.
+
+List applicable action, surface and resource labels in `labels` and known
+absences in `excluded`. A match on any label selects a record. An undecided
+mandatory label with no match blocks validation. All selected policies apply
+together. Compare `requires` and `forbids` with the consumer's `resources`.
+Names never confer permissions. Review conflicting prose separately.
+
+Each evidence entry names the qualified policy and a case. Use `declared`
+until execution or review. For `executed` or `manual`, supply an `observation`
+reference and a `result` of `pass` or `fail`. The CLI checks declarations and
+reported outcomes. It cannot authenticate the author or run the cited tests.
+
+Only the consumer can supply a [separate exception file](cli.md#review-inherited-obligations)
+with `format = "ldl-governance-exceptions-draft/1"`, the exact `target`,
+`manifestSha256` from the plan and an `exceptions` array. Each entry needs a
+qualified `policy`, `reason` and `approvedBy`. A waiver covers just that policy
+on that target, stays visible in the report and expires on any manifest change.
+Treat this file as a trusted review input. A name alone cannot prove approval.
 
 ## Preserve comments and evidence
 

@@ -87,6 +87,10 @@ func projectTON(data []byte, out any) ([]byte, error) {
 		profile = "bindings"
 	case "ldl-governance-draft/1":
 		profile = "governance"
+	case "ldl-governance-consumer-draft/1":
+		profile = "governance-consumer"
+	case "ldl-governance-exceptions-draft/1":
+		profile = "governance-exceptions"
 	default:
 		return nil, fmt.Errorf("missing or unsupported LDL format %q", format)
 	}
@@ -116,6 +120,14 @@ func projectTON(data []byte, out any) ([]byte, error) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
 	// Reading or explaining governance must check the same local references.
+	if out == nil {
+		switch profile {
+		case "governance-consumer":
+			out = &governanceRequest{}
+		case "governance-exceptions":
+			out = &exceptionReview{}
+		}
+	}
 	g, wantGovernance := out.(*governance)
 	if wantGovernance && profile != "governance" {
 		return nil, fmt.Errorf("expected a governance library")
@@ -134,6 +146,11 @@ func projectTON(data []byte, out any) ([]byte, error) {
 	if g != nil {
 		if err := g.validate(); err != nil {
 			return nil, fmt.Errorf("%s: %w", format, err)
+		}
+	}
+	if request, ok := out.(*governanceRequest); ok {
+		if err := request.validate(); err != nil {
+			return nil, err
 		}
 	}
 	return raw, nil
