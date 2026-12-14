@@ -203,6 +203,10 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		switch kind {
 		case "set":
 			collect("member", value)
+		case "scenario":
+			if replacement := stringField(attr, "replacement"); replacement != "" {
+				link(local + "scenario/" + replacement)
+			}
 		case "case":
 			collect("rule", attr["rule"])
 			collect("source", attr["source"])
@@ -265,7 +269,12 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		}
 		// Index prose tokens once at the owning record, excluding child entities.
 		if len(bindings) > 0 {
-			for _, token := range referenceTokens(value) {
+			tokens := referenceTokens(value)
+			if kind == "scenario" {
+				// Scenario steps are strings, not named child records.
+				tokens = append(tokens, referenceTokens(attr["steps"])...)
+			}
+			for _, token := range tokens {
 				if _, ok := bindings[token]; ok {
 					link(local + "#" + token)
 				}

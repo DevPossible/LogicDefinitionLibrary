@@ -22,7 +22,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
-  ldl gherkin FILE [--out NEW.feature]
+  ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
   ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
   ldl unbundle FILE --out NEW_DIRECTORY
   ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]
@@ -59,6 +59,8 @@ explain shows the source pin and paths from selected roots to a dependency.
 explain --governance prints the selected policies and recommendations as JSON.
 read checks a TON document against its profile and prints JSON for adapters.
 gherkin exports Given/When/Then requirements and keeps prose as comments.
+Use --strict for approved scenarios in a requirements profile. Repeat --scenario
+for public IDs. With --out, strict export prints a JSON coverage report.
 For requirements use --given, --when, --then or free-form --text.
 mcp serves local HTTP in the foreground. --background prints details and exits.
 Use --stdio for an agent-managed process with details on stderr.

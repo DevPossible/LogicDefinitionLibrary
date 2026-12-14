@@ -231,7 +231,7 @@ func (s mergeSource) remap(keys entityKeys, translate func(string) string) (fiel
 	mapping := mergeMapping(keys, d.keys, translate)
 	info["mapping"] = mapping
 	delete(d.data, "entityKeys")
-	text, err := keyReferences(literal(d.data), d.keys, mapping)
+	text, err := keyReferences(literal(d.data), d.keys, mapping, d.data["format"] == requirementsFormat)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -55,6 +55,12 @@ func (d *draft) patchChildren(body string, p ownerRecord, id string, opt editOpt
 			old = members[id]
 		}
 	}
+	if opt.kind == "scenario" {
+		prior, _ := old.(fields)
+		if err := opt.reviewScenario(prior); err != nil {
+			return "", err
+		}
+	}
 	before, err := d.selector(opt.kind, opt.before)
 	if err != nil {
 		return "", err
