@@ -32,7 +32,7 @@ type change struct {
 
 func changeOptions(c change) (editOptions, error) {
 	opt := editOptions{action: c.Action, kind: c.Kind, id: c.ID, newID: c.NewID, before: c.Before, after: c.After, properties: fields{}}
-	if collections[c.Kind] == "" || c.ID == "" {
+	if collections[c.Kind] == "" && !(c.Action == "rename" && c.Kind == "operation") || c.ID == "" {
 		return opt, fmt.Errorf("expected a supported kind and ID")
 	}
 	if c.Before != "" && c.After != "" || c.Action != "add" && (c.Before != "" || c.After != "") {

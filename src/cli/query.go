@@ -224,11 +224,25 @@ func indexFile(idx *workspace.Index, file workspace.File, data []byte) error {
 		case "action":
 			collect("journey", attr["journey"])
 		case "source":
+			scopes, _ := root["scopes"].([]any)
+			for _, entry := range scopes {
+				scope, _ := entry.(fields)
+				sets, _ := scope["sets"].([]any)
+				for _, v := range sets {
+					if ref, ok := v.(string); ok && strings.HasPrefix(ref, id+"@") {
+						link(ref)
+					}
+				}
+			}
 			roots, _ := root["roots"].([]any)
 			for _, r := range roots {
 				if s, ok := r.(string); ok && strings.HasPrefix(s, id+"@") {
 					add("roots", s)
 				}
+			}
+		case "evidence":
+			if policy := stringField(attr, "policy"); policy != "" {
+				link(policy)
 			}
 		case "operation", "function", "process", "workflow", "step":
 			collect("calls", attr["calls"])

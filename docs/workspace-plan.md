@@ -203,11 +203,11 @@ ldl apply discount.ldl.ton --from changes.ton
   and exclude rules and read-only versus writable paths. Resolve relative paths
   against the manifest. Test deterministic discovery, duplicates, nested
   folders, generated outputs, symlinks, junctions and attempted path escapes.
-- [ ] Index definitions and reverse references incrementally. Compare changes
+- [x] Index definitions and reverse references incrementally. Compare changes
   against a full rebuild after add, remove, rename and external edits. Discovery
   grants no dependency, policy inheritance or extra write authority. Show
   unresolved external references and the limits of the scanned scope.
-- [ ] Preview a cross-file rename with each affected file and originating
+- [x] Preview a cross-file rename with each affected file and originating
   reference. Reject a read-only dependent or stale revision before writing.
   Reload clean external changes and preserve dirty buffers for reconciliation.
 - [x] Time-box one day to demonstrate recoverable multi-file saves on supported

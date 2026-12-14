@@ -260,6 +260,38 @@ buffer available for review. `ldl_discard` reloads the file and clears history.
 Close a stdio connection to abandon all unsaved changes. Key reissue with
 `apply` writes immediately and requires a clean buffer.
 
+## Review a cross-file rename
+
+Start with a disposable folder containing `discount.ldl.ton`,
+`round.ldl.ton` and `discount.consumer.ton` from [the examples](examples/).
+Run the commands from inside that folder.
+
+```powershell
+$argsForRename = @('rename-workspace', 'round.ldl.ton', 'operation', 'nearest', 'rounded', '--folder', '.')
+$preview = ldl @argsForRename | ConvertFrom-Json
+$preview.files | Format-List file, references, diff
+ldl @argsForRename --apply --if-sha256 $preview.sha256 --repin
+ldl plan --manifest discount.consumer.ton
+```
+
+The preview shows the operation signature, the dependent call
+`round.rounded` and both new source digests. It includes all scanned
+revisions in the review hash. Change the scope or any file and a new
+preview is required. Only add `--repin` after reviewing the draft consumer
+pins. Local `rename` never changes another file. Generated locks, receipts
+and published snapshots remain separate.
+
+The same command handles governance set assignments and declared policy
+evidence. Review executed evidence and approved exceptions separately.
+Read-only dependents and mismatched pins block the save. Include all relevant
+drafts using repeated `--file`, `--folder` with optional `--recursive`, or
+`--workspace`. The preview cannot identify references outside that scope.
+
+In a clean MCP session call `ldl_rename_workspace` with `file`, `kind`, `id`
+and `newId`. Repeat with `apply`, the reviewed `ifSha256` and, for changed
+pins, `repin`. This commits the group immediately. Use `ldl_rename` for a
+staged local change.
+
 ## Save and recover multiple files
 
 Use `ldl_diff` on each changed file before calling `ldl_save_all` with

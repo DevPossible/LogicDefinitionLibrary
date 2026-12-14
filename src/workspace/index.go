@@ -125,8 +125,8 @@ func matchID(n *Node, selector string) bool {
 	return selector == n.ID || strings.HasSuffix(n.ID, "."+selector) || (selector != "" && n.Key == selector)
 }
 
-func (idx *Index) dependents(root nodeRef, transitive bool) ([]nodeRef, map[nodeRef][]string, error) {
-	via := map[nodeRef][]string{root: nil}
+func (idx *Index) dependents(root nodeRef, transitive bool) ([]nodeRef, map[nodeRef]nodeRef, error) {
+	via := map[nodeRef]nodeRef{root: {}}
 	queue := []nodeRef{root}
 	for i := 0; i < len(queue); i++ {
 		cur := queue[i]
@@ -142,7 +142,7 @@ func (idx *Index) dependents(root nodeRef, transitive bool) ([]nodeRef, map[node
 			if _, ok := via[n]; ok {
 				continue
 			}
-			via[n] = append(slices.Clone(via[cur]), cur.label())
+			via[n] = cur
 			queue = append(queue, n)
 		}
 		if !transitive {
@@ -217,7 +217,7 @@ func (idx *Index) Query(q Query) (Page, error) {
 		}
 	}
 	slices.SortFunc(found, compareNodes)
-	var via map[nodeRef][]string
+	var via map[nodeRef]nodeRef
 	if one {
 		if len(found) == 0 {
 			return page, fmt.Errorf("unknown entity %q", q.ID)
@@ -240,7 +240,13 @@ func (idx *Index) Query(q Query) (Page, error) {
 		page.Next = &end
 	}
 	for _, ref := range found[start:end] {
-		m := Match{Node: *ref.node, File: ref.doc.File, SHA256: ref.doc.SHA256, Format: ref.doc.Format, Via: via[ref]}
+		m := Match{Node: *ref.node, File: ref.doc.File, SHA256: ref.doc.SHA256, Format: ref.doc.Format}
+		// Materialize paths only for this page. A chain of N dependencies
+		// otherwise keeps N*(N-1)/2 labels alive during traversal.
+		for parent := via[ref]; parent.node != nil; parent = via[parent] {
+			m.Via = append(m.Via, parent.label())
+		}
+		slices.Reverse(m.Via)
 		if q.Action != "list" {
 			size := 256
 			if q.Action == "get" {

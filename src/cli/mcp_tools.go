@@ -83,6 +83,9 @@ func (h *mcpHost) tools() []fields {
 		"file": file, "apply": fields{"type": "boolean"}, "ifSha256": fields{"type": "string", "pattern": "^[0-9a-f]{64}$"},
 	}))
 	list = append(list, tool("save_all", "Save every dirty file in the session with recoverable replacements.", fields{}))
+	list = append(list, tool("rename_workspace", "Preview a cross-file rename. Apply the reviewed hash immediately from a clean session.", fields{
+		"file": file, "kind": str, "id": str, "newId": str, "apply": fields{"type": "boolean"}, "ifSha256": str, "repin": fields{"type": "boolean"},
+	}, "file", "kind", "id", "newId"))
 	return append(list, editingTools(file)...)
 }
 
@@ -113,6 +116,21 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 		return nil, invalid
 	}
 	switch call.Name {
+	case "ldl_rename_workspace":
+		var args renameRequest
+		if err := dec.Decode(&args); err != nil {
+			return nil, invalid
+		}
+		for _, b := range h.buffers {
+			if b.dirty() {
+				return toolResult("", fmt.Errorf("save or discard staged edits before a workspace rename"))
+			}
+		}
+		report, err := renameWorkspace(h.files, args)
+		if err == nil && args.Apply {
+			h.buffers = nil
+		}
+		return toolResult(string(encode(report)), err)
 	case "ldl_save_all":
 		if err := dec.Decode(&struct{}{}); err != nil {
 			return nil, invalid

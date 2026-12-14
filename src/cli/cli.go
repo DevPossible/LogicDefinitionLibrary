@@ -34,6 +34,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl apply FILE --from CHANGES.ton|- [--dry-run] [--if-sha256 HASH] [--json | --human]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
   ldl recover [ID [--apply]]
+  ldl rename-workspace FILE KIND ID NEW-ID (--workspace FILE | --folder DIR [--recursive] | --file FILE ...) [--apply --if-sha256 HASH [--repin]]
   ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
   ldl plan|validate|resolve|translate|check|verify --bundle FILE [--manifest NAME]
@@ -188,6 +189,8 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 			return err
 		}
 		return recoverCommand(stdout, root, params)
+	case "rename-workspace":
+		return renameWorkspaceCommand(stdout,params)
 	case "bundle", "unbundle":
 		return bundleCommand(stdout, cmd, params)
 	case "merge":

@@ -219,7 +219,7 @@ func editCommand(out io.Writer, action string, args []string) error {
 			return fmt.Errorf("expected FILE KIND ID followed by property flags")
 		}
 		opt.kind, opt.id, args = args[0], args[1], args[2:]
-		if collections[opt.kind] == "" {
+		if collections[opt.kind] == "" && !(action == "rename" && opt.kind == "operation") {
 			return fmt.Errorf("unsupported entity kind %q", opt.kind)
 		}
 		f.BoolVar(&opt.preview, "dry-run", false, "preview the edit")

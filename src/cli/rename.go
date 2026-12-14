@@ -12,6 +12,23 @@ import (
 // governance references by ID without touching ordinary prose.
 func (d *draft) rename(opt editOptions, report fields) error {
 	kind, next := opt.kind, opt.newID
+	if kind == "operation" {
+		sig := stringField(d.data, "operation")
+		current, rest, ok := strings.Cut(sig, "(")
+		root, err := d.selector(kind, opt.id)
+		if err != nil {
+			return err
+		}
+		if d.cases == nil || !ok || root != "root" && root != current {
+			return fmt.Errorf("unknown operation %q", opt.id)
+		}
+		if !signature.MatchString(next+"("+rest) || next == current {
+			return fmt.Errorf("invalid new operation name %q", next)
+		}
+		d.data["operation"] = next + "(" + rest
+		report["kind"], report["id"], report["newId"], report["key"] = kind, current, next, d.keys.keyFor(kind, "root")
+		return d.replace("operation", literal(d.data["operation"]))
+	}
 	old, err := d.selector(kind, opt.id)
 	if err != nil {
 		return err
