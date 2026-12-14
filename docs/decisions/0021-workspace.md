@@ -81,6 +81,9 @@ candidates and one saved candidate (504). Warm queries reuse the index.
 These counts exclude schema parsing.
 
 Repeat with `./scripts/measure-workspace.ps1 -CLI PATH_TO_LDL -Verbose`.
+For Linux, start the manual GitLab `measure-workspace` job after `cli`.
+It replays both paths against the native release binary and saves the JSON
+report as a job artifact. Compare runs on similar hardware and load.
 Proposed review thresholds on comparable hardware are 25 ms for warm query
 p95, 500 ms for staged edit p95, 128 MiB peak working set and 4 KiB per
 single-policy response. Confirm thresholds on the release runner before

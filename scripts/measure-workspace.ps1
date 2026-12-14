@@ -89,7 +89,7 @@ try {
     $queries = foreach ($i in 1..51) {
         $clock.Restart()
         $result = Invoke-MeasurementTool ($i + 1) 'get' @{ file = $draft; kind = 'policy'; id = "P$i" }
-        if ($result.content[0].text.Length -gt 4096) { throw 'Unbounded entity reply' }
+        if ([Text.Encoding]::UTF8.GetByteCount($result.content[0].text) -gt 4096) { throw 'Unbounded entity reply' }
         $clock.Elapsed.TotalMilliseconds
     }
     $edits = foreach ($i in 1..$Count) {
