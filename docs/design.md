@@ -10,6 +10,9 @@ F-005 through F-008 version 1, F-009 version 2 and
 F-010 version 1 are drafts. No product doctrines
 or approved scenarios exist yet. The choices below are hypotheses for review.
 
+The [workspace implementation plan and checklist](workspace-plan.md) covers
+shared policies, safe editing, combining files and agent sessions under LDL-7.
+
 ## The unit of reuse
 
 An LDL release describes **observable behavior**. Its identity survives translation into
@@ -81,7 +84,9 @@ or online model is required to read an LDL. See [decision 0002](decisions/0002-c
 The [discount example](examples/discount.ldl.ton) calls [rounding](examples/round.ldl.ton).
 The string signatures and prose are readable sketches. A future schema must define argument
 order, exact numeric domains, missing versus null, error codes and comparison semantics.
-Each simple vector names one rule and has exactly one result or error. Stateful cases
+Each simple vector links to one [source entry](decisions/0020-entity-keys.md)
+and has exactly one result or error. Only links to a rule count toward its
+coverage. Stateful cases
 also assert snapshots, calls and emitted events after each command. Cases address the public
 operation, independent of native names and exception classes. Adapters must surface unknown
 errors and malformed results as failures. A disagreement between a rule and a test stops
@@ -121,9 +126,35 @@ binding and hook, and generates code within a staging area. The **runner** invok
 consumer-approved native adapter with data and compares its observed results with the
 locked cases. A model cannot grade its own output or relax the expected results.
 [Decision 0003](decisions/0003-tooling.md) specifies the boundary.
-The [Go CLI](cli.md) implements the local function subset.
+The [Go CLI](cli.md) resolves local functions and a limited
+[domain operation](adoption.md) with pinned bindings and governance.
 [Decision 0017](decisions/0017-go-cli.md) explains distribution and the remaining gaps.
 [The walkthrough](workflows.md) describes what each role does on failure.
+
+## Authoring tenet
+
+Prefer [basic Gherkin in requirements](ton.md#requirement-wording) so
+tools can copy context, action and expected outcome into scenarios
+without interpreting prose. Keep other wording usable throughout the
+workflow. Test coverage, approval and observed outcomes remain separate
+questions. Export requirement text with [`ldl gherkin`](cli.md#export-requirement-scenarios)
+and translate pinned cases with `ldl translate`.
+
+## From a working copy to a reviewed input
+
+The [workspace](decisions/0021-workspace.md) indexes only files selected by
+the host. CLI and MCP edits use the same validation and byte ranges. A key
+such as `#RQ1` resolves within one document. Other files use a qualified
+identity and reviewed pins. A rename can require a second review of the
+consumer's changed digest. A recoverable group save records originals
+before replacing files. A concurrent edit stops the save.
+
+Use a [bundle](composition.md) to move original bytes. Merge when an
+author needs one editable library with new provenance and remapped keys.
+Selection follows an approved entry point. It keeps just the relevant
+calls, resources, policies and tests, including unconditional obligations.
+Review conflicting origins with the consumer. Only that consumer can
+authorize an exception. A policy cannot grant host access.
 
 ## Resolve once per target
 

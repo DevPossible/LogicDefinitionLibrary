@@ -1,0 +1,40 @@
+// Consumer declarations for one target. No audit observation has been collected.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-consumer-draft/1",
+  target = "sales.reviews.editNote",
+  sources = [
+    {
+      id = "example/governance", version = "1.0.0", path = "governance.ldl.ton",
+      sha256 = "c037ebd50adb67c699b0715ebf552aa3d1e6c61733922f6ac1b38a57636a8916"
+    }
+  ],
+  inline = {
+    specVersion = "1.0",
+    format = "ldl-governance-draft/1",
+    id = "example/review-team", version = "1.0.0",
+    status = "Draft", license = "illustrative-only",
+    tenets = {}, doctrines = {}, decisions = {}, guidance = {},
+    policies = {
+      R1 = {
+        requirement = "Record the expected and saved revisions in the audit entry.",
+        appliesTo = ["userEdits"], requires = ["auditSystem"]
+      }
+    },
+    guidanceSets = { revisions = ["R1"] }
+  },
+  scopes = [
+    { kind = "organization", id = "example", sets = ["example/governance@1.0.0#dataProtection"] },
+    { kind = "application", id = "dashboard", sets = [] },
+    { kind = "library", id = "example/reviews", sets = [] },
+    { kind = "domain", id = "sales", sets = [] },
+    { kind = "module", id = "reviews", sets = ["example/governance@1.0.0#sales"] },
+    { kind = "definition", id = "sales.reviews.editNote", sets = ["example/review-team@1.0.0#revisions"] }
+  ],
+  labels = ["userEdits", "persistentStorage"],
+  excluded = ["userInterfaces"],
+  resources = ["auditSystem"],
+  evidence = [
+    { policy = "example/governance@1.0.0#P003", case = "auditEdit", status = "declared" }
+  ]
+}

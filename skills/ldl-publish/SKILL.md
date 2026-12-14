@@ -10,6 +10,26 @@ from the user's policy or reviewed extraction. Keep inferred constraints in a
 decision list with their evidence until the owner resolves them. Record the
 difference between draft cases and approved requirements.
 
+## Write requirements as Gherkin where practical
+
+Prefer one basic Gherkin scenario per requirement. Keep the stable rule
+ID. Within its text, put each step on its own line. Start with `Given`
+for context, `When` for one action and `Then` for an observable outcome.
+Use `And` or `But` for related conditions or outcomes. For example,
+
+```gherkin
+Given a saved review at revision 3
+When a reviewer submits an edit based on revision 2
+Then the edit is rejected as stale
+And the saved review stays at revision 3
+```
+
+This is a strong authoring preference. Accept prose, partial steps and
+other wording. Never fail validation or block publication over style.
+Keep the meaning, source links and concrete cases intact. Do not invent
+missing behavior just to make a scenario. Generate feature files
+mechanically from recognized steps and keep linked tests for every style.
+
 ## Define behavior
 
 Give each operation, rule and case a stable ID. Specify units, precision,
@@ -26,11 +46,20 @@ missing coverage. Never silently promote observed behavior to policy.
 
 ## Check a local pure function
 
+Start every LDL document with `specVersion = "1.0"` without entity keys
+or `specVersion = "1.1"` with `entityKeys`. Keep this first property
+separate from the publisher's release version.
 For the CLI subset, write one UTF-8 `.ldl.ton` object per function with `format`
 `ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
 `operation` in the form `name(arg) -> type`, a `rules` map from IDs to
-requirements and a `cases` array. Each case needs `id`, `rule`, `args` and
-exactly one of `result` or `error`. Declare `dependencies` with `id`,
+requirements and a `cases` array. Each case needs `id`, `args`, a link to an
+existing source entry and exactly one of `result` or `error`. Use `rule` for
+an existing rule ID in a draft without keys. In keyed drafts, use `source`
+with a key such as `#RQ1`, `#OP1` or `#DP1`. Use only one link per function
+case. Operation and dependency tests do not count toward rule coverage.
+Use one CLI flag per property and preview edits with `--dry-run`. Preserve
+assigned keys. Reissue only on explicit request after reviewing the mapping.
+Declare `dependencies` with `id`,
 `version` and `as` and reference each alias in `calls` as `alias.function`.
 Use empty arrays for unused collections, including `requires` and `access`.
 Keep stateful operations and UX descriptions in separate reviewed drafts.
@@ -47,6 +76,28 @@ Run `ldl explain owner/name` for a shared dependency to identify every
 affected root before revising a rule. Translate into a fresh directory and compare the generated cases with the
 policy. Check native behavior separately. Try a deliberate rule violation
 in an isolated test and confirm the corresponding assertion fails.
+
+## Publish reusable guidance
+
+Ask which rules apply unconditionally and which depend on an action,
+resource or surface. Separate enduring tenets and product doctrines from
+mandatory policies, advisory guidance and the decisions behind them.
+Group referenced records in a named set in an `ldl-governance-draft/1`
+library. Keep it Draft until reviewed. Supersede an accepted decision with
+a new one. Preserve its original rationale, evidence and ID.
+
+Inspect the draft with `ldl get FILE policy ID`. Use `ldl add` or
+`ldl update` with separate property flags and `--dry-run`. For a design
+session, start `ldl mcp --file FILE --stdio`, use `ldl_get` and stage
+`ldl_add` or `ldl_update`. Review `ldl_diff` and `ldl_validate` before
+`ldl_save`. Recheck saved bytes with `ldl explain SET --governance FILE`.
+Repeat with `--scope userEdits` for the audit example.
+
+Pin the final ID, version, path and SHA-256 in the consumer's reviewed
+governance request. Use `ldl plan --governance REQUEST` to inspect each
+inherited policy and `ldl validate --governance REQUEST` to check declared
+coverage. Identify the consumer responsible for grants, exceptions and
+independent evidence. Never grant an exception on the consumer's behalf.
 
 ## Hand off the candidate
 

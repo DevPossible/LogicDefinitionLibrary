@@ -1,0 +1,8 @@
+{}
+#! {
+  /sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /members = array:object(required, minCount(2)),
+  /members/*/path = string(required, nonEmpty),
+  /members/*/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /members/*/bytes = string(required, nonEmpty)
+}

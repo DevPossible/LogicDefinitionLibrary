@@ -7,6 +7,20 @@ result to rebuild one client, keep the existing server or port one operation.
 Completeness is a claim about a named revision, configuration and set of observable
 behaviors. A successful build alone cannot establish that claim.
 
+## Apply policy at the application boundary
+
+The [dashboard consumer](examples/adoption/summary.ton) pins an application
+and a library. Its surface reaches `sales.reviews.summary` through an
+interface. The [adoption plan](adoption.md) derives UI scope from that
+path and storage scope from database reads. The dashboard receives no
+writer or audit binding. Check which behavior is mandatory at each scope,
+including organization-wide policies, before granting access.
+
+If two policies conflict, preserve both origins for review. Record
+exceptions against the exact consumer manifest and target. Changing
+the application pin requires a new review. Test the client journeys
+separately from operation observations.
+
 ## What the application adds
 
 The application profile composes the [eight definition kinds](definitions.md).

@@ -1,5 +1,6 @@
 // Describe what the reviewer must understand and do. Layout belongs to the host.
 {
+  specVersion = "1.0",
   format = "ldl-application-draft/1",
   id = "example/review-dashboard",
   version = "0.2.0",

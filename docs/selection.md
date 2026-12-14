@@ -17,6 +17,13 @@ rules, cases, constraints and resource access, with a path back to each source.
 The lockfile pins the exact versions, digests and edges. After checking compatibility
 and preparing dependencies, translate that subset into the brief and Gherkin.
 
+The Go CLI now exercises this selection in a
+[pinned adoption walkthrough](adoption.md) alongside a governed writer.
+Use `ldl translate` for Gherkin with the selected cases and results.
+A separate [requirement export](cli.md#export-requirement-scenarios)
+reads the rule wording directly from one authored document.
+The PowerShell pilot below remains the independent comparison.
+
 ## Try the plan
 
 Run `./docs/examples/Get-ReviewPlan.ps1 | ConvertTo-Json -Depth 8` from the repository

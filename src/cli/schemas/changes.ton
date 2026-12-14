@@ -1,0 +1,13 @@
+{}
+#! {
+  /ifSha256 = string(pattern('^[0-9a-f]{64}$')),
+  /operations = array:object(required, minCount(1)),
+  /operations/*/action = string(required, pattern('^(add|update|rename|remove)$')),
+  /operations/*/kind = string(required, nonEmpty),
+  /operations/*/owner = string(nonEmpty),
+  /operations/*/id = string(required, nonEmpty),
+  /operations/*/properties = object,
+  /operations/*/newId = string(nonEmpty),
+  /operations/*/before = string(nonEmpty),
+  /operations/*/after = string(nonEmpty)
+}

@@ -1,0 +1,24 @@
+{}
+#! {
+  /target = string(required, nonEmpty),
+  /sources = array:object(required),
+  /sources/*/id = string(required, nonEmpty),
+  /sources/*/version = string(required, nonEmpty),
+  /sources/*/path = string(required, nonEmpty),
+  /sources/*/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /inline = object,
+  /inline/format = string(pattern('^ldl-governance-draft/1$')),
+  /scopes = array:object(required, minCount(1)),
+  /scopes/*/kind = string(required, nonEmpty),
+  /scopes/*/id = string(required, nonEmpty),
+  /scopes/*/sets = array:string(required, unique),
+  /labels = array:string(required, unique),
+  /excluded = array:string(required, unique),
+  /resources = array:string(required, unique),
+  /evidence = array:object(required),
+  /evidence/*/policy = string(required, nonEmpty),
+  /evidence/*/case = string(required, nonEmpty),
+  /evidence/*/status = string(required, pattern('^(declared|executed|manual)$')),
+  /evidence/*/result = string(pattern('^(pass|fail)$')),
+  /evidence/*/observation = string(nonEmpty)
+}

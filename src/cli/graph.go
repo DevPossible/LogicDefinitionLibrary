@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,10 +19,12 @@ type source struct {
 	SHA256  string `json:"sha256"`
 }
 type request struct {
-	Format  string   `json:"format"`
-	Target  string   `json:"target"`
-	Roots   []string `json:"roots"`
-	Sources []source `json:"sources"`
+	Keys        entityKeys `json:"entityKeys,omitempty"`
+	SpecVersion string     `json:"specVersion"`
+	Format      string     `json:"format"`
+	Target      string     `json:"target"`
+	Roots       []string   `json:"roots"`
+	Sources     []source   `json:"sources"`
 }
 type dependency struct {
 	ID      string `json:"id"`
@@ -32,12 +33,15 @@ type dependency struct {
 }
 type example struct {
 	ID     string            `json:"id"`
-	Rule   string            `json:"rule"`
+	Rule   string            `json:"rule,omitempty"`
+	Source string            `json:"source,omitempty"`
 	Args   []json.RawMessage `json:"args"`
 	Result json.RawMessage   `json:"result,omitempty"`
 	Error  json.RawMessage   `json:"error,omitempty"`
 }
 type library struct {
+	SpecVersion  string            `json:"specVersion"`
+	Keys         entityKeys        `json:"entityKeys,omitempty"`
 	Format       string            `json:"format"`
 	ID           string            `json:"id"`
 	Version      string            `json:"version"`
@@ -57,6 +61,7 @@ type node struct {
 	doc   library
 }
 type graph struct {
+	SpecVersion    string   `json:"specVersion"`
 	Format         string   `json:"format"`
 	ManifestSHA256 string   `json:"manifestSha256"`
 	Target         string   `json:"target"`
@@ -99,8 +104,12 @@ func (l library) validate() (string, error) {
 	}
 	seen, covered := map[string]bool{}, map[string]bool{}
 	for _, c := range l.Cases {
-		if !name.MatchString(c.ID) || seen[c.ID] || !name.MatchString(c.Rule) || strings.TrimSpace(l.Rules[c.Rule]) == "" {
-			return "", fmt.Errorf("invalid or duplicate case %q or unknown rule %q", c.ID, c.Rule)
+		rule, err := l.caseRule(c)
+		if err != nil {
+			return "", err
+		}
+		if !name.MatchString(c.ID) || seen[c.ID] {
+			return "", fmt.Errorf("invalid or duplicate case %q", c.ID)
 		}
 		if c.Args == nil || len(c.Args) != arity || (c.Result == nil) == (c.Error == nil) {
 			return "", fmt.Errorf("case %s needs %d arguments and exactly one result or error", c.ID, arity)
@@ -110,7 +119,9 @@ func (l library) validate() (string, error) {
 			return "", fmt.Errorf("case %s has an invalid error", c.ID)
 		}
 		seen[c.ID] = true
-		covered[c.Rule] = true
+		if rule != "" {
+			covered[rule] = true
+		}
 	}
 	for rule := range l.Rules {
 		if !covered[rule] {
@@ -120,9 +131,49 @@ func (l library) validate() (string, error) {
 	return m[1], nil
 }
 
-func resolve(path string) (graph, error) {
+// A pin authorizes one exact local document under the consumer directory.
+type sourceReader interface{ ReadFile(string) ([]byte, error) }
+
+func (s source) read(root sourceReader, used map[string]string) ([]byte, error) {
+	if !identity.MatchString(s.ID) || !semver.MatchString(s.Version) || !fs.ValidPath(s.Path) || strings.ContainsAny(s.Path, "\\:") {
+		return nil, fmt.Errorf("invalid source %q or unsafe path %q", s.ID, s.Path)
+	}
+	if prev, ok := used[s.ID]; ok {
+		return nil, fmt.Errorf("conflicting pins for %s at %s and %s", s.ID, prev, s.Path)
+	}
+	used[s.ID] = s.Path
+	data, err := root.ReadFile(s.Path)
+	if err != nil {
+		return nil, err
+	}
+	if digest(data) != s.SHA256 {
+		return nil, fmt.Errorf("SHA-256 mismatch for %s", s.Path)
+	}
+	return data, nil
+}
+
+func resolve(path, bundlePath string) (graph, error) {
 	var g graph
-	raw, err := os.ReadFile(path)
+	var root sourceReader
+	if bundlePath != "" {
+		b, err := readBundle(bundlePath)
+		if err != nil {
+			return g, err
+		}
+		if !validMember(path) {
+			return g, fmt.Errorf("invalid bundle manifest name")
+		}
+		b.base = filepath.ToSlash(filepath.Dir(path))
+		root = b
+	} else {
+		dir, err := os.OpenRoot(filepath.Dir(path))
+		if err != nil {
+			return g, err
+		}
+		defer dir.Close()
+		root = dir
+	}
+	raw, err := root.ReadFile(filepath.Base(path))
 	if err != nil {
 		return g, err
 	}
@@ -133,32 +184,12 @@ func resolve(path string) (graph, error) {
 	if r.Format != "ldl-consumer-draft/1" || !name.MatchString(r.Target) || len(r.Roots) == 0 || len(r.Sources) == 0 {
 		return g, fmt.Errorf("expected ldl-consumer-draft/1, target, roots and pinned sources")
 	}
-	root, err := os.OpenRoot(filepath.Dir(path))
-	if err != nil {
-		return g, err
-	}
-	defer root.Close()
 	libs := map[string]library{}
 	used := map[string]string{}
 	for _, s := range r.Sources {
-		if !identity.MatchString(s.ID) || !semver.MatchString(s.Version) || !fs.ValidPath(s.Path) || strings.ContainsAny(s.Path, "\\:") {
-			return g, fmt.Errorf("invalid source %q or unsafe path %q", s.ID, s.Path)
-		}
-		if prev, ok := used[s.ID]; ok {
-			return g, fmt.Errorf("conflicting pins for %s at %s and %s", s.ID, prev, s.Path)
-		}
-		used[s.ID] = s.Path
-		file, err := root.Open(s.Path)
+		data, err := s.read(root, used)
 		if err != nil {
 			return g, err
-		}
-		data, err := io.ReadAll(file)
-		file.Close()
-		if err != nil {
-			return g, err
-		}
-		if digest(data) != s.SHA256 {
-			return g, fmt.Errorf("SHA-256 mismatch for %s", s.Path)
 		}
 		var l library
 		if err := decode(data, &l); err != nil {
@@ -175,7 +206,7 @@ func resolve(path string) (graph, error) {
 	}
 	sort.Strings(r.Roots)
 	sort.Slice(r.Sources, func(i, j int) bool { return r.Sources[i].ID < r.Sources[j].ID })
-	g = graph{Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources}
+	g = graph{SpecVersion: r.SpecVersion, Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources}
 	visited, active := map[string]bool{}, map[string]bool{}
 	var visit func(string) error
 	visit = func(key string) error {

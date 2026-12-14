@@ -1,6 +1,8 @@
 // The CLI supplies the parsed function root before evaluating these paths.
 {}
 #! {
+  /entityKeys = object,
+  /entityKeys/* = string(nonEmpty),
   /id = string(required, pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
   /version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
   /license = string(required, nonEmpty),
@@ -16,7 +18,8 @@
   /rules/* = string(required, nonEmpty),
   /cases = array:object(required, minCount(1)),
   /cases/*/id = string(required, nonEmpty),
-  /cases/*/rule = string(required, nonEmpty),
+  /cases/*/rule = string(nonEmpty),
+  /cases/*/source = string(nonEmpty),
   /cases/*/args = array(required),
   /cases/*/error = string(nonEmpty)
 }

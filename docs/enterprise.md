@@ -10,6 +10,19 @@ readers and their database access. The agent checks the target, prepares approve
 dependencies and verifies the database binding. The translator writes the brief and
 four Gherkin scenarios. The agent updates the application and binds the tests.
 
+## When the dashboard starts accepting edits
+
+Compare the two [governed targets](adoption.md) before changing the
+dashboard. The reader needs no audit grant. Editing a review introduces
+a write and an audit obligation. Inspect the lock, both policy origins
+and the permitted effects. Have the consumer decide how to handle audit
+outages, retries and confidential values.
+
+In the example, an outage rejects the write and a replay produces no
+second audit entry. Verify those outcomes with the separate runner.
+The PowerShell pilot below exercises the original sales fixtures.
+Keep its pins separate from the audited variant.
+
 ## Who does what?
 
 | Stage | Input | Output | Owner |

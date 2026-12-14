@@ -1,5 +1,6 @@
 // The agent records test evidence. A reviewer resolves disputed requirements.
 {
+  specVersion = "1.0",
   format = "ldl-acceptance-draft/1",
   id = "example/task-list",
   version = "0.1.0",

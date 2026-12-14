@@ -1,0 +1,54 @@
+// Draft policies for the sales example. Scope names are explicit labels.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-draft/1",
+  id = "example/governance",
+  version = "1.0.0",
+  license = "illustrative-only",
+  status = "Draft",
+  tenets = {
+    T1 = "People should be able to trust how their data is handled."
+  },
+  doctrines = {
+    D1 = "The history of a review must remain reconstructable."
+  },
+  decisions = {
+    ADR1 = {
+      title = "Retain historical records",
+      status = "accepted",
+      context = "Reviewers need the original record after removal from active results.",
+      alternatives = ["Physical deletion", "Separate archive"],
+      decision = "Keep the record and mark it inactive.",
+      consequences = "Active queries must filter out inactive records."
+    }
+  },
+  policies = {
+    P001 = {
+      requirement = "Never display a plaintext password.",
+      appliesTo = ["userInterfaces"]
+    },
+    P002 = {
+      requirement = "Never physically delete a retained record.",
+      appliesTo = ["persistentStorage"],
+      decisions = ["ADR1"]
+    },
+    P003 = {
+      requirement = """
+        Record each user edit in the audit system with the actor, time,
+        record identity and changed fields. Exclude confidential values.
+        """,
+      appliesTo = ["userEdits"],
+      requires = ["auditSystem"]
+    }
+  },
+  guidance = {
+    G1 = {
+      recommendation = "Prefer optimistic concurrency when editing records.",
+      appliesTo = ["userEdits"]
+    }
+  },
+  guidanceSets = {
+    dataProtection = ["P001", "P002", "P003"],
+    sales = ["dataProtection", "G1"]
+  }
+}

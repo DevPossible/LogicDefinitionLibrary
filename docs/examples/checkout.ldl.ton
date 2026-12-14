@@ -1,5 +1,6 @@
 // The checkout pilot models state transitions without running a payment service.
 {
+  specVersion = "1.0",
   format = "ldl-draft/3",
   id = "example/checkout",
   version = "1.0.0",

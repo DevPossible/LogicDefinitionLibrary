@@ -1,0 +1,13 @@
+// Synthetic release status for this offline example only.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-draft/1",
+  id = "example/retention", version = "1.0.0", status = "Approved", license = "illustrative-only",
+  tenets = {}, doctrines = {}, decisions = {},
+  policies = {
+    P1 = { requirement = "Exclude confidential values from diagnostics.", appliesTo = ["always"] },
+    P2 = { requirement = "Keep retained records after an edit or read.", appliesTo = ["persistentStorage"], forbids = ["physicalDelete"] }
+  },
+  guidance = {},
+  guidanceSets = { standard = ["P1", "P2"] }
+}

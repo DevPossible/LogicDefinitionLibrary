@@ -12,16 +12,24 @@ implements them in each consumer's language. The team reviews and keeps that sou
 An ordinary build checks that the approved inputs and outputs still match. A later rule
 change produces an identifiable upgrade in each affected repository.
 
-**Working proposal, 12 December 2026.** Read the [public draft](https://ldlspec.com/spec),
+Read the [public draft](https://ldlspec.com/spec),
 try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
-The [Go CLI](docs/cli.md) supports pinned local functions. A production LDL
-registry and general application resolver remain proposals.
+The [Go CLI](docs/cli.md) supports pinned local functions. The
+[0.8.0 workspace changes](docs/releases/0.8.0.md) add targeted edits,
+MCP sessions, composition and a governed domain example. Use this checkout
+until your installed CLI reports 0.8.0 or later. A production LDL registry
+and general application resolver remain proposals.
 
 ## Author LDL in TON
 
 Write libraries in `*.ldl.ton` and the project's consumer manifest in `ldl.ton`.
-Use comments to explain why a case matters and schemas to check the document's
+Put `specVersion` first. Use `"1.0"` without
+entity keys and `"1.1"` with them. The [editing guide](docs/editing.md)
+shows how to introduce keys, link tests and run the local MCP server.
+Prefer [Given, When and Then](docs/ton.md#requirement-wording) in requirement
+text so tools can generate scenarios directly. Prose remains valid and its
+linked cases still run. Use comments to explain why a case matters and schemas to check the document's
 shape. Keep behavior in rules and executable examples. See the [TON guide](docs/ton.md)
 and a [commented discount library](docs/examples/discount.ldl.ton).
 
@@ -29,8 +37,50 @@ From a checkout, use Go 1.25+ to try this revision even with an older CLI instal
 
 ```sh
 go run . read docs/examples/discount.ldl.ton
+go run . gherkin docs/examples/discount.ldl.ton
 go run . validate --manifest docs/examples/discount.consumer.ton
 ```
+
+The [export](docs/cli.md#export-requirement-scenarios) shows D1 as a scenario
+and D2 as a comment. Both rules keep their linked cases.
+
+## Review an edit before saving
+
+From the checkout in PowerShell 7, make a disposable copy of the discount
+example. Add a requirement and its test in one operation. The preview
+allocates keys and shows the diff. Review it before running the final line.
+
+```powershell
+$file = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).ldl.ton"
+Copy-Item docs/examples/discount.ldl.ton $file
+$edit = @('add', $file, 'requirement', 'D3', '--given', 'a price in cents',
+          '--when', 'the discount rate is zero percent', '--then', 'the amount saved is zero cents',
+          '--case-id', 'zeroRate', '--arg-number', '300', '--arg-number', '0', '--result-number', '0')
+$preview = go run . @edit --dry-run | ConvertFrom-Json
+$preview.diff
+go run . @edit --if-sha256 $preview.sha256
+```
+
+The new test links to `#RQ3`. Removing its source would leave a dangling
+reference, so `go run . remove $file requirement RQ3` fails without a write.
+Use [workspace queries](docs/editing.md#workspace-queries) to inspect
+references. [Bundle](docs/composition.md) to preserve the original files
+or merge compatible drafts into one new editable library.
+
+## Work with an agent
+
+Use `ldl mcp --file FILE --stdio` in an MCP client. Ask the agent to
+inspect the rule, stage a change and show `ldl_diff` before `ldl_save`.
+For HTTP, `ldl mcp --folder DIR --recursive` prints the connection details
+and stays in the foreground. Add `--background` to return to your shell.
+Keep the token private. See [client setup and shutdown](docs/editing.md#mcp).
+
+For a shared rule such as “audit every user edit”, try
+`go run . explain sales --governance docs/examples/governance.ldl.ton --scope userEdits`.
+The [audited edit walkthrough](docs/adoption.md) shows how to trace a
+policy to the affected operation and detect a missing audit call.
+See the [project wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki)
+and [workflow guide](docs/workflows.md) for related tasks.
 
 ## Install the CLI with npm
 

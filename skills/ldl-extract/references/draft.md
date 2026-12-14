@@ -2,9 +2,35 @@
 
 Write UTF-8 TON with `=` assignments. Keep rationale in comments and actual
 requirements in rules, cases or validations. Preserve existing comments in place.
-Check a complete draft with `ldl read FILE` before review.
+Write `specVersion` first. Use `"1.0"` without entity keys or `"1.1"`
+with `entityKeys`. Check a complete draft with `ldl read FILE` before review.
 Keep source paths, revision, ownership and private evidence in a separate local ledger.
 Remove secrets and identifying records from all samples.
+
+Preserve assigned keys through reordering. In keyed drafts use a leading
+`#` for references in prose. Link each test to an existing source entry,
+such as a requirement (`#RQ1`) or operation (`#OP1`). Verify that the
+entry exists in this file. Keep the source ledger separate from portable
+IDs. Preserve the original implementation's observed outcome when proposing
+a different policy and record the reason for the change.
+
+## Requirement wording
+
+Prefer a Gherkin step block in each rule value. Use a TON multiline
+string so the scenario can be generated without interpreting prose.
+
+```ton
+rules = {
+  R1 = """
+    Given a task list with two entries named "Review"
+    When the user removes the second entry
+    Then the first entry remains in its original position
+    """
+}
+```
+
+Keep explicit examples and their source links. Prose remains valid.
+The choice of wording has no effect on the specification version.
 
 ## Application draft
 
@@ -27,6 +53,7 @@ and choice of controls to the destination agent.
 
 ```ton
 {
+  specVersion = "1.0",
   format = "ldl-draft/3",
   id = "example/eligibility",
   version = "0.1.0",

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/DevPossible/devpossible-ton/src/Go"
@@ -17,6 +18,45 @@ var schemas embed.FS
 
 //go:embed TON-LICENSE
 var tonLicense string
+
+// The specification, profile revision, CLI release and library version
+// evolve independently. Never infer a version from a profile or a filename.
+const (
+	specUnkeyed = "1.0"
+	specKeyed   = "1.1"
+)
+
+var specField = regexp.MustCompile(`^(specVersion|"specVersion"|'specVersion')[\s/:=]`)
+
+func checkSpec(text string, root *ton.Object, embedded bool) error {
+	registry, keyed := root.Properties["entityKeys"]
+	expected := specUnkeyed
+	if keyed {
+		expected = specKeyed
+		if _, ok := registry.(*ton.Object); !ok {
+			return fmt.Errorf("entityKeys must be an object")
+		}
+	}
+	version, ok := root.Properties["specVersion"].(string)
+	if !ok || version == "" {
+		return fmt.Errorf("LDL requires specVersion = %q as the first property", expected)
+	}
+	if version != specUnkeyed && version != specKeyed {
+		return fmt.Errorf("unsupported LDL specVersion %q (supported versions are %s and %s)", version, specUnkeyed, specKeyed)
+	}
+	if version != expected {
+		return fmt.Errorf("expected specVersion = %q (use %s without entityKeys and %s with entityKeys)", expected, specUnkeyed, specKeyed)
+	}
+	// Embedded governance is already projected through a map, which loses
+	// source order. Only the root of a file must start with the header.
+	if !embedded {
+		i := skipTrivia(text, 0)
+		if i == len(text) || text[i] != '{' || !specField.MatchString(text[skipTrivia(text, i+1):]) {
+			return fmt.Errorf("specVersion must be the first LDL property")
+		}
+	}
+	return nil
+}
 
 // Reject lossy projections before TON metadata can turn into ordinary fields
 // or undefined can collapse into an explicit null in a test vector.
@@ -50,6 +90,27 @@ func checkValues(value any) error {
 }
 
 func readTON(data []byte) ([]byte, error) {
+	return projectTON(data, nil, documentInput)
+}
+
+func decode(data []byte, out any) error {
+	_, err := projectTON(data, out, documentInput)
+	return err
+}
+
+type inputKind int
+
+const (
+	documentInput inputKind = iota
+	inlineInput
+	memberInput
+)
+
+func projectTON(data []byte, out any, input inputKind) ([]byte, error) {
+	return projectWithComments(data, out, input, nil)
+}
+
+func projectWithComments(data []byte, out any, input inputKind, comments *[]string) ([]byte, error) {
 	options := ton.ParseOptions{Strict: true, MaxDepth: 64}
 	doc, err := ton.Parse(string(data), options)
 	if err != nil {
@@ -58,12 +119,26 @@ func readTON(data []byte) ([]byte, error) {
 	if doc.Root == nil {
 		return nil, fmt.Errorf("expected an LDL object")
 	}
+	if err := checkSpec(string(data), doc.Root, input == inlineInput); err != nil {
+		return nil, err
+	}
 	if err := checkValues(doc.Root); err != nil {
 		return nil, fmt.Errorf("LDL%w", err)
 	}
 	format, _ := doc.Root.Properties["format"].(string)
 	var profile string
 	switch format {
+	case "ldl-adoption-draft/1":
+		profile = "adoption"
+	case "ldl-bundle-draft/1":
+		if input != documentInput {
+			return nil, fmt.Errorf("nested bundles are unsupported")
+		}
+		profile = "bundle"
+	case "ldl-changes-draft/1":
+		profile = "changes"
+	case "ldl-workspace-draft/1":
+		profile = "workspace"
 	case "ldl-consumer-draft/1":
 		profile = "consumer"
 	case "ldl-draft/1":
@@ -76,8 +151,21 @@ func readTON(data []byte) ([]byte, error) {
 		profile = "acceptance"
 	case "ldl-bindings-draft/1":
 		profile = "bindings"
+	case "ldl-governance-draft/1":
+		profile = "governance"
+	case "ldl-governance-consumer-draft/1":
+		profile = "governance-consumer"
+	case "ldl-governance-exceptions-draft/1":
+		profile = "governance-exceptions"
 	default:
 		return nil, fmt.Errorf("missing or unsupported LDL format %q", format)
+	}
+	if doc.Root.Properties["specVersion"] == specKeyed {
+		switch profile {
+		case "function", "domain", "acceptance", "application", "governance", "consumer", "bindings":
+		default:
+			return nil, fmt.Errorf("%s does not support entityKeys", format)
+		}
 	}
 	// The author may add checks, but cannot replace the CLI's schema or
 	// manufacture required fields by defining defaults in a source document.
@@ -104,17 +192,85 @@ func readTON(data []byte) ([]byte, error) {
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
-	return raw, nil
-}
-
-func decode(data []byte, out any) error {
-	raw, err := readTON(data)
-	if err != nil {
-		return err
+	if profile == "domain" || profile == "acceptance" || profile == "application" || profile == "bindings" || profile == "consumer" {
+		keys, err := checkNestedKeys(data, raw)
+		if err != nil {
+			return nil, err
+		}
+		if profile == "domain" || profile == "acceptance" {
+			if err := checkCaseLinks(raw, profile, keys); err != nil {
+				return nil, err
+			}
+		}
 	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	return d.Decode(out)
+	// Reading or explaining governance must check the same local references.
+	if out == nil {
+		switch profile {
+		case "adoption":
+			out = &adoptionRequest{}
+		case "bundle":
+			out = &bundle{}
+		case "changes":
+			out = &changeSet{}
+		case "workspace":
+			out = &workspaceManifest{}
+		case "function":
+			out = &library{}
+		case "governance-consumer":
+			out = &governanceRequest{}
+		case "governance-exceptions":
+			out = &exceptionReview{}
+		}
+	}
+	g, wantGovernance := out.(*governance)
+	if wantGovernance && profile != "governance" {
+		return nil, fmt.Errorf("expected a governance library")
+	}
+	if profile == "governance" && out == nil {
+		g = &governance{}
+		out = g
+	}
+	if out != nil {
+		d := json.NewDecoder(bytes.NewReader(raw))
+		d.DisallowUnknownFields()
+		if err := d.Decode(out); err != nil {
+			return nil, err
+		}
+	}
+	if profile == "function" {
+		var keys entityKeys
+		if l, ok := out.(*library); ok {
+			if err := l.resolveKeys(); err != nil {
+				return nil, err
+			}
+			keys = l.Keys
+		}
+		if _, err := keyReferences(string(raw), keys, nil); err != nil {
+			return nil, err
+		}
+	}
+	if g != nil {
+		if err := g.validate(); err != nil {
+			return nil, fmt.Errorf("%s: %w", format, err)
+		}
+		if _, err := keyReferences(string(raw), g.Keys, nil); err != nil {
+			return nil, err
+		}
+	}
+	if request, ok := out.(*governanceRequest); ok {
+		if err := request.validate(); err != nil {
+			return nil, err
+		}
+	}
+	if b, ok := out.(*bundle); ok {
+		if err := b.validate(); err != nil {
+			return nil, err
+		}
+	}
+	if comments != nil {
+		*comments = doc.Comments
+	}
+	return raw, nil
 }
 
 func readDocument(out io.Writer, args []string) error {
@@ -129,6 +285,18 @@ func readDocument(out io.Writer, args []string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", args[0], err)
 	}
-	_, err = fmt.Fprintln(out, string(raw))
+	// JSON map encoding sorts keys. Restore the file header in adapter
+	// output without converting exact numeric values through float64.
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return err
+	}
+	version := fields["specVersion"]
+	delete(fields, "specVersion")
+	rest, err := json.Marshal(fields)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "{\"specVersion\":%s,%s\n", version, rest[1:])
 	return err
 }

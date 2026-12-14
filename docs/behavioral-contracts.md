@@ -8,6 +8,34 @@ implementation, then try 4000. Record the original assertion, the observed
 response and the proposed limit separately. Only the owner can settle a
 disagreement about what consumers should rely on.
 
+## From behavior to a scenario
+
+Prefer [Given, When and Then](ton.md#requirement-wording) in the
+requirement text. A scenario says what should happen. A case supplies
+concrete inputs and expectations. An observation records what actually
+happened. Keep all three distinct. Free-form wording never invalidates
+a requirement or removes its cases. Use [`ldl gherkin`](cli.md#export-requirement-scenarios)
+to share a draft's requirements for review. Use the translated cases and
+an independent runner to verify the outcomes.
+
+## Trace an obligation to an observation
+
+Give every test a [source entry](editing.md#test-sources). For example,
+a keyed case can refer to `#RQ1` or check the operation via `#OP1`.
+An operation test alone leaves the requirement's coverage open.
+
+For the [governed review edit](adoption.md), compare the policy's ID and
+origins with the declared cases, then check independent observations
+against the resolved fingerprint. A schema can establish that the edit
+declares an audit obligation. Remove the audit call from the adapter and
+the observed effect must fail verification. Record unexecuted checks and
+manual reviews separately from passing automated cases.
+
+Every LDL test needs a [link to a source entry](editing.md#test-sources).
+For example, a test can exercise a workflow step or a validation while its
+underlying requirement is still under discussion. Keep the link to the
+original test evidence as well. Neither link grants approval.
+
 ## F-008 · Make conditions and their consequences explicit
 
 A behavioral constraint describes what must hold. A validation names when to

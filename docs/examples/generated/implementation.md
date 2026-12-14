@@ -1,6 +1,6 @@
 # Review implementation and test brief
 
-Generated from example/reviews@1.0.0 sha256:da99e06db187da43f600cc016165c4e19e9f4d83c7ce3cbdf8b44ef575814cde. Regenerate from the consumer manifest after changes.
+Generated from example/reviews@1.0.0 sha256:695d1602a010135630d1d8a940c3b3abfe034a452f413d8b8f83001772799e4c. Regenerate from the consumer manifest after changes.
 
 Target **review-dashboard**. Expose only **sales.reviews.summary**.
 Implement the selected rules in the host language. Keep test adapters separate.

@@ -22,8 +22,29 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl gherkin FILE [--out NEW.feature]
+  ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
+  ldl unbundle FILE --out NEW_DIRECTORY
+  ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]
+  ldl list FILE [--kind KIND] [--offset N] [--limit N]
+  ldl search FILE TEXT [--kind KIND]
+  ldl get|references|impact FILE KIND ID
+  Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
+  ldl add|update|remove FILE KIND ID [--owner ID_OR_KEY] [property flags] [--dry-run] [--if-sha256 HASH]
+  ldl rename FILE KIND ID NEW_ID [--owner ID_OR_KEY] [--dry-run] [--if-sha256 HASH]
+  ldl apply FILE --from CHANGES.ton|- [--dry-run] [--if-sha256 HASH] [--json | --human]
+  ldl reissue-keys FILE [--apply --if-sha256 HASH]
+  ldl recover [ID [--apply]]
+  ldl rename-workspace FILE KIND ID NEW-ID (--workspace FILE | --folder DIR [--recursive] | --file FILE ...) [--apply --if-sha256 HASH [--repin]]
+  ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
+  ldl plan|validate|resolve|translate|check|verify --bundle FILE [--manifest NAME]
+  ldl validate|plan --governance FILE [--exceptions FILE]
+  ldl plan|validate|resolve|translate --adoption FILE [--exceptions FILE]
+  ldl explain TARGET --adoption FILE [--exceptions FILE]
+  ldl verify|check --adoption FILE --out DIR --observations FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
+  ldl explain SET --governance FILE [--scope LABEL]
   ldl resolve|translate [--manifest ldl.ton] [--out generated]
   ldl check|verify --locked --offline [--manifest ldl.ton] [--out generated]
 
@@ -35,7 +56,12 @@ export lists or unpacks skills for manual installation.
 update --skills previews offline upgrades. --apply keeps a backup and skips edits.
 Only version --check and update --check contact GitHub for the latest release.
 explain shows the source pin and paths from selected roots to a dependency.
+explain --governance prints the selected policies and recommendations as JSON.
 read checks a TON document against its profile and prints JSON for adapters.
+gherkin exports Given/When/Then requirements and keeps prose as comments.
+For requirements use --given, --when, --then or free-form --text.
+mcp serves local HTTP in the foreground. --background prints details and exits.
+Use --stdio for an agent-managed process with details on stderr.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
@@ -81,7 +107,8 @@ func (g graph) files(translate bool) output {
 				kind, value = "error", c.Error
 			}
 			v, _ := json.Marshal(value)
-			fmt.Fprintf(&features, "\n  @%s\n  Scenario: %s\n    When I call \"%s\" with JSON %s\n    Then the %s equals JSON %s\n", c.Rule, n.Cases[i], n.Key, args, kind, v)
+			tag := strings.TrimPrefix(c.Rule+c.Source, "#")
+			fmt.Fprintf(&features, "\n  @%s\n  Scenario: %s\n    When I call \"%s\" with JSON %s\n    Then the %s equals JSON %s\n", tag, n.Cases[i], n.Key, args, kind, v)
 		}
 	}
 	files := output{"ldl.lock.json": encode(g), "resolved.json": encode(selected)}
@@ -149,6 +176,9 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var manifest, out, workflow, agent, query string
+	var bundlePath string
+	var adoption, observed string
+	var governanceFile, scope, exceptions string
 	var list, check, skills, apply bool
 	params := args[1:]
 	switch cmd {
@@ -160,14 +190,43 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	case "read":
 		return readDocument(stdout, params)
+	case "gherkin":
+		return gherkinCommand(stdout, params)
+	case "recover":
+		root, err := recoveryRoot()
+		if err != nil {
+			return err
+		}
+		return recoverCommand(stdout, root, params)
+	case "rename-workspace":
+		return renameWorkspaceCommand(stdout, params)
+	case "bundle", "unbundle":
+		return bundleCommand(stdout, cmd, params)
+	case "merge":
+		return mergeCommand(stdout, params)
+	case "list", "get", "search", "references", "impact":
+		return queryCommand(stdout, cmd, params)
+	case "mcp":
+		return serveMCP(stdin, stdout, params, version)
+	case "apply":
+		return batchCommand(stdin, stdout, params)
+	case "add", "remove", "rename", "reissue-keys":
+		return editCommand(stdout, cmd, params)
 	case "update":
+		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
+			return editCommand(stdout, cmd, params)
+		}
 		flags.BoolVar(&check, "check", false, "check the latest release")
 		flags.BoolVar(&skills, "skills", false, "compare installed project skills")
 		flags.BoolVar(&apply, "apply", false, "apply safe skill upgrades")
 		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.StringVar(&agent, "agent", "", "project agent")
 	case "explain":
-		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		flags.StringVar(&adoption, "adoption", "", "pinned domain selection")
+		flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
+		flags.StringVar(&manifest, "manifest", "", "local manifest")
+		flags.StringVar(&governanceFile, "governance", "", "local governance library")
+		flags.StringVar(&scope, "scope", "", "filter by applicability label")
 		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
 			query, params = params[0], params[1:]
 		}
@@ -181,11 +240,18 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	case "version", "--version":
 		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
+		flags.StringVar(&adoption, "adoption", "", "pinned domain selection")
+		flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
 		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		flags.StringVar(&bundlePath, "bundle", "", "resolve inside this portable bundle")
+		if cmd == "plan" || cmd == "validate" {
+			flags.StringVar(&governanceFile, "governance", "", "consumer governance file")
+		}
 		if cmd != "plan" && cmd != "validate" {
 			flags.StringVar(&out, "out", "generated", "translation directory")
 		}
 		if cmd == "check" || cmd == "verify" {
+			flags.StringVar(&observed, "observations", "", "independent case observations")
 			flags.Bool("locked", true, "always use the existing lock")
 			flags.Bool("offline", true, "always offline")
 		}
@@ -203,8 +269,46 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	} else if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	}
-	if cmd == "explain" && query == "" {
-		return fmt.Errorf("explain requires owner/name, owner/name@version or owner/name@version#operation")
+	selected := map[string]bool{}
+	flags.Visit(func(f *flag.Flag) { selected[f.Name] = true })
+	if selected["adoption"] {
+		if adoption == "" || selected["manifest"] || selected["bundle"] || selected["governance"] || selected["scope"] || selected["exceptions"] && exceptions == "" {
+			return fmt.Errorf("use --adoption FILE with its own pinned inputs")
+		}
+		for _, key := range []string{"offline", "locked"} {
+			if selected[key] && flags.Lookup(key).Value.String() != "true" {
+				return fmt.Errorf("--%s cannot be disabled", key)
+			}
+		}
+		return adoptionCommand(stdout, cmd, adoption, query, exceptions, out, observed)
+	}
+	if selected["observations"] || selected["exceptions"] && cmd != "plan" && cmd != "validate" {
+		return fmt.Errorf("expected --adoption FILE")
+	}
+	if cmd == "explain" {
+		if query == "" {
+			return fmt.Errorf("explain requires owner/name, owner/name@version, owner/name@version#operation or a governance set")
+		}
+		if governanceFile != "" {
+			if manifest != "" || bundlePath != "" {
+				return fmt.Errorf("choose --governance or --manifest")
+			}
+			return explainGovernance(stdout, governanceFile, query, scope)
+		}
+		if scope != "" {
+			return fmt.Errorf("--scope requires --governance")
+		}
+		if manifest == "" {
+			manifest = "ldl.ton"
+		}
+	}
+	if cmd == "plan" || cmd == "validate" {
+		if selected["governance"] || selected["exceptions"] {
+			if selected["manifest"] || bundlePath != "" || governanceFile == "" || selected["exceptions"] && exceptions == "" {
+				return fmt.Errorf("use --governance FILE [--exceptions FILE] without --manifest")
+			}
+			return planGovernance(stdout, governanceFile, exceptions, cmd == "validate")
+		}
 	}
 	if cmd == "update" {
 		if check == skills || check && (apply || agent != "" || workflow != "") {
@@ -227,7 +331,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	if cmd == "init" || cmd == "install" {
 		return installSkills(stdin, stdout, source, workflow, agent)
 	}
-	g, err := resolve(manifest)
+	g, err := resolve(manifest, bundlePath)
 	if err != nil {
 		return err
 	}

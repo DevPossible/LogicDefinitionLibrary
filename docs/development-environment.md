@@ -22,9 +22,39 @@ Use the repository root as the working directory.
 | `./test.ps1 -Tier unit -Filter 'Dashboard*'` | Check the illustrative UX brief against API fields, states and journey references |
 | `./docs/examples/Get-ReviewPlan.ps1` | Preview the example dashboard plan without external services |
 | `./test.ps1` | Run all available checks and show empty tiers |
+| `go build -o .build/ldl.exe .` | Build a local executable for the following checks |
+| `go run . gherkin docs/examples/discount.ldl.ton` | Preview one requirement scenario and one prose requirement comment |
+| `./scripts/Test-Adoption.ps1 -Cli .build/ldl.exe` | Compare the PowerShell selection and Node.js observations, upgrade a policy and roll back offline |
+| `./scripts/Test-Portability.ps1 -Cli .build/ldl.exe` | Compare the .NET 8 and JavaScript pricing implementations |
+| `./scripts/measure-workspace.ps1 -CLI .build/ldl.exe` | Compare 500 staged edits with separate CLI processes on a disposable 50,000-line draft |
 | `./scripts/get-version.ps1` | Print the repository version from a full checkout with tags |
 | `./src/ldl.ps1 help` | Show the offline sales review helper commands |
 | `./pack.ps1` | Lint, test, archive and smoke-test the helper, both skills and draft under .dist |
+
+Run `go vet ./...` and `go test -cover ./...` for the Go CLI, including
+workspace queries, batch edits, MCP transports and recovery. See the
+[editing guide](editing.md) for client setup and recovery on the same account.
+
+## Measure workspace performance
+
+The mandatory `measure-workspace` job on main and tags runs the Linux CLI
+on a disposable 50,000-line draft with 500 edits. It keeps
+`.build/workspace-measurements.json` as a job artifact. Branch pipelines
+offer the job manually. Signing requires it to pass.
+
+```powershell
+./scripts/measure-workspace.ps1 -CLI .build/ldl.exe > .build/workspace-measurements.json
+./scripts/Test-WorkspaceLimits.ps1 -Path .build/workspace-measurements.json
+```
+
+| Measurement | Release limit |
+| --- | --- |
+| Warm lookup latency, p95 | 25 ms |
+| Staged edit latency, p95 | 500 ms |
+| Peak server memory | 128 MiB |
+| Largest reply | 4 KiB |
+
+## Project setup
 
 AA-SDLC 0.6.0 initialized the project. Codex skills are installed at user scope.
 Run `aa setup -targets codex` for an agent without them. Fresh clones can run
@@ -117,5 +147,7 @@ source revision. Changing a contract here does not automatically publish it.
 
 No doctrines have been approved (R-48). The specification, product language,
 formatter and analyzer baseline, feature runner and supported runtime matrix
-are open. There are no integration or end-to-end tests or executable approved features yet.
-The example check is a consistency check. It cannot certify an implementation.
+are open. The integration tier checks governance selection. End-to-end tests
+exercise the installed command boundary, source links and MCP server lifecycle.
+The feature importer found no approved scenarios. Keep fixture checks and
+independent execution results separate from product approval.

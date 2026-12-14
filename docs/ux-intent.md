@@ -6,6 +6,14 @@ An LDL describes what people need to perceive, understand and accomplish.
 The consuming agent designs and implements the experience for its platform.
 Give it the brief you would give a UX designer.
 
+Capture mandatory outcomes alongside the brief. For example, the
+[confidentiality policy](examples/governance.ldl.ton) forbids showing
+a plaintext password. Ask the owner which surfaces and reveal actions
+it covers. Use a synthetic value and check input, failed submission and
+recovery on every covered client. Keep secrets out of screenshots and
+test logs. A [surface reference](applications.md) helps find affected
+journeys. The consumer still needs to run them on the chosen platform.
+
 ## Start with a task
 
 > Reviewers move quickly between reviews. They need to know the current

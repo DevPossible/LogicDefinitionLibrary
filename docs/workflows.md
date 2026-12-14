@@ -2,9 +2,35 @@
 
 [Working specification](https://ldlspec.com/spec) · [Guides](https://ldlspec.com/guides)
 
-This is a proposed workflow for [the architecture](design.md). The [Go CLI](cli.md)
-runs the pure function subset today. The [enterprise walkthrough](enterprise.md)
-runs the PowerShell sales example. Native receipts and compatibility checks are future work.
+The [Go CLI](cli.md) checks pure functions and the scoped
+[governed edit](adoption.md). The [enterprise walkthrough](enterprise.md)
+runs the PowerShell sales example. Broader native receipts and compatibility
+checks remain proposals in [the architecture](design.md).
+
+## Try each workflow
+
+Install the skill in the project with `ldl init --workflow NAME`. Ask the
+agent to investigate the example using a local checkout's `docs/examples`.
+For a single inspection run `ldl get FILE KIND ID`. For repeated work start
+`ldl mcp --file FILE --stdio` from your client and call `ldl_get` with
+the same `kind` and `id`. The [package test](../scripts/test-npm.mjs)
+compares both responses for each row.
+
+| Workflow | Agent request | File | Kind | ID |
+| --- | --- | --- | --- | --- |
+| `extract` | Trace the rounding rule to the original library and flag missing evidence. | `discount.ldl.ton` | requirement | D1 |
+| `migrate` | Inventory the dashboard's recovery paths and what users must be able to do. | `dashboard.application.ton` | surface | review |
+| `publish` | Review the audit policy and its required resources before pinning the set. | `governance.ldl.ton` | policy | P003 |
+| `consume` | Explain the editor's additional obligations and verify the observed cases. | `adoption/edit.ton` | target | sales.reviews.editNote |
+
+Use a disposable copy for [editing](editing.md). Review proposed changes
+with `--dry-run` or `ldl_diff`. For adoption, verify the saved files
+with an independent runner after reviewing the new pins.
+
+When drafting a rule, prefer [Given, When and Then](ton.md#requirement-wording)
+where the behavior fits. Run [`ldl gherkin FILE`](cli.md#export-requirement-scenarios)
+to review recognizable steps and prose together. Keep the concrete cases
+linked to their source and review the two artifacts together before publication.
 
 ## When a library contains several definitions
 
@@ -42,7 +68,7 @@ before removing the old handlers. Reverting source alone cannot undo a state mig
    Report missing coverage in both directions.
    The publisher skill checks for uncovered rules, ambiguous strings,
    missing bounds, unstated environmental assumptions and contradictory examples.
-   A proposed `ldl validate` checks syntax, unique IDs, references and exact pins.
+   For a function manifest, `ldl validate` checks syntax, unique IDs, references and exact pins.
    It cannot settle an ambiguous business decision.
 6. **Challenge the tests.** Use independent harnesses to run the same vectors against
    a reference and generated implementations. Include valid, boundary and invalid

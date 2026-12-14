@@ -1,0 +1,9 @@
+{}
+#! {
+  /files = array:string(unique, minCount(1)),
+  /folder = string(nonEmpty),
+  /recursive = bool,
+  /include = array:string(unique),
+  /exclude = array:string(unique),
+  /readOnly = array:string(unique)
+}

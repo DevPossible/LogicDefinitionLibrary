@@ -1,4 +1,13 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
+      when: never
+    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+
 reader:
+  rules: &verify_rules
+    - when: on_success
   stage: .pre
   image: golang:1.26-bookworm
   script:
@@ -8,6 +17,7 @@ reader:
     expire_in: 1 day
 
 verify:
+  rules: *verify_rules
   needs: [reader]
   image: mcr.microsoft.com/powershell:7.4-debian-12
   variables:
@@ -29,7 +39,7 @@ verify:
 sign-release:
   stage: deploy
   image: mcr.microsoft.com/powershell:7.4-debian-12
-  needs: [package, portability]
+  needs: [package, portability, measure-workspace]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'
       when: manual
@@ -50,6 +60,7 @@ sign-release:
     expire_in: 7 days
 
 cli:
+  rules: *verify_rules
   image: golang:1.26-bookworm
   needs: [verify]
   variables:
@@ -74,7 +85,25 @@ cli:
       - .build/native/
     expire_in: 1 day
 
+measure-workspace:
+  image: mcr.microsoft.com/powershell:7.4-debian-12
+  needs: [cli]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG'
+    - when: manual
+      allow_failure: true
+  script:
+    - chmod +x .build/native/ldl-linux-amd64
+    - pwsh -NoProfile -File scripts/measure-workspace.ps1 -CLI .build/native/ldl-linux-amd64 > .build/workspace-measurements.json
+    - cat .build/workspace-measurements.json
+    - pwsh -NoProfile -File scripts/Test-WorkspaceLimits.ps1 -Path .build/workspace-measurements.json
+  artifacts:
+    when: always
+    paths: [.build/workspace-measurements.json]
+    expire_in: 30 days
+
 portability:
+  rules: *verify_rules
   image: mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim
   needs: [cli]
   before_script:
@@ -82,8 +111,10 @@ portability:
   script:
     - chmod +x .build/native/ldl-linux-amd64
     - pwsh -NoProfile -File scripts/Test-Portability.ps1 -Cli .build/native/ldl-linux-amd64
+    - pwsh -NoProfile -File scripts/Test-Adoption.ps1 -Cli .build/native/ldl-linux-amd64
 
 package:
+  rules: *verify_rules
   image: node:24-bookworm
   needs: [verify, cli]
   script:
