@@ -1,6 +1,6 @@
 # Draft and review a feature
 
-**Source preview** · [Implementation checklist](requirements-plan.md) ·
+**CLI 0.9.0** · [Implementation checklist](requirements-plan.md) ·
 [Example with three statuses](examples/bootstrap.requirements.ton)
 
 Use `ldl-requirements-draft/1` for a feature, a human activity, a process
@@ -157,7 +157,7 @@ and `approval` properties for an approved revision. Run `ldl_validate` and
 `ldl_save` before exporting. Unsaved changes stay private to that session.
 
 Step tables, doc strings
-and historical approval verification remain outside this preview. Unsupported
+and historical approval verification remain outside this profile. Unsupported
 fields fail validation. See the [profile tests](../src/cli/requirements_test.go)
 for selection, failure and reproducibility checks.
 

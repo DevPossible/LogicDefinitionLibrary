@@ -140,7 +140,7 @@ in Q2. Keep the timing and consequences of application checks in
 | Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ton) |
 | Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ton) |
 | Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ton) |
-| [Feature requirements preview](requirements.md) | `ldl-requirements-draft/1` | [Project bootstrap](examples/bootstrap.requirements.ton) |
+| [Feature requirements](requirements.md) | `ldl-requirements-draft/1` | [Project bootstrap](examples/bootstrap.requirements.ton) |
 | Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl.ton) |
 | Consumer governance | `ldl-governance-consumer-draft/1` | [Review edits](examples/reviews.governance.ton) |
 | Exception review | `ldl-governance-exceptions-draft/1` | [Consumer approval](#consumer-governance) |
@@ -171,7 +171,7 @@ must be unique across collections even if case differs. References match exactly
 | `guidance` | A `recommendation` and its `appliesTo` labels |
 | `guidanceSets` | Lists of policy, guidance or nested set IDs |
 
-The [checkout preview](traceability.md) accepts a string or a structured
+The [governance profile](traceability.md) accepts a string or a structured
 record for each tenet and doctrine. A record requires `statement`, `rationale`
 and `status` (Draft, Approved or Retired). Optional `evidence` and `decisions`
 hold lists of references. Retired entries require `reason` and `retiredOn`

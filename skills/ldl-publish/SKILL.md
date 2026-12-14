@@ -32,7 +32,7 @@ mechanically from recognized steps and keep linked tests for every style.
 
 ## Draft a feature or human process
 
-With the requirements preview, use `ldl create FILE.ton --id ID --title TITLE --dry-run`
+For a requirements file, use `ldl create FILE.ton --id ID --title TITLE --dry-run`
 or `ldl_create` in a writable MCP folder. Check the destination and document
 before creation. For MCP, repeat with `apply` and the preview hash as
 `ifSha256`. Keep feature and scenario IDs stable. Preserve Background, tags

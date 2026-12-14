@@ -1,6 +1,6 @@
 # Edit an LDL draft
 
-**CLI 0.8.1 · [LDL-7](workspace-plan.md)**
+**CLI 0.9.0 · [LDL-7](workspace-plan.md)**
 
 Try this in PowerShell 7 from the repository root. Use a scratch copy so
 the [pinned example](examples/round.ldl.ton) remains unchanged.
@@ -110,7 +110,7 @@ leave an unkeyed file unchanged outside the edited property.
 | Profile | Named entries | Support |
 | --- | --- | --- |
 | Function | OP operation, DP dependency, RQ requirement, TC case | Update or rename the operation. Edit dependencies, requirements and cases. |
-| [Feature requirements preview](requirements.md) | FE feature, SC scenario, RQ requirement, TC case, ED evidence, RL relationship | Edit the feature and scenarios. Review each scenario separately. Requirements can start without a test. |
+| [Feature requirements](requirements.md) | FE feature, SC scenario, RQ requirement, TC case, ED evidence, RL relationship | Edit the feature and scenarios. Review each scenario separately. Requirements can start without a test. |
 | Draft governance | TN tenet, DO doctrine, PL policy, GD guidance, DC decision, GS set | Issue keys and edit existing collections. |
 | Domain | DM domain, MD module, FN function, PR process, WF workflow, ST step, RS resource, TY type, EV event, DP, AX access, RQ, TC | Rename or update the single domain. Edit named definitions and their children. |
 | Acceptance | CN constraint, VL validation, ED evidence, ST, OP, RQ, TC | Edit constraints, validations, evidence, requirements, cases and named steps. The operation identifies the subject. |

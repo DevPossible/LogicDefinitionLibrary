@@ -1,6 +1,6 @@
 # Trace a requirement to its evidence
 
-**Checkout preview** · [Review a feature](requirements.md) · [Editor and MCP](editing.md)
+**CLI 0.9.0** · [Review a feature](requirements.md) · [Editor and MCP](editing.md)
 
 Start with a feature and add governance when you need it. A typed link
 identifies both ends by public ID. The file name and the local editing key
