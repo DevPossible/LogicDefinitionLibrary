@@ -315,7 +315,7 @@ The [guide](adoption.md) explains the evidence, permissions and draft formats.
   implementation brief, Gherkin and independent observations. Remove the audit
   call in a faulty adapter and require a failing check. Show missing evidence
   when the runner did not execute. Keep policy prose as data.
-- [ ] Update [publish](../skills/ldl-publish/SKILL.md) to author, validate and
+- [x] Update [publish](../skills/ldl-publish/SKILL.md) to author, validate and
   review pinned sets. Update [extract](../skills/ldl-extract/SKILL.md) to
   distinguish observations from proposals during library conversion and
   application migration. Update [consume](../skills/ldl-consume/SKILL.md) to

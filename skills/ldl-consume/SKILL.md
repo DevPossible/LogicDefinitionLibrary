@@ -37,6 +37,29 @@ in a fresh directory. Review `ldl.lock.json`, `resolved.json`,
 source evidence. For stateful or application profiles, use the reviewed
 contracts and journeys directly. Report which parts the CLI cannot check.
 
+## Review a governed operation
+
+For a local domain operation, inspect the target with
+`ldl get MANIFEST target OPERATION` and its callers with
+`ldl impact --folder DIR --document LIBRARY OPERATION`. In an MCP session
+use `ldl_get` and `ldl_impact` within the host's scope. Preview source
+changes on a working copy with `--dry-run` or review `ldl_diff` before
+`ldl_save`. Keep reviewed snapshots immutable.
+
+For `ldl-adoption-draft/1`, run `ldl plan --adoption MANIFEST` and
+`ldl explain OPERATION --adoption MANIFEST`. Trace direct and inherited
+policies, unconditional rules, access, forbidden provider effects and cases.
+Resolve blockers with the owner. Check exception authority against the
+consumer's review record. An allowed reviewer name alone cannot establish
+who signed a decision. Use `ldl translate --adoption MANIFEST --out candidate`.
+
+Run the isolated host adapter independently. Record actual results for
+every selected case against the resolved fingerprint. Use
+`ldl verify --adoption MANIFEST --observations RESULTS --out candidate --locked --offline`.
+Report missing observations and manual checks separately. On rollback,
+restore the matching bindings, governance, reviews and evidence with the
+original directory and verify again.
+
 ## Implement and test
 
 Implement the selected behavior in the project's language. Preserve rule and

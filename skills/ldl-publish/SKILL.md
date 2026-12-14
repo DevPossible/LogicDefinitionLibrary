@@ -57,6 +57,28 @@ affected root before revising a rule. Translate into a fresh directory and compa
 policy. Check native behavior separately. Try a deliberate rule violation
 in an isolated test and confirm the corresponding assertion fails.
 
+## Publish reusable guidance
+
+Ask which rules apply unconditionally and which depend on an action,
+resource or surface. Separate enduring tenets and product doctrines from
+mandatory policies, advisory guidance and the decisions behind them.
+Group referenced records in a named set in an `ldl-governance-draft/1`
+library. Keep it Draft until reviewed. Supersede an accepted decision with
+a new one. Preserve its original rationale, evidence and ID.
+
+Inspect the draft with `ldl get FILE policy ID`. Use `ldl add` or
+`ldl update` with separate property flags and `--dry-run`. For a design
+session, start `ldl mcp --file FILE --stdio`, use `ldl_get` and stage
+`ldl_add` or `ldl_update`. Review `ldl_diff` and `ldl_validate` before
+`ldl_save`. Recheck saved bytes with `ldl explain SET --governance FILE`.
+Repeat with `--scope userEdits` for the audit example.
+
+Pin the final ID, version, path and SHA-256 in the consumer's reviewed
+governance request. Use `ldl plan --governance REQUEST` to inspect each
+inherited policy and `ldl validate --governance REQUEST` to check declared
+coverage. Identify the consumer responsible for grants, exceptions and
+independent evidence. Never grant an exception on the consumer's behalf.
+
 ## Hand off the candidate
 
 Report changed behavior, compatible targets, remaining decisions, coverage

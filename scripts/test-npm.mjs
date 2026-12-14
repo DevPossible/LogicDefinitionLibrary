@@ -60,6 +60,30 @@ try {
   const manifest = ['--manifest', resolve('docs/examples/discount.consumer.ton')];
   assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl.ton')])).cases.length, 10);
   const scratch = join(cwd, 'session draft.ton');
+  // Replay each skill's inspection through the CLI and a scoped MCP client.
+  const inspections = [
+    ['extract', 'discount.ldl.ton', 'requirement', 'D1'],
+    ['migrate', 'dashboard.application.ton', 'surface', 'review'],
+    ['publish', 'governance.ldl.ton', 'policy', 'P003'],
+    ['consume', 'adoption/edit.ton', 'target', 'sales.reviews.editNote']
+  ];
+  for (const [workflow, path, kind, id] of inspections) {
+    const file = resolve('docs/examples', path);
+    const page = JSON.parse(ldl(['get', file, kind, id]));
+    assert.equal(page.total, 1, workflow);
+    assert.equal(page.items[0].id, id, workflow);
+    const steps = [
+      { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: workflow, version } } },
+      { method: 'notifications/initialized' },
+      { id: 2, method: 'tools/call', params: { name: 'ldl_get', arguments: { kind, id } } }
+    ];
+    const transcript = steps.map(step => JSON.stringify({ jsonrpc: '2.0', ...step })).join('\n') + '\n';
+    const output = ldl(['mcp', '--file', file, '--stdio'], 0, transcript).trim().split('\n');
+    const response = JSON.parse(output[1]);
+    assert.equal(response.id, 2, workflow);
+    assert.deepEqual(JSON.parse(response.result.content[0].text), page, workflow);
+  }
+  assert.match(ldl(['explain', 'sales', '--governance', resolve('docs/examples/governance.ldl.ton'), '--scope', 'userEdits']), /P003/);
   const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
   const pricing = ['discount', 'round'].map(name => resolve('docs/examples/' + name + '.ldl.ton'));
   ldl(['bundle', ...pricing, manifest[1], '--out', 'pricing.bundle.ton']);

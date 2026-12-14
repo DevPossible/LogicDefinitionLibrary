@@ -17,6 +17,21 @@ and validations. Use comments to explain assumptions. Keep every obligation
 in a field with a stable ID. Check the document with `ldl read FILE`. An
 accepted schema does not establish that an observation is a requirement.
 
+## Separate observations from proposed policy
+
+For library conversion, start with a public operation and trace the rule,
+test and dependency behind each observed effect. For migration, also trace
+the surface, journey and recovery path that trigger it. Record the evidence
+for each claim. A missing audit call could be a defect. A new audit
+requirement needs an owner, scope and tests for success and failure.
+Keep proposed policies in a separate Draft governance library for review.
+
+Inspect a draft with `ldl get FILE requirement ID` or `ldl get FILE surface ID`.
+Use `ldl references` to trace an entry before proposing changes. In an MCP
+session use `ldl_get` and `ldl_references`. Preview edits with `--dry-run`
+or stage and inspect `ldl_diff` before saving. Preserve every source link
+and use separate flags for each property.
+
 ## Extract a whole application
 
 When the scope is an application, emit a proposed release-level application

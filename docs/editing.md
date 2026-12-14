@@ -91,6 +91,7 @@ leave an unkeyed file unchanged outside the edited property.
 | Application | SF surface, JR journey, AC action, TG target, IF interface, LB library | Edit named records, including the purpose and actors of a surface. |
 | Bindings and consumer manifests | BI binding, AX access, SO source | Edit grants and exact source pins. Resolve again to verify the new pins. |
 | Governance consumer and exception review | No registry | Review separately. A cross-file rename can update declared references in a draft consumer. |
+| [Adoption manifest](adoption.md) | No registry | Inspect the read-only target and trace it to its pinned library operation. |
 
 Reserve standalone tokens such as `#RQ1` and `#TC2` for local references.
 Plain `RQ1` in a sentence stays literal. Named entries in different owners

@@ -32,7 +32,11 @@ Keep publisher expectations separate from the implementation.
 1. Check the approved skill package and the file digests below before running its tools.
    If files are missing, restore the approved artifact or fetch the consumer-pinned Git
    commit from the source above with existing authorized access. Verify digests again.
-   Stop on drift. This sample needs PowerShell 7 and no separate LDL CLI.
+   Stop on drift. This sample needs PowerShell 7 and the LDL CLI to read TON.
+   Use the customer's reviewed governance and bindings for adoption. The bundled
+   pilot checks selection only. For a separate governed adoption manifest,
+   review ldl plan --adoption MANIFEST and verify independent host observations
+   against its lock. The pilot does not supply audit evidence.
 2. Compare the existing code or new requirements with the catalog. Read the
    consumer's manifest. Use bundle/consumer.ton only to start a new application.
    Preserve existing roots and add only the requested entry. Use the

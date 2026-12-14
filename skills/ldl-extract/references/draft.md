@@ -7,6 +7,13 @@ with `entityKeys`. Check a complete draft with `ldl read FILE` before review.
 Keep source paths, revision, ownership and private evidence in a separate local ledger.
 Remove secrets and identifying records from all samples.
 
+Preserve assigned keys through reordering. In keyed drafts use a leading
+`#` for references in prose. Link each test to an existing source entry,
+such as a requirement (`#RQ1`) or operation (`#OP1`). Verify that the
+entry exists in this file. Keep the source ledger separate from portable
+IDs. Preserve the original implementation's observed outcome when proposing
+a different policy and record the reason for the change.
+
 ## Application draft
 
 Use an application profile with identity, version, status, library pins,
