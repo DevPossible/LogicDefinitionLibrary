@@ -24,7 +24,7 @@ and existing case translation. Keep generated files out of the authoring path.
   before revising approved content. Require a separate approval change.
   Test invalid transitions, stale approvals, editing shared context, missing
   and duplicate selections, and invalid records outside the selected ticket.
-- [ ] **3 · LDL · Faithful identity.** Preserve titles, descriptions, ordered tags,
+- [x] **3 · LDL · Faithful identity.** Preserve titles, descriptions, ordered tags,
   source order and relative paths. Keep public feature and scenario ID tags
   independent of local keys. Add configurable tag groups and test exactly one
   AA executor alongside governance tags without embedding AA policy in LDL.
@@ -75,6 +75,14 @@ and existing case translation. Keep generated files out of the authoring path.
   status, provenance, decision links, rationale, retirement and amendment
   history. Check cross-links and unchanged second renders. AA owns templates,
   navigation and publication.
+
+## Additional LDL CLI work
+
+- [ ] **12 · LDL · LibraryImport.** Browse a local library recursively.
+  Show file checkboxes and a selection count and list in a second pane.
+  Copy confirmed selections to the current project or `--targetdir`,
+  preserve relative paths and original bytes, and prevent overwrites.
+  Test cancellation, invalid documents, linked paths and collisions.
 
 ## First local slice
 

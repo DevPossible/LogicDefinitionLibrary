@@ -23,6 +23,8 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
+  ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
+              [--revision LABEL] [--check | --prune]
   ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
   ldl unbundle FILE --out NEW_DIRECTORY
   ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]

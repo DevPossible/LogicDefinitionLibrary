@@ -146,7 +146,43 @@ the current buffer's `ifSha256` argument and separate `status`, `ticket`
 and `approval` properties for an approved revision. Run `ldl_validate` and
 `ldl_save` before exporting. Unsaved changes stay private to that session.
 
-Step tables, doc strings, workspace drift checks
+Step tables, doc strings
 and historical approval verification remain outside this preview. Unsupported
 fields fail validation. See the [profile tests](../src/cli/requirements_test.go)
 for selection, failure and reproducibility checks.
+
+## Generate and check a workspace
+
+Use a [workspace manifest](editing.md#workspace-queries) to scope the
+requirements sources. For example, save the following beside your requirements
+files as `project.workspace.ton`. Use a dedicated output folder.
+
+```ton
+{
+  specVersion = "1.0", format = "ldl-workspace-draft/1",
+  folder = ".", recursive = true, include = ["*.requirements.ton"]
+}
+```
+
+```sh
+ldl gherkin --strict --workspace project.workspace.ton --out generated
+ldl gherkin --strict --workspace project.workspace.ton --out generated --check
+```
+
+All documents must be requirements profiles. Their public IDs must be unique
+across the workspace. Each `feature.path` is relative to the output directory.
+Without it the input path relative to the manifest changes its final `.ton`
+to `.feature`. Source order is preserved within each file. Repeat `--scenario`
+to select IDs across files. Documents without selected approved scenarios
+produce no feature. An empty overall selection fails. Use the same selection,
+executor tags and optional `--revision` label for generation and checks.
+
+`ldl-gherkin.json` records source digests, selection, omissions, revision
+and generated paths and hashes. The offline `--check` is read-only and
+rejects missing, stale, changed, obsolete or unexpected feature files.
+Other regular files are left alone. A generation refuses local edits and
+unknown features. Review obsolete outputs before repeating with `--prune`,
+which removes only previously managed features whose bytes still match.
+Back up local work before resolving conflicts. A pending manifest marks an
+interrupted write. Restore the original inputs and rerun the same command
+to finish it. File replacements are individually visible until completion.

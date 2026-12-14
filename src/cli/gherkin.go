@@ -61,6 +61,11 @@ func gherkinCommand(out io.Writer, args []string) error {
 	flags := flag.NewFlagSet("gherkin", flag.ContinueOnError)
 	dest := flags.String("out", "", "new feature file")
 	strict := flags.Bool("strict", false, "export approved scenarios from a requirements document")
+	var group featureWorkspaceOptions
+	flags.StringVar(&group.manifest, "workspace", "", "requirements workspace manifest")
+	flags.StringVar(&group.revision, "revision", "", "source revision label for a workspace")
+	flags.BoolVar(&group.check, "check", false, "compare workspace outputs offline without writes")
+	flags.BoolVar(&group.prune, "prune", false, "remove unchanged obsolete workspace outputs")
 	var selected, executors []string
 	flags.Func("scenario", "repeat for each requested public ID", func(id string) error {
 		selected = append(selected, id)
@@ -73,6 +78,12 @@ func gherkinCommand(out io.Writer, args []string) error {
 	files, err := parseInputs(flags, args)
 	if err != nil {
 		return err
+	}
+	if group.manifest != "" || group.check || group.prune || group.revision != "" {
+		if group.manifest == "" || !*strict || len(files) != 0 || *dest == "" || group.check && group.prune {
+			return fmt.Errorf("usage: ldl gherkin --strict --workspace FILE --out DIR [--check | --prune] [--revision LABEL]")
+		}
+		return group.run(out, *dest, selected, executors)
 	}
 	if len(files) != 1 {
 		return fmt.Errorf("usage: ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]")

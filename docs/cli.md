@@ -83,6 +83,7 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | `read FILE` | Check one TON document against its built-in profile and author schemas. Print JSON for adapters without following dependencies. |
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
 | `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Source preview for [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
+| `gherkin --strict --workspace FILE --out DIR [--check]` | Generate [a workspace](requirements.md#generate-and-check-a-workspace) or verify it offline. |
 | `licenses` | Display the embedded TON dependency notice. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
