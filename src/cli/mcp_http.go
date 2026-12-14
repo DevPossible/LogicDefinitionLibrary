@@ -40,7 +40,7 @@ func accessToken() (string, string, error) {
 	return token, file.Name(), nil
 }
 
-func serveHTTP(out io.Writer, details serverDetails, version string) error {
+func serveHTTP(out io.Writer, details serverDetails, version string, template *mcpHost) error {
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -60,7 +60,7 @@ func serveHTTP(out io.Writer, details serverDetails, version string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	server := &http.Server{
-		Handler:     mcpHandler(host, token, &mcpHost{files: details.Files}, version, stop),
+		Handler:     mcpHandler(host, token, template, version, stop),
 		ReadTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10,
 	}
 	if err := json.NewEncoder(out).Encode(details); err != nil {
@@ -178,7 +178,7 @@ func mcpHandler(host, token string, server *mcpHost, version string, stop func()
 				return
 			}
 			id := rand.Text()
-			sessions[id] = &mcpHost{files: server.files}
+			sessions[id] = &mcpHost{files: server.files[:len(server.files):len(server.files)], creation: server.creation}
 			mu.Unlock()
 			w.Header().Set("Mcp-Session-Id", id)
 		}

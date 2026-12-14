@@ -206,7 +206,7 @@ func loadRenameFiles(files []workspace.File) ([]*renameFile, error) {
 		if err = json.Unmarshal(raw, &root); err != nil {
 			return nil, err
 		}
-		if id := qualifiedID(root); id != "@" {
+		if id := documentIdentity(root); id != "@" {
 			if prior := seen[id]; prior != "" {
 				return nil, fmt.Errorf("ambiguous %s at %s and %s", id, prior, f.Path)
 			}
@@ -222,7 +222,7 @@ func renameWorkspace(ctx context.Context, files []workspace.File, r renameReques
 	if err != nil {
 		return nil, err
 	}
-	if r.ID == "" || r.NewID == "" || r.Kind != "operation" && collections[r.Kind] == "" {
+	if r.ID == "" || r.NewID == "" || r.Kind != "operation" && r.Kind != "evidence" && collections[r.Kind] == "" {
 		return nil, fmt.Errorf("expected a supported kind, ID and newId")
 	}
 	docs, err := loadRenameFiles(files)
@@ -241,7 +241,7 @@ func renameWorkspace(ctx context.Context, files []workspace.File, r renameReques
 	}
 	target.next = edited
 	target.refs = []string{r.Kind + "/" + stringField(change, "id")}
-	id, old := qualifiedID(target.root), stringField(change, "id")
+	id, old := documentIdentity(target.root), stringField(change, "id")
 	changed := map[string]*renameFile{id: target}
 	if r.Kind == "operation" {
 		for _, d := range docs {
@@ -273,6 +273,12 @@ func renameWorkspace(ctx context.Context, files []workspace.File, r renameReques
 	repin := false
 	for _, d := range docs {
 		switch d.root["format"] {
+		case requirementsFormat:
+			if d != target {
+				if err := patchEndpoints(d.root, id, r.Kind, old, r.NewID, d.patch); err != nil {
+					return nil, err
+				}
+			}
 		case "ldl-consumer-draft/1", "ldl-governance-consumer-draft/1":
 			if err := d.updateConsumer(changed, id+"#"+old, id+"#"+r.NewID); err != nil {
 				return nil, fmt.Errorf("%s: %w", d.path, err)

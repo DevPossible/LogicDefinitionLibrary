@@ -36,6 +36,10 @@ func (o *scopeOptions) flags(f *flag.FlagSet) {
 }
 
 func (o scopeOptions) discover() ([]workspace.File, error) {
+	return o.members()
+}
+
+func (o *scopeOptions) members() ([]workspace.File, error) {
 	base := ""
 	if o.manifest != "" {
 		if len(o.Files) > 0 || o.Folder != "" || o.Recursive {
@@ -56,6 +60,11 @@ func (o scopeOptions) discover() ([]workspace.File, error) {
 		o.Scope = m.Scope
 	}
 	files, err := o.Scope.Discover(base)
+	if o.Folder != "" && (err == nil || err == workspace.ErrEmpty) {
+		if base != "" {
+			o.Folder = filepath.Join(base, o.Folder)
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -65,4 +74,20 @@ func (o scopeOptions) discover() ([]workspace.File, error) {
 		}
 	}
 	return files, nil
+}
+
+func (o scopeOptions) host() (*mcpHost, error) {
+	files, err := o.members()
+	if err != nil && !(err == workspace.ErrEmpty && o.Folder != "" && !o.readOnly) {
+		return nil, err
+	}
+	h := &mcpHost{files: append([]workspace.File{}, files...)}
+	if !o.readOnly && o.Folder != "" {
+		o.Folder, err = filepath.Abs(o.Folder)
+		if err != nil {
+			return nil, err
+		}
+		h.creation = o.Scope
+	}
+	return h, nil
 }

@@ -51,6 +51,11 @@ func (d *draft) rename(opt editOptions, report fields) error {
 	} else {
 		collection := collections[kind]
 		rows, _ := d.data[collection].(map[string]any)
+		if kind == "tenet" || kind == "doctrine" {
+			if _, ok := rows[old].(fields); ok {
+				return fmt.Errorf("structured %s IDs are stable", kind)
+			}
+		}
 		if kind == "decision" && rows[old].(map[string]any)["status"] == "accepted" {
 			return fmt.Errorf("supersede an accepted decision instead")
 		}
@@ -104,7 +109,7 @@ func (d *draft) rename(opt editOptions, report fields) error {
 }
 
 func (d *draft) renameGovernanceLinks(kind, old, next string) error {
-	for _, target := range []string{"set", "policy", "decision"} {
+	for _, target := range []string{"set", "policy", "decision", "tenet", "doctrine"} {
 		if target != "set" && kind != "decision" {
 			continue
 		}
@@ -118,7 +123,8 @@ func (d *draft) renameGovernanceLinks(kind, old, next string) error {
 				} else {
 					field = "decisions"
 				}
-				current = entries[id].(map[string]any)[field]
+				obj, _ := entries[id].(fields)
+				current = obj[field]
 			}
 			if current == nil {
 				continue

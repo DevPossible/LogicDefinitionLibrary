@@ -41,6 +41,7 @@ var objectKinds = map[string]string{
 	"tenets": "tenet", "doctrines": "doctrine", "policies": "policy", "decisions": "decision", "guidance": "guidance", "guidanceSets": "set",
 }
 var arrayKinds = map[string]string{
+	"scenarios": "scenario", "relationships": "relationship",
 	"cases": "case", "steps": "step", "validations": "validation", "evidence": "evidence", "surfaces": "surface",
 	"journeys": "journey", "actions": "action", "libraries": "library", "dependencies": "dependency", "sources": "source", "access": "access", "allow": "access",
 }
@@ -88,6 +89,11 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 				if err := c.add("target", stringField(data, key), data[key], base, offset+f.end); err != nil {
 					return err
 				}
+			}
+		case key == "feature" && data["format"] == requirementsFormat:
+			feature, _ := data[key].(fields)
+			if err := c.add("feature", stringField(feature, "id"), feature, base, offset+f.end); err != nil {
+				return err
 			}
 		case key == "operation" && owner == "" && offset == 0:
 			id, _ := data[key].(string)
@@ -144,6 +150,9 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 				}
 			}
 		case arrayKinds[key] != "":
+			if (key == "scenarios" || key == "relationships") && data["format"] != requirementsFormat {
+				continue
+			}
 			rows, ok := data[key].([]any)
 			if !ok {
 				return fmt.Errorf("expected array %s", key)
@@ -187,7 +196,10 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 }
 
 func checkNestedKeys(data, raw []byte) (entityKeys, error) {
-	var header struct{ EntityKeys entityKeys }
+	var header struct {
+		Format     string
+		EntityKeys entityKeys
+	}
 	if err := json.Unmarshal(raw, &header); err != nil {
 		return nil, err
 	}
@@ -212,7 +224,7 @@ func checkNestedKeys(data, raw []byte) (entityKeys, error) {
 			return nil, err
 		}
 	}
-	_, err := keyReferences(string(raw), keys, nil)
+	_, err := keyReferences(string(raw), keys, nil, header.Format == requirementsFormat)
 	return keys, err
 }
 

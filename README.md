@@ -15,11 +15,9 @@ change produces an identifiable upgrade in each affected repository.
 Read the [public draft](https://ldlspec.com/spec),
 try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
-The [Go CLI](docs/cli.md) supports pinned local functions. The
-[0.8.0 workspace changes](docs/releases/0.8.0.md) add targeted edits,
-MCP sessions, composition and a governed domain example. The
-[0.8.1 patch](docs/releases/0.8.1.md) pins TON for Go at v1.1.0 without
-changing the document formats. A production LDL registry
+The [0.9.0 release](docs/releases/0.9.0.md) adds feature review, strict
+Gherkin generation, linked governance, Markdown and an interactive library
+browser to the [Go CLI](docs/cli.md). A production LDL registry
 and general application resolver remain proposals.
 
 ## Author LDL in TON
@@ -44,6 +42,21 @@ go run . validate --manifest docs/examples/discount.consumer.ton
 
 The [export](docs/cli.md#export-requirement-scenarios) shows D1 as a scenario
 and D2 as a comment. Both rules keep their linked cases.
+
+For a feature or agent workflow, try the [requirements profile](docs/requirements.md).
+Draft scenarios through the CLI or MCP, review them
+individually and export approved scenarios with their public tags and Background.
+Try the [traceability walkthrough](docs/traceability.md) to create a feature,
+link decisions to evidence and generate a Markdown review. The
+[implementation checklist](docs/requirements-plan.md) records local verification.
+
+## Import files from a local library
+
+From this checkout, try `go run . LibraryImport docs/examples --targetdir .build/sample-project`.
+Move with the arrow keys, press Space to check files and review the selection
+on the right. Press Enter and then Y to copy. Without `--targetdir` the
+[import browser](docs/cli.md#import-a-library) uses the current directory.
+It keeps subfolders intact and refuses to overwrite existing files.
 
 ## Review an edit before saving
 

@@ -1,9 +1,52 @@
 # Use LDL from the command line
 
-**CLI 0.8.1 · experimental** · [Release notes](releases/0.8.1.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
+**CLI 0.9.0 · experimental** · [Release notes](releases/0.9.0.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
 
 See [combining documents](composition.md) for `bundle`, `unbundle`,
 `merge` and offline use of a bundled manifest.
+
+## Import a library
+
+With CLI 0.9.0, choose a source folder and optionally a destination.
+
+```sh
+ldl LibraryImport ../library
+ldl LibraryImport ../library --targetdir ./project
+```
+
+The browser shows the source and destination above two columns. The left
+side lists folders and files with checkboxes. The right side lists the
+selected paths and their total, even when a folder is collapsed. By default
+LDL copies to the current directory. `library-import` is an alias.
+
+| Key | Action |
+| --- | --- |
+| Up / Down, Page Up / Page Down | Move through the library |
+| Space | Toggle a file or fold a folder |
+| Left / Right | Collapse or expand a folder |
+| A | Select all files, including collapsed folders, or clear all |
+| `[` / `]` | Scroll the selected paths |
+| Enter, then Y | Review the destination and confirm the copy |
+| N at confirmation | Return to the browser |
+| Q or Ctrl+C | Cancel |
+
+With redirected input or output, enter a displayed row number on its own
+line to toggle it. Use `n` and `p` to page, `a` for all, `import` to
+review, then `y` to confirm. Use `q` to cancel. End of input cancels.
+
+The scan checks `.ton` and `.ldl` documents recursively against LDL's built-in
+profiles and skips invalid inputs, links, `.git` and `node_modules`. The
+browser shows how many candidate documents failed validation. Choose any
+required dependencies too. Import copies only your selection, preserves
+original bytes and relative paths, and leaves source files in place. For
+example, `pricing/round.ldl.ton` goes to `project/pricing/round.ldl.ton`.
+It does not resolve dependencies, rewrite pins or update a project manifest.
+
+LDL rechecks the selected source digests and all destinations before copying.
+Existing paths stop the import. New files are staged on the target filesystem,
+which must support hard links. If publication of a later file fails, LDL
+removes earlier copies that still match its staged files. A process crash
+can leave partial output. Review the target before retrying.
 
 ## Project setup
 
@@ -58,7 +101,7 @@ Other detected destinations can still receive the skill. Use
 
 ## Run a local example
 
-Use CLI 0.8.1 with the examples from the matching release. For older
+Use CLI 0.9.0 with the examples from the matching release. For older
 projects see [TON authoring and migration](ton.md#move-a-v070-project).
 
 The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
@@ -82,7 +125,12 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | --- | --- |
 | `read FILE` | Check one TON document against its built-in profile and author schemas. Print JSON for adapters without following dependencies. |
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
-| `licenses` | Display the embedded TON dependency notice. |
+| `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Export [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
+| `gherkin --strict --workspace FILE --out DIR [--check]` | Generate [a workspace](requirements.md#generate-and-check-a-workspace) or verify it offline. |
+| `create FILE.ton --id ID --title TITLE [--workspace FILE] [--dry-run]` | [Start a feature](traceability.md#create-the-first-file). Optionally confirm its content with `--if-sha256 HASH`. |
+| `links --workspace FILE` | Check [typed relationships](traceability.md#record-and-check-relationships) across a scope. Also accepts `--folder` or repeated `--file`. |
+| `markdown FILE ... [--out NEW.md]` | Render [requirements and governance](traceability.md#amend-a-decision-and-render-the-history) together. Use `--workspace FILE` instead of positional files to render a manifest. |
+| `licenses` | Display the TON, Go terminal and system package notices. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
 | `explain` | Trace every selected root to a pinned operation. See [the example report](#trace-a-dependency). |
@@ -102,7 +150,7 @@ ldl gherkin docs/examples/discount.ldl.ton
 ldl gherkin docs/examples/discount.ldl.ton --out discount-requirements.feature
 ```
 
-The command reads function, domain and acceptance documents. It prints an
+The default command reads function, domain and acceptance documents. It prints an
 English feature to stdout by default or creates a fresh file with `--out`.
 The discount example shows D1 as a scenario and D2 as a requirement comment.
 Scenario names and `@rule.*` tags carry the requirement identity. Domain
@@ -267,8 +315,9 @@ ldl update --skills --workflow extract --agent claude --apply
 
 The first command previews all detected project skills offline. The second
 backs up and updates just the Claude extraction skill from the installed CLI.
-Omit both filters to apply all recognized updates. A complete unedited v0.5.0 or v0.6.0
-skill qualifies. Current copies stay in place. Missing skills require `ldl install`.
+Omit both filters to apply all recognized updates. The CLI recognizes
+unedited skills from 0.5.0 through 0.8.1. Current copies stay in place.
+Missing skills require `ldl install`.
 The CLI prints each backup path under the agent's `.ldl-backup-*` directory.
 Keep backups out of source control. To undo an update, move the new skill aside
 and restore the printed backup to its original directory.

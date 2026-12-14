@@ -22,13 +22,21 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
-  ldl gherkin FILE [--out NEW.feature]
+  ldl markdown (FILE ... | --workspace FILE) [--out NEW.md]
+  ldl links (--folder DIR [--recursive] | --workspace FILE | --file FILE ...)
+  ldl create FILE.ton --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH]
+             [--workspace FILE] [--dry-run] [--if-sha256 HASH]
+  ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
+  ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
+  ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
+              [--revision LABEL] [--check | --prune]
   ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
   ldl unbundle FILE --out NEW_DIRECTORY
   ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]
   ldl list FILE [--kind KIND] [--offset N] [--limit N]
   ldl search FILE TEXT [--kind KIND]
   ldl get|references|impact FILE KIND ID
+  ldl references|impact --workspace FILE QUALIFIED-ID  (impact also accepts --incoming)
   Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
   ldl add|update|remove FILE KIND ID [--owner ID_OR_KEY] [property flags] [--dry-run] [--if-sha256 HASH]
   ldl rename FILE KIND ID NEW_ID [--owner ID_OR_KEY] [--dry-run] [--if-sha256 HASH]
@@ -59,6 +67,8 @@ explain shows the source pin and paths from selected roots to a dependency.
 explain --governance prints the selected policies and recommendations as JSON.
 read checks a TON document against its profile and prints JSON for adapters.
 gherkin exports Given/When/Then requirements and keeps prose as comments.
+Use --strict for approved scenarios in a requirements profile. Repeat --scenario
+for public IDs. With --out, strict export prints a JSON coverage report.
 For requirements use --given, --when, --then or free-form --text.
 mcp serves local HTTP in the foreground. --background prints details and exits.
 Use --stdio for an agent-managed process with details on stderr.
@@ -182,14 +192,20 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	var list, check, skills, apply bool
 	params := args[1:]
 	switch cmd {
+	case "create":
+		return createCommand(stdout, params)
 	case "licenses":
 		if len(params) != 0 {
 			return fmt.Errorf("usage: ldl licenses")
 		}
-		_, err := io.WriteString(stdout, tonLicense)
+		_, err := io.WriteString(stdout, tonLicense+"\n"+terminalLicense)
 		return err
+	case "LibraryImport", "library-import", "libraryimport":
+		return libraryImport(stdin, stdout, params)
 	case "read":
 		return readDocument(stdout, params)
+	case "markdown":
+		return markdownCommand(stdout, params)
 	case "gherkin":
 		return gherkinCommand(stdout, params)
 	case "recover":
@@ -204,7 +220,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return bundleCommand(stdout, cmd, params)
 	case "merge":
 		return mergeCommand(stdout, params)
-	case "list", "get", "search", "references", "impact":
+	case "list", "get", "search", "references", "impact", "links":
 		return queryCommand(stdout, cmd, params)
 	case "mcp":
 		return serveMCP(stdin, stdout, params, version)

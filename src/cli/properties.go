@@ -11,7 +11,7 @@ import (
 // Properties shared by the CLI and the typed change interface.
 func listProperty(option string) bool {
 	switch option {
-	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative", "links":
+	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative", "links", "evidence", "depends-on":
 		return true
 	}
 	return false
@@ -65,6 +65,8 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 	}
 	switch opt.kind {
 	case "policy":
+		multi("alternative", "alternatives")
+		clear("alternatives")
 		single("review-question", "reviewQuestion")
 		if opt.action == "update" {
 			f.BoolFunc("clear-review-question", "clear a resolved question", func(v string) error {
@@ -94,9 +96,29 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 		f.Func("when", "action", func(v string) error { return assign("when", []string{v}) })
 	case "tenet", "doctrine":
 		single("text", "")
+		for _, field := range []string{"statement", "rationale", "status", "reason", "replacement", "retiredOn"} {
+			single(optionName(field), field)
+		}
+		multi("evidence", "evidence")
+		multi("decisions", "decisions")
+		multi("decision-key", "decisions")
+		clear("evidence")
+		clear("decisions")
 	case "decision":
-		for _, key := range []string{"title", "status", "context", "decision", "consequences", "supersedes"} {
+		for _, key := range []string{"title", "status", "context", "decision", "consequences", "supersedes", "amends", "clarifies", "number", "date", "ticket", "scope"} {
 			single(key, key)
+		}
+		for _, key := range []string{"supersedes", "amends", "clarifies", "scope"} {
+			clear(key)
+		}
+		multi("depends-on", "dependsOn")
+		if opt.action == "update" {
+			f.BoolFunc("clear-depends-on", "clear dependencies", func(v string) error {
+				if v != "true" {
+					return fmt.Errorf("omit this flag to keep dependencies")
+				}
+				return assign("dependsOn", nil)
+			})
 		}
 		multi("alternative", "alternatives")
 	case "case":

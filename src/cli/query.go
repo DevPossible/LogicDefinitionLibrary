@@ -19,6 +19,9 @@ func queryCommand(out io.Writer, action string, args []string) error {
 	f := flag.NewFlagSet(action, flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	o.flags(f)
+	if action == "impact" {
+		f.BoolVar(&q.Incoming, "incoming", false, "trace incoming typed relationships")
+	}
 	f.StringVar(&q.Kind, "kind", "", "entity kind")
 	f.StringVar(&q.File, "document", "", "limit the starting point to a workspace file")
 	f.IntVar(&q.Limit, "limit", 25, "page size (1..100)")
@@ -41,7 +44,7 @@ func queryCommand(out io.Writer, action string, args []string) error {
 		pos = pos[1:]
 	}
 	switch {
-	case action == "list" && len(pos) == 0:
+	case (action == "list" || action == "links") && len(pos) == 0:
 	case action == "search" && len(pos) == 1:
 		q.Text = pos[0]
 	case action != "search" && action != "list" && len(pos) == 1:
@@ -104,7 +107,7 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			keys[address] = key
 		}
 	}
-	docID := stringField(root, "id") + "@" + stringField(root, "version")
+	docID := documentIdentity(root)
 	aliases := map[string]string{}
 	deps, _ := root["dependencies"].([]any)
 	for _, dep := range deps {
@@ -118,6 +121,10 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		prev = start
 		n := workspace.Node{Kind: kind, ID: id, Start: start, End: end, Line: line, Key: keys[kind+"/"+id]}
 		n.Names = []string{local + kind + "/" + id}
+		if docID != "" && docID != "@" {
+			n.Qualified = docID + "#" + kind + "/" + id
+			n.Names = append(n.Names, n.Qualified)
+		}
 		if n.Key != "" {
 			n.Names = append(n.Names, local+"#"+n.Key)
 		}
@@ -127,6 +134,8 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			parent = id[:i+1]
 		}
 		switch kind {
+		case "relationship":
+			n.Edge = &workspace.Edge{From: stringField(attr, "from"), Relation: stringField(attr, "relation"), To: stringField(attr, "to")}
 		case "operation":
 			name, _, _ := strings.Cut(stringField(root, "operation"), "(")
 			n.Names = append(n.Names, docID+"#"+name, local+"call/"+name)
@@ -158,7 +167,7 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 				return
 			}
 			switch field {
-			case "member", "decisions", "supersedes":
+			case "member", "decisions", "supersedes", "amends", "clarifies", "dependsOn":
 				link(local + "member/" + v)
 			case "rule":
 				link(local + "requirement/" + parent + v)
@@ -203,14 +212,25 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		switch kind {
 		case "set":
 			collect("member", value)
+		case "scenario":
+			if replacement := stringField(attr, "replacement"); replacement != "" {
+				link(local + "scenario/" + replacement)
+			}
 		case "case":
 			collect("rule", attr["rule"])
 			collect("source", attr["source"])
 			collect("after", attr["after"])
+		case "doctrine", "tenet":
+			collect("decisions", attr["decisions"])
+			if next := stringField(attr, "replacement"); next != "" {
+				link(local + kind + "/" + next)
+			}
 		case "policy":
 			collect("decisions", attr["decisions"])
 		case "decision":
-			collect("supersedes", attr["supersedes"])
+			for _, k := range []string{"supersedes", "amends", "clarifies", "dependsOn"} {
+				collect(k, attr[k])
+			}
 		case "validation":
 			collect("constraint", attr["constraint"])
 		case "interface":
@@ -265,7 +285,12 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		}
 		// Index prose tokens once at the owning record, excluding child entities.
 		if len(bindings) > 0 {
-			for _, token := range referenceTokens(value) {
+			tokens := referenceTokens(value)
+			if kind == "scenario" {
+				// Scenario steps are strings, not named child records.
+				tokens = append(tokens, referenceTokens(attr["steps"])...)
+			}
+			for _, token := range tokens {
 				if _, ok := bindings[token]; ok {
 					link(local + "#" + token)
 				}

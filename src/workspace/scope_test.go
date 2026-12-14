@@ -63,3 +63,19 @@ func TestDiscovery(t *testing.T) {
 		}
 	}
 }
+
+func TestScopeCreation(t *testing.T) {
+	s := Scope{Folder: ".", Recursive: true, Include: []string{"*.ton"}, Exclude: []string{"private/*"}, ReadOnly: []string{"copy.ton"}}
+	for _, path := range []string{".git/a.ton", "../test.ton", "generated/x.ton", "private/a.ton", "foo/copy.ton", "x.workspace.ton", "x.bundle.ton", "foo\\x.ton", "a.txt"} {
+		if s.AllowsCreation(path) {
+			t.Fatal(path)
+		}
+	}
+	if !s.AllowsCreation("open/first.ton") {
+		t.Fatal("missing writable folder")
+	}
+	s.Recursive = false
+	if s.AllowsCreation("open/first.ton") || !s.AllowsCreation("first.ton") {
+		t.Fatal("depth limit")
+	}
+}

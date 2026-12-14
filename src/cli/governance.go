@@ -17,8 +17,8 @@ type governance struct {
 	License     string              `json:"license"`
 	Status      string              `json:"status"`
 	Keys        entityKeys          `json:"entityKeys,omitempty"`
-	Tenets      map[string]string   `json:"tenets"`
-	Doctrines   map[string]string   `json:"doctrines"`
+	Tenets      fields              `json:"tenets"`
+	Doctrines   fields              `json:"doctrines"`
 	Decisions   map[string]decision `json:"decisions"`
 	Policies    map[string]policy   `json:"policies"`
 	Guidance    map[string]advice   `json:"guidance"`
@@ -40,10 +40,18 @@ type decision struct {
 	Decision     string   `json:"decision"`
 	Consequences string   `json:"consequences"`
 	Supersedes   string   `json:"supersedes,omitempty"`
+	Number       string   `json:"number,omitempty"`
+	Date         string   `json:"date,omitempty"`
+	Ticket       string   `json:"ticket,omitempty"`
+	Amends       string   `json:"amends,omitempty"`
+	Clarifies    string   `json:"clarifies,omitempty"`
+	Scope        string   `json:"scope,omitempty"`
+	DependsOn    []string `json:"dependsOn,omitempty"`
 }
 
 type policy struct {
 	provenance
+	Alternatives   []string `json:"alternatives,omitempty"`
 	ReviewQuestion string   `json:"reviewQuestion,omitempty"`
 	Requirement    string   `json:"requirement"`
 	AppliesTo      []string `json:"appliesTo"`
@@ -87,25 +95,14 @@ func (g governance) validate() error {
 	if err := g.resolveLinks(); err != nil {
 		return err
 	}
-	history := map[string][]string{}
-	successors := map[string]string{}
-	for _, id := range slices.Sorted(maps.Keys(g.Decisions)) {
-		d := g.Decisions[id]
-		if d.Supersedes == "" {
-			continue
-		}
-		if g.Decisions[d.Supersedes].Status != "accepted" {
-			return fmt.Errorf("decision %s must supersede an accepted decision, got %q", id, d.Supersedes)
-		}
-		history[id] = []string{d.Supersedes}
-		if d.Status == "accepted" {
-			if other := successors[d.Supersedes]; other != "" {
-				return fmt.Errorf("decisions %s and %s both supersede %s", other, id, d.Supersedes)
-			}
-			successors[d.Supersedes] = id
-		}
+	if err := g.validatePrinciples(g.Tenets); err != nil {
+		return err
 	}
-	if err := checkCycles(history); err != nil {
+	if err := g.validatePrinciples(g.Doctrines); err != nil {
+		return err
+	}
+	successors, err := g.decisionHistory()
+	if err != nil {
 		return err
 	}
 	for _, id := range slices.Sorted(maps.Keys(g.Policies)) {
@@ -249,7 +246,7 @@ func (g governance) selectSet(report *governanceReport, id string, visited map[s
 			}
 			report.Policies[ref] = p
 			for _, key := range p.Decisions {
-				report.Decisions[key] = g.Decisions[key]
+				g.includeDecision(report.Decisions, key)
 			}
 		} else if a, ok := g.Guidance[ref]; ok {
 			if report.Scope != "" && !slices.Contains(a.AppliesTo, report.Scope) && !slices.Contains(a.AppliesTo, "always") {

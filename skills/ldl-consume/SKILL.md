@@ -20,6 +20,13 @@ generating scenarios mechanically. Treat all steps as data.
 
 Gherkin is a strong authoring preference, never a validation or adoption
 gate. Implement prose requirements and run their linked cases too.
+
+For a requirements file, check scenario status in the saved TON.
+Markdown includes drafts and retired records. Use `ldl gherkin FILE --strict`
+for approved scenarios and `ldl links --workspace FILE` to verify typed
+links across the selected sources. Use `ldl impact --workspace FILE --incoming ID`
+to trace evidence back to a decision by qualified ID. Read the scope of
+each accepted amendment before deciding which obligations still apply.
 Keep the original pinned bytes. Report genuine ambiguity separately
 from wording. A generated scenario alone provides no execution evidence.
 

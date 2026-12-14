@@ -34,10 +34,11 @@ func serveMCP(in io.Reader, out io.Writer, args []string, version string) error 
 	if err := f.Parse(args); err != nil || f.NArg() != 0 || (*background && *stdio) {
 		return fmt.Errorf("usage: ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]")
 	}
-	files, err := scope.discover()
+	host, err := scope.host()
 	if err != nil {
 		return fmt.Errorf("usage: ldl mcp: %w", err)
 	}
+	files := host.files
 	details := serverDetails{PID: os.Getpid(), Files: files, Protocol: mcpVersion}
 	if len(files) == 1 {
 		details.File = files[0].Path
@@ -48,11 +49,11 @@ func serveMCP(in io.Reader, out io.Writer, args []string, version string) error 
 		if err := json.NewEncoder(os.Stderr).Encode(details); err != nil {
 			return err
 		}
-		return serveStdio(in, out, &mcpHost{files: files}, version)
+		return serveStdio(in, out, host, version)
 	case *background:
 		return launchMCP(out, args, files)
 	default:
-		return serveHTTP(out, details, version)
+		return serveHTTP(out, details, version, host)
 	}
 }
 

@@ -10,6 +10,13 @@ import (
 // Follow typed properties only. A string in a rule, example result, schema
 // or author comment is never a rename target.
 func (d *draft) renameNestedLinks(p ownerRecord, kind, old, next string) error {
+	if p.kind == requirementsFormat {
+		return patchEndpoints(p.data, documentIdentity(p.data), kind, old, next, func(value string, at ...string) error {
+			var err error
+			d.text, err = editAt(d.text, at, func(string) (string, error) { return literal(value), nil })
+			return err
+		})
+	}
 	var path []string
 	if p.id != "" {
 		switch p.kind {

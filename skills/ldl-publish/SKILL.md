@@ -30,6 +30,22 @@ Keep the meaning, source links and concrete cases intact. Do not invent
 missing behavior just to make a scenario. Generate feature files
 mechanically from recognized steps and keep linked tests for every style.
 
+## Draft a feature or human process
+
+For a requirements file, use `ldl create FILE.ton --id ID --title TITLE --dry-run`
+or `ldl_create` in a writable MCP folder. Check the destination and document
+before creation. For MCP, repeat with `apply` and the preview hash as
+`ifSha256`. Keep feature and scenario IDs stable. Preserve Background, tags
+and step order. Give each optional concrete case an explicit non-test source.
+
+Keep scenarios in Draft until reviewed. Reopen approved wording before
+editing it. Bind a separate approval to the reviewed digest, ticket and
+approval reference. Retain retired IDs. Cite the historical source if the
+retirement reason is `Not recorded`. Never invent review evidence.
+Check typed links with `ldl_links` in the full scope. Save before using
+`ldl gherkin FILE --strict` for approved scenarios or `ldl markdown FILE`
+for review across all statuses.
+
 ## Define behavior
 
 Give each operation, rule and case a stable ID. Specify units, precision,
@@ -83,8 +99,9 @@ Ask which rules apply unconditionally and which depend on an action,
 resource or surface. Separate enduring tenets and product doctrines from
 mandatory policies, advisory guidance and the decisions behind them.
 Group referenced records in a named set in an `ldl-governance-draft/1`
-library. Keep it Draft until reviewed. Supersede an accepted decision with
-a new one. Preserve its original rationale, evidence and ID.
+library. Keep it Draft until reviewed. Preserve accepted decision text,
+number, date and ticket. Record a targeted amendment or clarification with
+its scope in a new decision. Reserve supersession for a full replacement.
 
 Inspect the draft with `ldl get FILE policy ID`. Use `ldl add` or
 `ldl update` with separate property flags and `--dry-run`. For a design

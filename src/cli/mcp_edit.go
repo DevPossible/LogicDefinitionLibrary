@@ -59,7 +59,7 @@ func (b *draftBuffer) dirty() bool { return !bytes.Equal(b.saved, b.current) }
 func editingTools(file fields) []fields {
 	str := fields{"type": "string"}
 	digest := fields{"type": "string", "pattern": "^[0-9a-f]{64}$"}
-	properties := fields{"type": "object", "description": "Use text or given, when, then for requirement wording. Given and then accept lists. Other properties include requirement, appliesTo, sourceKey, args, result or error. Arrays keep order. Null clears optional policy lists."}
+	properties := fields{"type": "object", "description": "Use text or given, when, then for requirement wording. Given and then accept lists. Features use title, description, tags, background and path. Scenarios use title, description, tags and ordered steps. For an outline, supply examples as a list of tables with optional title, columns and rows of text cells. Approve a Draft separately with ifSha256, status, ticket and approval. Other properties include requirement, appliesTo, sourceKey, args, result or error. Arrays keep order. Null clears optional policy lists."}
 	step := fields{"type": "object", "additionalProperties": false, "required": []string{"action", "kind", "id"}, "properties": fields{
 		"action": fields{"type": "string", "enum": []string{"add", "update", "remove", "rename"}}, "id": str, "kind": str, "owner": str, "properties": properties, "before": str, "after": str, "newId": str,
 	}}
@@ -162,6 +162,7 @@ func (h *mcpHost) edit(ctx context.Context, action string, args editArguments) (
 		if err != nil {
 			return nil, err
 		}
+		opt.expected = args.Expected
 		next, report, err := stageRevision(b.current, opt, &b.validated)
 		if err != nil {
 			return nil, err

@@ -27,6 +27,8 @@ func permits(parent, kind string) bool {
 		return slices.Contains([]string{"library", "target", "interface", "surface", "journey"}, kind)
 	case "ldl-acceptance-draft/1":
 		return slices.Contains([]string{"case", "requirement", "constraint", "validation", "evidence"}, kind)
+	case requirementsFormat:
+		return slices.Contains([]string{"feature", "scenario", "requirement", "case", "relationship", "evidence"}, kind)
 	case "ldl-draft/3":
 		return kind == "dependency" || kind == "domain"
 	case "domain", "module":
@@ -265,7 +267,20 @@ func (d *draft) editNested(opt editOptions, report fields) error {
 		}
 	}
 	text := d.text[p.start:p.end]
-	if opt.kind == "domain" {
+	if opt.kind == "feature" {
+		if opt.action != "update" {
+			return fmt.Errorf("the feature has a stable ID and cannot be removed")
+		}
+		rows, _ := d.data["scenarios"].([]any)
+		for _, row := range rows {
+			if row.(fields)["status"] == "Approved" {
+				return fmt.Errorf("reopen approved scenarios before changing shared feature details")
+			}
+		}
+		text, err = editAt(text, []string{"feature"}, func(body string) (string, error) {
+			return applyProperties(body, d.data["feature"].(fields), "feature", opt.properties)
+		})
+	} else if opt.kind == "domain" {
 		if opt.action != "update" && opt.action != "rename" {
 			return fmt.Errorf("a domain library requires exactly one domain")
 		}

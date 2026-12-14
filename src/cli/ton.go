@@ -149,6 +149,8 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 		profile = "application"
 	case "ldl-acceptance-draft/1":
 		profile = "acceptance"
+	case requirementsFormat:
+		profile = "requirements"
 	case "ldl-bindings-draft/1":
 		profile = "bindings"
 	case "ldl-governance-draft/1":
@@ -162,7 +164,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	}
 	if doc.Root.Properties["specVersion"] == specKeyed {
 		switch profile {
-		case "function", "domain", "acceptance", "application", "governance", "consumer", "bindings":
+		case "function", "domain", "acceptance", "requirements", "application", "governance", "consumer", "bindings":
 		default:
 			return nil, fmt.Errorf("%s does not support entityKeys", format)
 		}
@@ -192,10 +194,15 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
-	if profile == "domain" || profile == "acceptance" || profile == "application" || profile == "bindings" || profile == "consumer" {
+	if profile == "domain" || profile == "acceptance" || profile == "requirements" || profile == "application" || profile == "bindings" || profile == "consumer" {
 		keys, err := checkNestedKeys(data, raw)
 		if err != nil {
 			return nil, err
+		}
+		if profile == "requirements" {
+			if err := validateRequirements(raw, keys); err != nil {
+				return nil, fmt.Errorf("%s: %w", format, err)
+			}
 		}
 		if profile == "domain" || profile == "acceptance" {
 			if err := checkCaseLinks(raw, profile, keys); err != nil {
@@ -245,7 +252,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 			}
 			keys = l.Keys
 		}
-		if _, err := keyReferences(string(raw), keys, nil); err != nil {
+		if _, err := keyReferences(string(raw), keys, nil, false); err != nil {
 			return nil, err
 		}
 	}
@@ -253,7 +260,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 		if err := g.validate(); err != nil {
 			return nil, fmt.Errorf("%s: %w", format, err)
 		}
-		if _, err := keyReferences(string(raw), g.Keys, nil); err != nil {
+		if _, err := keyReferences(string(raw), g.Keys, nil, false); err != nil {
 			return nil, err
 		}
 	}

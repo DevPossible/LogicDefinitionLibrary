@@ -60,12 +60,33 @@ func requirementWording(p fields) (string, error) {
 func gherkinCommand(out io.Writer, args []string) error {
 	flags := flag.NewFlagSet("gherkin", flag.ContinueOnError)
 	dest := flags.String("out", "", "new feature file")
+	strict := flags.Bool("strict", false, "export approved scenarios from a requirements document")
+	var group featureWorkspaceOptions
+	flags.StringVar(&group.manifest, "workspace", "", "requirements workspace manifest")
+	flags.StringVar(&group.revision, "revision", "", "source revision label for a workspace")
+	flags.BoolVar(&group.check, "check", false, "compare workspace outputs offline without writes")
+	flags.BoolVar(&group.prune, "prune", false, "remove unchanged obsolete workspace outputs")
+	var selected, executors []string
+	flags.Func("scenario", "repeat for each requested public ID", func(id string) error {
+		selected = append(selected, id)
+		return nil
+	})
+	flags.Func("executor-tag", "require exactly one of these feature tags", func(tag string) error {
+		executors = append(executors, tag)
+		return nil
+	})
 	files, err := parseInputs(flags, args)
 	if err != nil {
 		return err
 	}
+	if group.manifest != "" || group.check || group.prune || group.revision != "" {
+		if group.manifest == "" || !*strict || len(files) != 0 || *dest == "" || group.check && group.prune {
+			return fmt.Errorf("usage: ldl gherkin --strict --workspace FILE --out DIR [--check | --prune] [--revision LABEL]")
+		}
+		return group.run(out, *dest, selected, executors)
+	}
 	if len(files) != 1 {
-		return fmt.Errorf("usage: ldl gherkin FILE [--out NEW.feature]")
+		return fmt.Errorf("usage: ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]")
 	}
 	data, err := os.ReadFile(files[0])
 	if err != nil {
@@ -78,6 +99,15 @@ func gherkinCommand(out io.Writer, args []string) error {
 	var root fields
 	if err := json.Unmarshal(raw, &root); err != nil {
 		return err
+	}
+	if *strict {
+		if root["format"] != requirementsFormat {
+			return fmt.Errorf("--strict requires %s", requirementsFormat)
+		}
+		return exportRequirements(out, root, digest(data), selected, executors, *dest)
+	}
+	if root["format"] == requirementsFormat || len(selected)+len(executors) > 0 {
+		return fmt.Errorf("use --strict for requirements scenario export")
 	}
 	switch root["format"] {
 	case "ldl-draft/1", "ldl-draft/3", "ldl-acceptance-draft/1":

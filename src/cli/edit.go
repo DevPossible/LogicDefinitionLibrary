@@ -57,7 +57,7 @@ func openRevision(data []byte, hash string, prior projection) (*draft, error) {
 		return nil, err
 	}
 	switch d.data["format"] {
-	case "ldl-draft/3", "ldl-acceptance-draft/1", "ldl-application-draft/1", "ldl-bindings-draft/1", "ldl-consumer-draft/1":
+	case requirementsFormat, "ldl-draft/3", "ldl-acceptance-draft/1", "ldl-application-draft/1", "ldl-bindings-draft/1", "ldl-consumer-draft/1":
 		if status, ok := d.data["status"]; ok && status != "Draft" {
 			return nil, fmt.Errorf("only drafts are editable")
 		}
@@ -143,7 +143,8 @@ func (d *draft) reissue() (map[string]string, error) {
 			return nil, err
 		}
 		// Reference tokens in authored text belong to this file. Never rewrite a schema.
-		prefix, err := keyReferences(d.text[:root.close], d.keys, mapping)
+		requirements := d.data["format"] == requirementsFormat
+		prefix, err := keyReferences(d.text[:root.close], d.keys, mapping, requirements)
 		if err != nil {
 			return nil, err
 		}
@@ -154,7 +155,7 @@ func (d *draft) reissue() (map[string]string, error) {
 			return nil, err
 		}
 		d.comments = rewritten.Comments
-		projected, err := keyReferences(literal(d.data), d.keys, mapping)
+		projected, err := keyReferences(literal(d.data), d.keys, mapping, requirements)
 		if err != nil {
 			return nil, err
 		}
@@ -271,6 +272,9 @@ func editCommand(out io.Writer, action string, args []string) error {
 			opt.newID, args = args[0], args[1:]
 		} else if action != "remove" {
 			opt.propertyFlags(f)
+			if opt.kind == "scenario" {
+				opt.exampleFlags(f)
+			}
 		}
 	}
 	if err := f.Parse(args); err != nil {
@@ -520,6 +524,11 @@ func (d *draft) edit(opt editOptions, report map[string]any) error {
 	report["id"] = id
 	report["kind"] = kind
 	report["old"] = json.RawMessage(literal(old))
+	if kind == "tenet" || kind == "doctrine" {
+		if err := opt.reviewPrinciple(old); err != nil {
+			return err
+		}
+	}
 	var value any
 	if opt.action != "remove" {
 		text, value, err = opt.updatedValue(text, old)

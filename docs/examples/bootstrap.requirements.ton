@@ -1,0 +1,26 @@
+// Synthetic review references for the local requirements walkthrough.
+{
+  specVersion = "1.0",
+  format = "ldl-requirements-draft/1",
+  feature = {
+    id = "F-006", title = "Bootstrap a project", path = "cli/init.feature",
+    description = "Work offline.",
+    tags = ["@cli", "@T-11"],
+    background = ["Given a configured machine"]
+  },
+  rules = { R1 = "Keep existing files during setup." },
+  scenarios = [
+    {
+      id = "F-006-01", title = "Initialise the current directory",
+      description = "Keep the existing files.",
+      tags = ["@R-05"], status = "Approved",
+      ticket = "DEMO-1", approval = "demo-review-1",
+      steps = ["When I run \"init\"", "Then a project folder exists", "And local files are unchanged"]
+    },
+    { id = "F-006-02", title = "Choose a different directory", status = "Draft" },
+    {
+      id = "F-006-03", title = "Create a directory automatically", status = "Retired",
+      reason = "Merged into the default flow.", replacement = "F-006-01"
+    }
+  ]
+}

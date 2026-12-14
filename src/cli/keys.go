@@ -13,6 +13,7 @@ var collections = map[string]string{
 }
 
 var prefixes = map[string]string{
+	"feature": "FE", "scenario": "SC", "relationship": "RL",
 	"operation": "OP", "requirement": "RQ", "case": "TC", "policy": "PL", "tenet": "TN",
 	"doctrine": "DO", "decision": "DC", "guidance": "GD", "set": "GS",
 	"domain": "DM", "module": "MD", "function": "FN", "process": "PR", "workflow": "WF",
@@ -110,12 +111,16 @@ func referenceRanges(text string) [][]int {
 }
 
 // Rewrite in one pass. In a swap, a replacement must never be read again.
-func keyReferences(text string, keys entityKeys, mapping map[string]string) (string, error) {
+func keyReferences(text string, keys entityKeys, mapping map[string]string, requirements bool) (string, error) {
 	var b strings.Builder
 	last := 0
 	for _, at := range referenceRanges(text) {
 		i, j := at[0], at[1]
 		key := text[i+1 : j]
+		// These tokens were ordinary prose in the earlier profiles.
+		if !requirements && (key[:2] == "FE" || key[:2] == "SC" || key[:2] == "RL") {
+			continue
+		}
 		if keys[key] == "" || keys[key] == "-" {
 			return "", fmt.Errorf("dangling key reference #%s", key)
 		}
@@ -242,11 +247,17 @@ func (g governance) resolveLinks() error {
 		}
 	}
 	for id, d := range g.Decisions {
-		prior, err := g.Keys.resolve("decision", d.Supersedes)
-		if err != nil {
-			return err
+		refs := []*string{&d.Supersedes, &d.Amends, &d.Clarifies}
+		for i := range d.DependsOn {
+			refs = append(refs, &d.DependsOn[i])
 		}
-		d.Supersedes = prior
+		for _, ref := range refs {
+			prior, err := g.Keys.resolve("decision", *ref)
+			if err != nil {
+				return err
+			}
+			*ref = prior
+		}
 		g.Decisions[id] = d
 	}
 	return nil
