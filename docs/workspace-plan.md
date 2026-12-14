@@ -1,6 +1,6 @@
 # LDL workspace implementation plan and checklist
 
-**Implementation in progress · 13 December 2026 · [LDL-7](https://devpossible.atlassian.net/browse/LDL-7)**
+**55 of 55 complete · 13 December 2026 · [LDL-7](https://devpossible.atlassian.net/browse/LDL-7)**
 
 An author asks an agent to audit every user edit. The agent finds the affected
 operations, explains which policies apply, edits only the relevant definitions
@@ -12,11 +12,9 @@ add a rule and its case together, preview the change and save. Verify the commen
 above the tie cases, the author schema and all unrelated bytes survive. Attempt
 to remove the referenced rule and show why the file stays unchanged.
 
-This page is the working checklist. Use the matching phase numbers on the epic.
-Check an item when its test passes and the reviewed change is recorded. For
-publication items, record the deployed revision and live check as well.
 The [0.8.0 release](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.8.0)
-implements the workspace. Use the [CLI guide](cli.md) for the shipped syntax.
+introduced the workspace. The [0.8.1 patch](https://github.com/DevPossible/LogicDefinitionLibrary/releases/tag/v0.8.1)
+pins the stable TON reader. Use the [CLI guide](cli.md) for the shipped syntax.
 The owner accepted the tooling. Scenarios and sample product policies remain drafts.
 
 ### Verification record
@@ -40,6 +38,18 @@ The owner accepted the tooling. Scenarios and sample product policies remain dra
   browser checks passed at 390 and 1440 pixels. [DevPossible.com](https://devpossible.com/)
   deployed `2050f2b`. Its 269 smoke tests passed with one retry for an
   unrelated tool. Both production card checks passed.
+- The [0.8.1 verification](https://github.com/DevPossible/LogicDefinitionLibrary/actions/runs/49217044916)
+  covered Windows, Linux and macOS. The six downloads and npm archive matched
+  the signed build at `2ac16b9`. LDLSpec.com deployed `f09c261` with matching
+  examples, skills and TON credit. The desktop and mobile browser suites,
+  45 site tests, 20 workspace tests and live download checks passed.
+- The [wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki)
+  revision `b3724c0` preserves the initial Home revision. All six pages and
+  the shared sidebar were checked from the public site, including links back
+  to the tagged README and LDLSpec.com. The [editing recipe](https://github.com/DevPossible/LogicDefinitionLibrary/wiki/Editing-and-workspace-recipes)
+  ran with the published npm CLI and live discount example. The preview kept
+  the original bytes. After saving, the new case referenced `#RQ3`. Removing
+  its source failed and the saved SHA-256 stayed unchanged.
 
 ## Build order
 
@@ -405,7 +415,7 @@ credentials, private ticket content or session state in public artifacts.
   workflows beginning with skill installation and an agent request. Add a
   safe-edit example, MCP quick start, governance example, feature availability,
   wiki and site links. Check the mirrored commit, rendered anchors and commands.
-- [ ] **[GitHub wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki).**
+- [x] **[GitHub wiki](https://github.com/DevPossible/LogicDefinitionLibrary/wiki).**
   Verify wiki access and existing content. GitHub reports it enabled but the
   wiki Git remote did not resolve during planning. Initialize Home if empty.
   Preserve existing pages. Add navigation, governance examples, editing and
@@ -424,7 +434,7 @@ credentials, private ticket content or session state in public artifacts.
   the shipped authoring and governance capabilities. Check the LDLSpec.com,
   GitHub and npm links, logo, badges and mobile layout. Run the site's
   Playwright smoke suite and verify the deployed card and destinations.
-- [ ] Follow a public link from DevPossible.com through LDLSpec.com to the
+- [x] Follow a public link from DevPossible.com through LDLSpec.com to the
   GitHub README, wiki and install instructions. Repeat the first demonstration
   with the published CLI. Compare versions and feature claims across all
   destinations. If one fails, restore its previous reviewed content, record
@@ -443,5 +453,5 @@ The [0.8.1 patch](releases/0.8.1.md) resolves TON for Go to `v1.1.0`
 at `a03d638c8fd7def60c3bb90381b35ee9b40e8c2f`. Only its README changed
 from the baseline. Module verification, the offline build, the PowerShell
 and Go suites and the focused editing checks passed. This work followed
-the 0.8.0 distribution and both website deployments. The two GitHub wiki
-checks remain separate until the wiki repository is available.
+the 0.8.0 distribution and both website deployments. The final wiki
+checks used the published 0.8.1 CLI.
