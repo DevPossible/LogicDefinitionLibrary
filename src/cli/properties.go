@@ -19,6 +19,7 @@ func listProperty(option string) bool {
 
 // Each property has a named flag. Repeat a flag for a list, preserving order.
 func (opt editOptions) propertyFlags(f *flag.FlagSet) {
+	opt.nestedFlags(f)
 	p := opt.properties
 	assign := func(key string, v any) error {
 		if _, ok := p[key]; ok {

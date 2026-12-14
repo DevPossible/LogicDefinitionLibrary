@@ -21,6 +21,7 @@ type changeSet struct {
 }
 
 type change struct {
+	Owner      string                     `json:"owner,omitempty"`
 	Action     string                     `json:"action"`
 	Kind       string                     `json:"kind"`
 	ID         string                     `json:"id"`
@@ -32,7 +33,9 @@ type change struct {
 
 func changeOptions(c change) (editOptions, error) {
 	opt := editOptions{action: c.Action, kind: c.Kind, id: c.ID, newID: c.NewID, before: c.Before, after: c.After, properties: fields{}}
-	if collections[c.Kind] == "" && !(c.Action == "rename" && c.Kind == "operation") || c.ID == "" {
+	opt.owner = c.Owner
+	spec, known := records[c.Kind]
+	if !known && collections[c.Kind] == "" && !(c.Action == "rename" && c.Kind == "operation") || c.ID == "" {
 		return opt, fmt.Errorf("expected a supported kind and ID")
 	}
 	if c.Before != "" && c.After != "" || c.Action != "add" && (c.Before != "" || c.After != "") {
@@ -75,7 +78,7 @@ func changeOptions(c change) (editOptions, error) {
 			opt.properties[name] = value
 			continue
 		}
-		option := name
+		option := optionName(name)
 		switch name {
 		case "appliesTo":
 			option = "applies-to"
@@ -101,13 +104,23 @@ func changeOptions(c change) (editOptions, error) {
 		}
 		values := []any{value}
 		if list, ok := value.([]any); ok {
-			if len(list) == 0 || !listProperty(option) {
+			if len(list) == 0 || !listProperty(option) && !spec.isList(name) {
 				return opt, fmt.Errorf("unexpected or empty list for %s", name)
 			}
 			values = list
 		}
 		for _, item := range values {
 			s, ok := item.(string)
+			if spec.isNumber(name) || spec.isBool(name) {
+				switch value := item.(type) {
+				case json.Number:
+					s, ok = value.String(), spec.isNumber(name)
+				case bool:
+					s, ok = fmt.Sprint(value), spec.isBool(name)
+				default:
+					ok = false
+				}
+			}
 			if !ok {
 				return opt, fmt.Errorf("expected text for %s", name)
 			}

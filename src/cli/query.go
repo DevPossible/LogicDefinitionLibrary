@@ -83,6 +83,10 @@ func indexFile(idx *workspace.Index, file workspace.File, data []byte) error {
 	if err != nil {
 		return err
 	}
+	return indexProjection(idx, file, data, raw)
+}
+
+func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte) error {
 	var root map[string]any
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
@@ -243,6 +247,13 @@ func indexFile(idx *workspace.Index, file workspace.File, data []byte) error {
 		case "evidence":
 			if policy := stringField(attr, "policy"); policy != "" {
 				link(policy)
+			} else if root["format"] == "ldl-acceptance-draft/1" {
+				if id := stringField(attr, "case"); id != "" {
+					link(local + "case/" + id)
+					if step := stringField(attr, "step"); step != "" {
+						link(local + "step/" + id + "." + step)
+					}
+				}
 			}
 		case "operation", "function", "process", "workflow", "step":
 			collect("calls", attr["calls"])
@@ -262,6 +273,25 @@ func indexFile(idx *workspace.Index, file workspace.File, data []byte) error {
 		return err
 	}
 	return idx.Put(d)
+}
+
+// External names need a resolver and explicit source pins. Every local
+// target, including a renamed or removed sibling, must already exist.
+func checkLocalLinks(text string, raw []byte) error {
+	var idx workspace.Index
+	if err := indexProjection(&idx, workspace.File{}, []byte(text), raw); err != nil {
+		return err
+	}
+	page, err := idx.Query(workspace.Query{Action: "list", Limit: 1})
+	if err != nil {
+		return err
+	}
+	for _, ref := range page.Unresolved {
+		if strings.HasPrefix(ref, "#") {
+			return fmt.Errorf("unresolved local reference %s", ref)
+		}
+	}
+	return nil
 }
 
 func outerOwner(parent string) string {

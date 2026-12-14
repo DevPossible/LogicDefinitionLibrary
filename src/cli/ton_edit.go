@@ -152,8 +152,8 @@ func (obj tonObject) index(id string) int {
 
 func (obj tonObject) insert(s, key, value, before, after string) (string, error) {
 	field := key + " = " + value
-	if key == "true" || key == "false" || key == "null" || key == "undefined" {
-		field = `"` + key + `" = ` + value
+	if !name.MatchString(key) || key == "true" || key == "false" || key == "null" || key == "undefined" {
+		field = literal(key) + " = " + value
 	}
 	if s[0] == '[' {
 		field = value

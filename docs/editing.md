@@ -80,15 +80,57 @@ leave an unkeyed file unchanged outside the edited property.
 
 | Profile | Named entries | Support |
 | --- | --- | --- |
-| Function | OP operation, DP dependency, RQ requirement, TC case | Issue keys for all. Edit requirements and cases. |
+| Function | OP operation, DP dependency, RQ requirement, TC case | Update or rename the operation. Edit dependencies, requirements and cases. |
 | Draft governance | TN tenet, DO doctrine, PL policy, GD guidance, DC decision, GS set | Issue keys and edit existing collections. |
-| Domain and acceptance | DM domain, MD module, FN function, PR process, WF workflow, ST step, RS resource, TY type, EV event, CN constraint, VL validation, ED evidence, OP, DP, RQ, TC | Issue keys and check test links. |
-| Application | SF surface, JR journey, AC action, TG target, IF interface, LB library | Issue keys. |
-| Bindings, consumer manifests and exception reviews | No registry | Read only. |
+| Domain | DM domain, MD module, FN function, PR process, WF workflow, ST step, RS resource, TY type, EV event, DP, AX access, RQ, TC | Rename or update the single domain. Edit named definitions and their children. |
+| Acceptance | CN constraint, VL validation, ED evidence, ST, OP, RQ, TC | Edit constraints, validations, evidence, requirements, cases and named steps. The operation identifies the subject. |
+| Application | SF surface, JR journey, AC action, TG target, IF interface, LB library | Edit named records, including the purpose and actors of a surface. |
+| Bindings and consumer manifests | BI binding, AX access, SO source | Edit grants and exact source pins. Resolve again to verify the new pins. |
+| Governance consumer and exception review | No registry | Review separately. A cross-file rename can update declared references in a draft consumer. |
 
 Reserve standalone tokens such as `#RQ1` and `#TC2` for local references.
 Plain `RQ1` in a sentence stays literal. Named entries in different owners
 can have the same local ID. The registry qualifies their addresses.
+
+## Edit a nested entry
+
+Use a qualified ID, an entry key, or a short ID with `--owner`. An owner
+can be a qualified name or a key. Scope insertion anchors to the same
+collection. The `owner` property works in batches and MCP calls too.
+These commands use a disposable copy of the
+[reviews library](examples/reviews.ldl.ton).
+
+```powershell
+Copy-Item docs/examples/reviews.ldl.ton review-copy.ton
+ldl add review-copy.ton function greeting --owner sales.reviews --operation "greeting(id) -> string" --before FN1
+ldl add review-copy.ton requirement G1 --owner sales.reviews.greeting --text "Greet this ID." --case-id greet --arg-string A --result-string "Hello A"
+ldl update review-copy.ton case greet --owner sales.reviews.greeting --scenario "Use the supplied ID."
+ldl rename review-copy.ton function sales.reviews.greeting welcome
+ldl get review-copy.ton function sales.reviews.welcome
+```
+
+| Entry | Example properties |
+| --- | --- |
+| Function or process | `--operation`, repeat `--calls`, `--requires`, `--consumes`, `--emits` |
+| Workflow and step | `--initial`, `--terminal`, `--snapshot` on workflows. Use `--from`, `--to` and `--calls` on a step. |
+| Module, type, event or resource | `--description`, `--base`, `--unit`, `--payload`, `--delivery`, `--type`, `--phase`, `--revision` where applicable |
+| Dependency or source | Use the alias with `--library-id` and `--version` on a dependency. Use the library ID with `--path`, `--version`, `--sha256` on a source. |
+| Binding and access | `--revision`, `--deny-effects` on bindings. Grant rows accept `--resource`, `--operation`, `--schema`, `--table`, `--columns`, `--scope`. |
+| Target and interface | `--roots`, `--requires` on targets. Interfaces accept `--from`, `--to`, `--request`, `--operation`, `--authorization`. |
+| Surface, journey and action | `--target`, `--states`, `--purpose`, `--actors` on surfaces. Set `--surface`, `--given`, `--expect` on journeys. Set `--journey`, `--intent`, `--state` on actions. |
+| Constraint, validation and evidence | `--kind`, `--subject`, `--condition` on constraints. Use `--constraint`, `--when`, `--failure-stop true` on validations and `--source`, `--assertion`, `--checks` on evidence. |
+
+Calls are references on their owner. Use `--clear-calls` for an empty call
+list. Existing anonymous access rows use their resource and operation or
+database object and action as a local name. If these collide, give the grants
+distinct IDs first. Selecting a test source uses `--source-key`. A workflow
+step invocation refers to its definition. Add or update that definition
+under the owning workflow.
+
+Edits check the profile, author schema, local links and key registry.
+Pure operations also check arity, result shape and rule coverage.
+Only resolution checks external dependencies and consumer pins. Executing
+cases and reviewing evidence are separate checks.
 
 ## Reissue keys
 

@@ -124,23 +124,23 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
   source entry for each test. Validate `#` references independently of
   rule coverage. See [decision 0020](decisions/0020-entity-keys.md).
 
-- [ ] Time-box a half-day experiment in `devpossible-ton/src/Go` at the
+- [x] Time-box a half-day experiment in `devpossible-ton/src/Go` at the
   [pinned revision](../go.mod). Its serializer moves comments above the data.
   Demonstrate source ranges and localized replacements for a keyed rule and
   an array case. If ranges are unavailable, plan the smallest upstream parser
   change, add upstream tests and pin the reviewed revision in `go.mod` and
   `go.sum`. Keep unsupported edits read-only until the proof passes.
-- [ ] Exercise first, middle, last and only members, commas, nearby comments,
+- [x] Exercise first, middle, last and only members, commas, nearby comments,
   duplicate keys, Unicode, multiline strings, inline types, schema blocks,
   LF and CRLF. Reparse strictly. Compare the intended data change and every
   untouched byte. A no-op must keep the original SHA-256.
-- [ ] Introduce a shared Go workspace package under `src/`. Reuse the checks in
+- [x] Introduce a shared Go workspace package under `src/`. Reuse the checks in
   [ton.go](../src/cli/ton.go) and [graph.go](../src/cli/graph.go) behind
   both interfaces. Retain source bytes, revision, profile, entity kind, parent
   and stable ID. Qualify names by document and owner. Reject ambiguous short
   names. Test two files with a case called `tie` and two modules with the same
   function name.
-- [ ] Start with function rules and cases. Publish a capability matrix for all
+- [x] Start with function rules and cases. Publish a capability matrix for all
   six [original profiles](ton.md) and new profiles. Distinguish structural,
   reference and behavioral checks. Fail clearly on an unsupported mutation.
   Never serialize the JSON from `ldl read` back over authored TON.
@@ -190,7 +190,7 @@ ldl apply discount.ldl.ton --from changes.ton
   Preserve file permissions. Test concurrent saves, locked files, write failures
   and interrupted writes. Report changed pins without updating published
   snapshots, manifests, locks or receipts automatically.
-- [ ] Extend the same operations and tests to domains, modules, types, events,
+- [x] Extend the same operations and tests to domains, modules, types, events,
   resources, functions, processes, workflows and their steps, dependencies,
   calls, access, manifests, bindings, application targets, journeys, surfaces,
   UX intent, validations, evidence and all governance records. Address nested
@@ -285,11 +285,12 @@ ldl mcp --workspace enterprise.workspace.ton
   diagnostics, references and diffs. Disconnect before save and verify no
   writes. Reopen after save and verify exactly the saved revision. Test every
   launch mode and a cross-file conflict during a session.
-- [ ] Generate a 50,000-line test fixture and replay 500 edits. Measure cold
+- [x] Generate a 50,000-line test fixture and replay 500 edits. Measure cold
   startup, query and edit latency, response sizes, memory and full reparses.
-  Compare against individual CLI invocations. Agree on regression limits from
-  the measurements. Verify no full document is returned for a single-entity
+  Compare against individual CLI invocations. Verify no full document is returned for a single-entity
   query and no unrelated files change.
+- [ ] Agree on release-runner regression limits from the
+  [measured baseline](decisions/0021-workspace.md#design-session-measurements).
 
 ## 7. Adoption, evidence and rollback
 

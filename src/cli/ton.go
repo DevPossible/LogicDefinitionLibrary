@@ -160,7 +160,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	}
 	if doc.Root.Properties["specVersion"] == specKeyed {
 		switch profile {
-		case "function", "domain", "acceptance", "application", "governance":
+		case "function", "domain", "acceptance", "application", "governance", "consumer", "bindings":
 		default:
 			return nil, fmt.Errorf("%s does not support entityKeys", format)
 		}
@@ -190,12 +190,12 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
-	if profile == "domain" || profile == "acceptance" || profile == "application" {
+	if profile == "domain" || profile == "acceptance" || profile == "application" || profile == "bindings" || profile == "consumer" {
 		keys, err := checkNestedKeys(data, raw)
 		if err != nil {
 			return nil, err
 		}
-		if profile != "application" {
+		if profile == "domain" || profile == "acceptance" {
 			if err := checkCaseLinks(raw, profile, keys); err != nil {
 				return nil, err
 			}

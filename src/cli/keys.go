@@ -19,6 +19,7 @@ var prefixes = map[string]string{
 	"step": "ST", "resource": "RS", "type": "TY", "event": "EV", "constraint": "CN",
 	"validation": "VL", "evidence": "ED", "surface": "SF", "journey": "JR", "action": "AC",
 	"target": "TG", "interface": "IF", "library": "LB", "dependency": "DP",
+	"source": "SO", "binding": "BI", "access": "AX",
 }
 
 type entityKeys map[string]string

@@ -29,8 +29,8 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl search FILE TEXT [--kind KIND]
   ldl get|references|impact FILE KIND ID
   Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
-  ldl add|update|remove FILE KIND ID [property flags] [--dry-run] [--if-sha256 HASH]
-  ldl rename FILE KIND ID NEW_ID [--dry-run] [--if-sha256 HASH]
+  ldl add|update|remove FILE KIND ID [--owner ID_OR_KEY] [property flags] [--dry-run] [--if-sha256 HASH]
+  ldl rename FILE KIND ID NEW_ID [--owner ID_OR_KEY] [--dry-run] [--if-sha256 HASH]
   ldl apply FILE --from CHANGES.ton|- [--dry-run] [--if-sha256 HASH] [--json | --human]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
   ldl recover [ID [--apply]]

@@ -57,7 +57,7 @@ func openRevision(data []byte, hash string, prior projection) (*draft, error) {
 		return nil, err
 	}
 	switch d.data["format"] {
-	case "ldl-draft/3", "ldl-acceptance-draft/1", "ldl-application-draft/1":
+	case "ldl-draft/3", "ldl-acceptance-draft/1", "ldl-application-draft/1", "ldl-bindings-draft/1", "ldl-consumer-draft/1":
 		if status, ok := d.data["status"]; ok && status != "Draft" {
 			return nil, fmt.Errorf("only drafts are editable")
 		}
@@ -104,7 +104,7 @@ func (d *draft) saveKeys() error {
 		}
 		d.data["specVersion"] = specKeyed
 	}
-	d.data["entityKeys"] = d.keys
+	d.data["entityKeys"] = maps.Clone(d.keys)
 	return d.replace("entityKeys", literal(d.keys))
 }
 
@@ -207,6 +207,11 @@ func (d *draft) validate() error {
 		return fmt.Errorf("edit would discard a comment inside the changed value")
 	}
 	d.validated.raw = raw
+	if d.nested || d.cases != nil {
+		if err := checkLocalLinks(d.text, raw); err != nil {
+			return err
+		}
+	}
 	if d.cases != nil {
 		var l library
 		if err := json.Unmarshal(raw, &l); err != nil {
@@ -218,6 +223,7 @@ func (d *draft) validate() error {
 }
 
 type editOptions struct {
+	owner                                     string
 	action, kind, id, before, after, expected string
 	preview                                   bool
 	properties                                map[string]any
@@ -244,9 +250,10 @@ func editCommand(out io.Writer, action string, args []string) error {
 			return fmt.Errorf("expected FILE KIND ID followed by property flags")
 		}
 		opt.kind, opt.id, args = args[0], args[1], args[2:]
-		if collections[opt.kind] == "" && !(action == "rename" && opt.kind == "operation") {
+		if _, known := records[opt.kind]; !known && collections[opt.kind] == "" && !(action == "rename" && opt.kind == "operation") {
 			return fmt.Errorf("unsupported entity kind %q", opt.kind)
 		}
+		f.StringVar(&opt.owner, "owner", "", "qualified owner ID or entity key")
 		f.BoolVar(&opt.preview, "dry-run", false, "preview the edit")
 		if action == "add" {
 			f.StringVar(&opt.before, "before", "", "insert before this ID or key")
@@ -364,6 +371,27 @@ func stageRevision(data []byte, opt editOptions, cache *projection) ([]byte, fie
 }
 
 func (d *draft) applyChange(opt editOptions, report fields) error {
+	// Resolving a selector can require an initial allocation. If that
+	// allocation is the only difference, keep the original unkeyed file.
+	if opt.action == "update" && d.keys == nil && (d.nested || d.cases != nil) {
+		before := d.text
+		if _, err := d.reissue(); err != nil {
+			return err
+		}
+		keyed := d.text
+		if err := d.applyChange(opt, report); err != nil {
+			return err
+		}
+		if d.text == keyed {
+			original, err := openDraft([]byte(before))
+			if err != nil {
+				return err
+			}
+			*d = *original
+			delete(report, "key")
+		}
+		return nil
+	}
 	if opt.action == "reissue-keys" {
 		mapping, err := d.reissue()
 		if err != nil {
@@ -372,8 +400,11 @@ func (d *draft) applyChange(opt editOptions, report fields) error {
 		report["mapping"] = mapping
 		report["entityKeys"] = d.keys
 	} else {
-		if d.nested {
-			return fmt.Errorf("this profile currently supports only reissue-keys")
+		if d.nested || (d.cases != nil && opt.kind == "dependency") {
+			return d.editNested(opt, report)
+		}
+		if opt.owner != "" {
+			return fmt.Errorf("this profile has no nested owner")
 		}
 		if d.keys == nil && (opt.action != "update" || d.cases != nil) {
 			if _, err := d.reissue(); err != nil {
@@ -382,6 +413,9 @@ func (d *draft) applyChange(opt editOptions, report fields) error {
 		}
 		if opt.action == "rename" {
 			return d.rename(opt, report)
+		}
+		if opt.kind == "operation" && d.cases != nil {
+			return d.updateOperation(opt, report)
 		}
 		if err := d.edit(opt, report); err != nil {
 			return err

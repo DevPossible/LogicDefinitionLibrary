@@ -39,6 +39,15 @@ records and the visibility of intermediate file replacements.
 
 ## Evidence
 
+At TON revision `3f636bc43cf0`, `Object` tracks property order and
+`Document` stores ordered comments separately. Neither exposes byte offsets.
+The [local reader](../../src/cli/ton_edit.go) locates object and array
+members after strict parsing. The [range tests](../../src/cli/ranges_test.go)
+compare exact bytes for a keyed rule and an array case with LF, CRLF,
+Unicode, annotations, comments and a schema. They exercise all separator
+positions including a single remaining entry. This proves the supported
+edits without changing the upstream parser.
+
 - [CLI and MCP parity](../../src/cli/mcp_parity_test.go), [session isolation](../../src/cli/mcp_edit_test.go),
   [process recovery](../../src/cli/save_test.go) and [installed npm tests](../../scripts/test-npm.mjs).
 - GitLab pipeline 10313 checked the Linux package and six cross-builds for
@@ -48,3 +57,31 @@ records and the visibility of intermediate file replacements.
   measured 7,496,704 bytes at planning baseline `b9a4018` and 8,773,120
   bytes with workspace editing and cancellation. This includes all CLI
   changes since that baseline.
+
+## Design session measurements
+
+On Windows amd64, [the replay script](../../scripts/measure-workspace.ps1)
+used two 50,000-line drafts with 4,999 policies each. It edited 500 separate
+policies, checked byte equality against 500 CLI invocations and verified an
+unchanged sibling. These measurements cover the revision cache and undo
+patches at the start of the cancellation work on top of `afe7f03`.
+
+| Operation | Median | 95th percentile | Total |
+| --- | ---: | ---: | ---: |
+| 50 warm single-entity queries | 10.7 ms | 12.9 ms | 535 ms |
+| 500 staged MCP edits | 291 ms | 334 ms | 146.4 s |
+| 500 standalone CLI edits | 627 ms | 830 ms | 328.6 s |
+
+The handshake took 141 ms, initial indexing and lookup 573 ms, and the
+group save 261 ms. The largest response was 1,324 bytes. Peak server
+working set was 77.1 MiB. From the exercised code paths, the CLI parses
+the input and candidate on each run (1,000 document parses). The session
+parses two files on initial indexing, one original on first edit, 500
+candidates and one saved candidate (504). Warm queries reuse the index.
+These counts exclude schema parsing.
+
+Repeat with `./scripts/measure-workspace.ps1 -CLI PATH_TO_LDL -Verbose`.
+Proposed review thresholds on comparable hardware are 25 ms for warm query
+p95, 500 ms for staged edit p95, 128 MiB peak working set and 4 KiB per
+single-policy response. Confirm thresholds on the release runner before
+using them as timing gates.

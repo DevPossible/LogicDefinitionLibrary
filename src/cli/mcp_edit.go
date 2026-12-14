@@ -61,7 +61,7 @@ func editingTools(file fields) []fields {
 	digest := fields{"type": "string", "pattern": "^[0-9a-f]{64}$"}
 	properties := fields{"type": "object", "description": "Named properties such as text, requirement, appliesTo, sourceKey, args, result or error. Arrays keep order. Null clears optional policy lists."}
 	step := fields{"type": "object", "additionalProperties": false, "required": []string{"action", "kind", "id"}, "properties": fields{
-		"action": fields{"type": "string", "enum": []string{"add", "update", "remove", "rename"}}, "id": str, "kind": str, "properties": properties, "before": str, "after": str, "newId": str,
+		"action": fields{"type": "string", "enum": []string{"add", "update", "remove", "rename"}}, "id": str, "kind": str, "owner": str, "properties": properties, "before": str, "after": str, "newId": str,
 	}}
 	definitions := []struct{ name, description string }{
 		{"add", "Stage a new entry. Use apply to add a requirement and case together."},
@@ -82,7 +82,7 @@ func editingTools(file fields) []fields {
 		var required []string
 		switch def.name {
 		case "add", "update", "rename", "remove":
-			props["kind"], props["id"] = str, str
+			props["kind"], props["id"], props["owner"] = str, str, str
 			required = []string{"kind", "id"}
 			if def.name == "add" || def.name == "update" {
 				props["properties"] = properties
@@ -121,7 +121,7 @@ func (h *mcpHost) edit(ctx context.Context, action string, args editArguments) (
 	switch action {
 	case "add", "remove", "rename", "update":
 	default:
-		if args.ID != "" || args.Kind != "" || args.Properties != nil || args.NewID != "" || args.Before != "" || args.After != "" {
+		if args.Owner != "" || args.ID != "" || args.Kind != "" || args.Properties != nil || args.NewID != "" || args.Before != "" || args.After != "" {
 			return nil, fmt.Errorf("unexpected edit arguments")
 		}
 	}

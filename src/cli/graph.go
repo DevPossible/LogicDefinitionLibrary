@@ -19,11 +19,12 @@ type source struct {
 	SHA256  string `json:"sha256"`
 }
 type request struct {
-	SpecVersion string   `json:"specVersion"`
-	Format      string   `json:"format"`
-	Target      string   `json:"target"`
-	Roots       []string `json:"roots"`
-	Sources     []source `json:"sources"`
+	Keys        entityKeys `json:"entityKeys,omitempty"`
+	SpecVersion string     `json:"specVersion"`
+	Format      string     `json:"format"`
+	Target      string     `json:"target"`
+	Roots       []string   `json:"roots"`
+	Sources     []source   `json:"sources"`
 }
 type dependency struct {
 	ID      string `json:"id"`

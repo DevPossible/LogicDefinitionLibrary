@@ -37,12 +37,39 @@ func nestedKeys(text string, data map[string]any) (entityKeys, error) {
 }
 
 var objectKinds = map[string]string{
-	"rules": "requirement", "behavioralConstraints": "constraint", "targets": "target", "interfaces": "interface",
+	"rules": "requirement", "behavioralConstraints": "constraint", "targets": "target", "interfaces": "interface", "bindings": "binding",
 	"tenets": "tenet", "doctrines": "doctrine", "policies": "policy", "decisions": "decision", "guidance": "guidance", "guidanceSets": "set",
 }
 var arrayKinds = map[string]string{
 	"cases": "case", "steps": "step", "validations": "validation", "evidence": "evidence", "surfaces": "surface",
-	"journeys": "journey", "actions": "action", "libraries": "library", "dependencies": "dependency",
+	"journeys": "journey", "actions": "action", "libraries": "library", "dependencies": "dependency", "sources": "source", "access": "access", "allow": "access",
+}
+
+func rowID(collection string, parent, row fields) string {
+	if collection == "dependencies" {
+		return stringField(row, "as")
+	}
+	if collection == "steps" && parent["kind"] == "workflow" {
+		return stringField(row, "name")
+	}
+	if collection == "evidence" && parent["format"] == "ldl-governance-consumer-draft/1" {
+		return stringField(row, "policy") + "/" + stringField(row, "case")
+	}
+	if id := stringField(row, "id"); id != "" {
+		return id
+	}
+	if collection == "access" || collection == "allow" {
+		// Older grants have no explicit ID. Resource and effect identify
+		// the row independently of its position, columns and scope.
+		var parts []string
+		for _, key := range []string{"resource", "schema", "table", "view", "procedure", "action", "operation"} {
+			if value := stringField(row, key); value != "" {
+				parts = append(parts, value)
+			}
+		}
+		return strings.Join(parts, ":")
+	}
+	return ""
 }
 
 func (c catalog) walk(text string, data map[string]any, owner string, offset int) error {
@@ -79,7 +106,7 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 			if err := c.walk(s, sub, prefix, base); err != nil {
 				return err
 			}
-		case key == "definitions" || objectKinds[key] != "" || (c.visit != nil && key == "bindings"):
+		case key == "definitions" || objectKinds[key] != "":
 			children, err := locateObject(s)
 			if err != nil {
 				return err
@@ -98,15 +125,18 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 					}
 				} else {
 					kind := objectKinds[key]
-					if key == "bindings" {
-						kind = "binding"
-					}
 					if err := c.add(kind, id, values[child.key], base+child.value, base+child.end); err != nil {
 						return err
 					}
+					if key == "bindings" {
+						sub, _ := values[child.key].(fields)
+						if err := c.walk(s[child.value:child.end], sub, id+".", base+child.value); err != nil {
+							return err
+						}
+					}
 				}
 			}
-		case arrayKinds[key] != "" || (c.visit != nil && key == "sources"):
+		case arrayKinds[key] != "":
 			rows, ok := data[key].([]any)
 			if !ok {
 				return fmt.Errorf("expected array %s", key)
@@ -126,16 +156,7 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 				if !ok {
 					return fmt.Errorf("expected object in %s", key)
 				}
-				id, _ := sub["id"].(string)
-				if key == "evidence" && data["format"] == "ldl-governance-consumer-draft/1" {
-					id = stringField(sub, "policy") + "/" + stringField(sub, "case")
-				}
-				if key == "dependencies" {
-					id, _ = sub["as"].(string)
-				}
-				if id == "" && key == "steps" && data["kind"] == "workflow" {
-					id, _ = sub["name"].(string)
-				}
+				id := rowID(key, data, sub)
 				if id == "" && key == "steps" {
 					continue
 				} // Invocations refer to a named step.
@@ -144,13 +165,10 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 				}
 				part := parts.fields[i]
 				kind := arrayKinds[key]
-				if key == "sources" {
-					kind = "source"
-				}
 				if err := c.add(kind, owner+id, sub, base+part.value, base+part.end); err != nil {
 					return err
 				}
-				if key == "cases" || key == "surfaces" {
+				if key == "cases" || key == "surfaces" || key == "steps" && data["kind"] == "workflow" {
 					if err := c.walk(s[part.value:part.end], sub, owner+id+".", base+part.value); err != nil {
 						return err
 					}

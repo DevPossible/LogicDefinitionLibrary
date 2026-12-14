@@ -14,6 +14,9 @@ func TestNestedKeyIssuance(t *testing.T) {
 		{"reviews.ldl", "MD1", "module/sales.reviews"},
 		{"checkout.ldl", "WF1", "workflow/checkout.approval"},
 		{"dashboard.application", "SF1", "surface/review"},
+		{"consumer", "BI1", "binding/sales.ordersDb"},
+		{"consumer", "AX1", "access/sales.ordersDb.sales:Review:select"},
+		{"discount.consumer", "SO1", "source/example/discount"},
 	} {
 		t.Run(tc.file, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "example.ton")
