@@ -59,7 +59,7 @@ func serveHTTP(out io.Writer, details serverDetails, version string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	server := &http.Server{
-		Handler:     mcpHandler(host, token, details.File, version, stop),
+		Handler:     mcpHandler(host, token, &mcpHost{files: details.Files}, version, stop),
 		ReadTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10,
 	}
 	if err := json.NewEncoder(out).Encode(details); err != nil {
@@ -77,7 +77,7 @@ func serveHTTP(out io.Writer, details serverDetails, version string) error {
 	}
 }
 
-func mcpHandler(host, token, path, version string, stop func()) http.HandlerFunc {
+func mcpHandler(host, token string, server *mcpHost, version string, stop func()) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		if r.Host != host || (origin != "" && origin != "http://"+host) {
@@ -119,7 +119,7 @@ func mcpHandler(host, token, path, version string, stop func()) http.HandlerFunc
 		}
 		// Stateless transport. No session ID or handshake state is shared between clients.
 		session := mcpSession{ready: true}
-		response := session.respond(body, path, version)
+		response := session.respond(body, server, version)
 		if response == nil {
 			w.WriteHeader(http.StatusAccepted)
 			return

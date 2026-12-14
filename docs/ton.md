@@ -92,6 +92,7 @@ in Q2. Keep the timing and consequences of application checks in
 | Authored document | Format | Example |
 | --- | --- | --- |
 | Project manifest | `ldl-consumer-draft/1` | [Pricing](examples/discount.consumer.ton) |
+| Workspace | `ldl-workspace-draft/1` | [Scoped queries](editing.md#workspace-queries) |
 | Pure function | `ldl-draft/1` | [Rounding](examples/round.ldl.ton) |
 | Domain library | `ldl-draft/3` | [Checkout](examples/checkout.ldl.ton) |
 | Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ton) |

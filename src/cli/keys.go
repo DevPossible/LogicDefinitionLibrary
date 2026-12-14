@@ -93,10 +93,8 @@ var keyToken = func() *regexp.Regexp {
 	return regexp.MustCompile(`#(` + strings.Join(codes, "|") + `)[0-9]+`)
 }()
 
-// Rewrite in one pass. In a swap, a replacement must never be read again.
-func keyReferences(text string, keys entityKeys, mapping map[string]string) (string, error) {
-	var b strings.Builder
-	last := 0
+func referenceRanges(text string) [][]int {
+	var ranges [][]int
 	for _, at := range keyToken.FindAllStringIndex(text, -1) {
 		i, j := at[0], at[1]
 		if i > 0 && strings.ContainsRune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/#", rune(text[i-1])) {
@@ -105,6 +103,17 @@ func keyReferences(text string, keys entityKeys, mapping map[string]string) (str
 		if j < len(text) && strings.ContainsRune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_", rune(text[j])) {
 			continue
 		}
+		ranges = append(ranges, at)
+	}
+	return ranges
+}
+
+// Rewrite in one pass. In a swap, a replacement must never be read again.
+func keyReferences(text string, keys entityKeys, mapping map[string]string) (string, error) {
+	var b strings.Builder
+	last := 0
+	for _, at := range referenceRanges(text) {
+		i, j := at[0], at[1]
 		key := text[i+1 : j]
 		if keys[key] == "" || keys[key] == "-" {
 			return "", fmt.Errorf("dangling key reference #%s", key)

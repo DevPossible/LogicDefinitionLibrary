@@ -20,7 +20,13 @@ func TestMCPTransport(t *testing.T) {
 	}
 	run(t, "regular", "mcp", "--file", t.TempDir())
 	stopped := false
-	handler := mcpHandler("127.0.0.1:9000", "auth", path, "test", func() { stopped = true })
+	var scope scopeOptions
+	scope.Files = []string{path}
+	files, err := scope.discover()
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := mcpHandler("127.0.0.1:9000", "auth", &mcpHost{files: files}, "test", func() { stopped = true })
 	for _, tc := range []struct {
 		name   string
 		change func(*http.Request)

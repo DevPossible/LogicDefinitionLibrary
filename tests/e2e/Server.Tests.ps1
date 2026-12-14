@@ -9,13 +9,21 @@ if (-not $exe) {
     if ($LASTEXITCODE) { throw 'Cannot build the CLI.' }
 }
 try {
-    foreach ($background in @($false, $true)) {
+    foreach ($mode in @('foreground','background','folder','recursive','files')) {
+        $background = $mode -ne 'foreground'
+        $scope = switch ($mode) {
+            'folder' { '--folder', "$root/docs/examples" }
+            'recursive' { '--folder', "$root/docs/examples", '--recursive' }
+            'files' { '--file', $file, '--file', "$root/docs/examples/discount.ldl.ton" }
+            default { '--file', $file }
+        }
         $start = [Diagnostics.ProcessStartInfo]::new($exe)
         $start.UseShellExecute = $false
         $start.CreateNoWindow = $true
         $start.RedirectStandardOutput = $true
         $start.RedirectStandardInput = $true
-        foreach ($arg in @('mcp', '--file', $file)) { $start.ArgumentList.Add($arg) }
+        $start.ArgumentList.Add('mcp')
+        foreach ($arg in $scope) { $start.ArgumentList.Add($arg) }
         if ($background) { $start.ArgumentList.Add('--background') }
         $launcher = [Diagnostics.Process]::Start($start)
         $server = $null
@@ -24,7 +32,7 @@ try {
             $launcher.StandardInput.Close()
             $line = $launcher.StandardOutput.ReadLineAsync().WaitAsync([timespan]::FromSeconds(15)).GetAwaiter().GetResult()
             $details = $line | ConvertFrom-Json
-            if (!$details.pid -or $details.transport -ne 'streamable-http' -or $details.file -ne $file -or
+            if (!$details.pid -or $details.transport -ne 'streamable-http' -or $file -notin $details.files.path -or
                 $details.url -notmatch '^http://127\.0\.0\.1:\d+/mcp$') { throw 'Invalid details.' }
             $server = [Diagnostics.Process]::GetProcessById($details.pid)
             if ($background) {
@@ -41,6 +49,10 @@ try {
             $null = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","method":"notifications/initialized"}'
             $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
             if ('ldl_reissue_keys' -notin $reply.result.tools.name) { throw 'Tool missing.' }
+            $reply = Invoke-RestMethod @params -Body '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ldl_get","arguments":{"file":"round.ldl.ton","kind":"case","id":"tie"}}}'
+            $page = $reply.result.content[0].text | ConvertFrom-Json
+            if ($page.total -ne 1 -or $page.items[0].path -ne $file) { throw "Incorrect $mode scope." }
+            if ($mode -eq 'files' -and $details.files.Count -ne 2) { throw 'Explicit membership changed.' }
             $null = Invoke-RestMethod -Method Post -Headers $headers -Uri $details.stopUrl -TimeoutSec 5
             if (!$server.WaitForExit(5000) -or (Test-Path -LiteralPath $details.tokenFile)) { throw 'Server did not shut down cleanly.' }
         } finally {

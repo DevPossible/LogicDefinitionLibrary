@@ -171,7 +171,7 @@ ldl apply discount.ldl.ton --from changes.ton --dry-run
 ldl apply discount.ldl.ton --from changes.ton
 ```
 
-- [ ] Implement list, get, search, references and impact. Return bounded
+- [x] Implement list, get, search, references and impact. Return bounded
   results, entity locations, revision and dependency paths. Test missing IDs,
   ambiguous matches and pagination without returning the entire document.
 - [ ] Define one versioned change format with ordered operations, expected
@@ -198,7 +198,7 @@ ldl apply discount.ldl.ton --from changes.ton
 
 ## 4. Work across files
 
-- [ ] Support a single file, repeated explicit files, a nonrecursive directory,
+- [x] Support a single file, repeated explicit files, a nonrecursive directory,
   opt-in recursion and a named `*.workspace.ton` manifest. Define roots, include
   and exclude rules and read-only versus writable paths. Resolve relative paths
   against the manifest. Test deterministic discovery, duplicates, nested
@@ -253,7 +253,7 @@ Follow [decision 0004](decisions/0004-resolution.md) and the
   Keep `--stdio` available for agent-managed sessions.
 
 Ship `ldl mcp` inside the [Go executable](../main.go). Keep files
-authoritative between sessions. The first three commands work today.
+authoritative between sessions. All launch forms below support scoped queries.
 
 ```powershell
 ldl mcp --file sales.ldl.ton
@@ -270,7 +270,7 @@ ldl mcp --workspace enterprise.workspace.ton
   dependency and license review, binary impact and cross-platform build results.
   Keep stdout for protocol messages and diagnostics on stderr. Test malformed
   requests, cancellation, EOF and cleanup without an orphan process.
-- [ ] Expose typed `ldl_list`, `ldl_get`, `ldl_search`, `ldl_references` and
+- [x] Expose typed `ldl_list`, `ldl_get`, `ldl_search`, `ldl_references` and
   `ldl_impact` tools. Enforce the host-selected scope on every call. Return
   bounded pages and relevant excerpts. Test a read-only session and a client
   attempting to expand its roots through a document or tool argument.

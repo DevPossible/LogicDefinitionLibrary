@@ -116,6 +116,8 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	format, _ := doc.Root.Properties["format"].(string)
 	var profile string
 	switch format {
+	case "ldl-workspace-draft/1":
+		profile = "workspace"
 	case "ldl-consumer-draft/1":
 		profile = "consumer"
 	case "ldl-draft/1":
@@ -183,6 +185,8 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	// Reading or explaining governance must check the same local references.
 	if out == nil {
 		switch profile {
+		case "workspace":
+			out = &workspaceManifest{}
 		case "function":
 			out = &library{}
 		case "governance-consumer":

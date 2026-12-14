@@ -22,9 +22,13 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl list FILE [--kind KIND] [--offset N] [--limit N]
+  ldl search FILE TEXT [--kind KIND]
+  ldl get|references|impact FILE KIND ID
+  Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
   ldl add|update|remove FILE KIND ID [property flags] [--dry-run] [--if-sha256 HASH]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
-  ldl mcp --file FILE [--background | --stdio]
+  ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
   ldl validate|plan --governance FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
@@ -170,6 +174,8 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	case "read":
 		return readDocument(stdout, params)
+	case "list", "get", "search", "references", "impact":
+		return queryCommand(stdout, cmd, params)
 	case "mcp":
 		return serveMCP(stdin, stdout, params, version)
 	case "add", "remove", "reissue-keys":

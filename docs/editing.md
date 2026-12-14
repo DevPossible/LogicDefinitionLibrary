@@ -106,6 +106,53 @@ those in comments inside the data section. It leaves appended schemas,
 other files and consumer pins alone. Refresh pins after reviewing the diff.
 Use version control to recover an earlier revision.
 
+## Workspace queries
+
+Query the original documents directly. No key assignment is needed to
+search an older draft. Run these examples from the checkout.
+
+```powershell
+go run . list --folder docs/examples --kind function --limit 5
+go run . get docs/examples/reviews.ldl.ton function sales.reviews.label
+go run . search --file docs/examples/round.ldl.ton --file docs/examples/discount.ldl.ton RANGE --kind case
+go run . references docs/examples/discount.ldl.ton requirement D1
+go run . impact --folder docs/examples --document round.ldl.ton operation root
+```
+
+Use a qualified ID when owners reuse a name. Select a file with
+`--document` and its absolute path or a unique basename. Keys are local.
+Use `--offset` with the returned `nextOffset` and a `--limit` of 1 to 100
+(default 25). Results include the file revision, one-based line, and
+zero-based byte offsets with an exclusive end. `get` includes up to 8192
+bytes of source. Search and reference excerpts are limited to 256 bytes.
+
+`references` follows incoming links one hop. `impact` walks them transitively
+and reports the path in `via`. The scanned scope decides what can be found.
+The index tracks local keys, function calls, test sources, governance members
+and selected application links. Up to 25 unresolved names are shown.
+Use the resolver separately to verify pins and validate adoption.
+
+To reuse a scope, save the following as `pricing.workspace.ton` beside
+the example files. Run `ldl list --workspace pricing.workspace.ton`.
+
+```ton
+{
+  specVersion = "1.0",
+  format = "ldl-workspace-draft/1",
+  folder = ".",
+  recursive = true,
+  include = ["*.ldl.ton"],
+  exclude = ["scratch/*"],
+  readOnly = ["round.ldl.ton"]
+}
+```
+
+Choose `folder` or an explicit `files` array. Paths are relative to the
+manifest. Use forward slashes. Patterns match a basename or, when they
+contain a slash, a relative path. Folder scans skip hidden names, generated
+directories, node_modules, workspace manifests and bundles. Linked paths
+are skipped or rejected. An explicit file list cannot contain duplicates.
+
 ## MCP
 
 Run `ldl mcp --file FILE` to serve the draft in the foreground until
@@ -135,5 +182,19 @@ Follow the [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-06
 and call the [tool](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 `ldl_reissue_keys` with no arguments for the same JSON preview. Pass
 `apply` as true and `ifSha256` as the reviewed source digest to save
-immediately. The tool cannot select another file. Multi-file sessions,
-undo and other edit tools remain on the [checklist](workspace-plan.md).
+immediately. To serve multiple files, choose the scope at launch.
+
+```powershell
+ldl mcp --file discount.ldl.ton --file round.ldl.ton --stdio
+ldl mcp --folder . --read-only
+ldl mcp --folder . --recursive --background
+ldl mcp --workspace pricing.workspace.ton --stdio
+```
+
+Use `ldl_files` to list allowed paths. The host fixes membership at
+startup. Pass a listed path or unique basename as `file` for a multi-file
+edit. `ldl_list`, `ldl_get`, `ldl_search`, `ldl_references` and `ldl_impact`
+accept the corresponding query fields. Supply `id` for lookups or `text`
+for searches. Optional fields are `kind`, `file`, `offset` and `limit`.
+Changed files are reindexed on the next query. Read-only files support
+previews. Launching with `--read-only` applies that restriction to all files.

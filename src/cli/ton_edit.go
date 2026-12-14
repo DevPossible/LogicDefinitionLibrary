@@ -116,7 +116,7 @@ func locateObject(s string) (tonObject, error) {
 			f.key = s[f.start:i]
 		}
 		i = skipTrivia(s, i)
-		if !name.MatchString(f.key) || i == len(s) || (s[i] != '=' && s[i] != ':') {
+		if (!name.MatchString(f.key) && s[f.start] != '"' && s[f.start] != '\'') || i == len(s) || (s[i] != '=' && s[i] != ':') {
 			return obj, fmt.Errorf("unsupported TON field near byte %d", f.start)
 		}
 		f.value = skipTrivia(s, i+1)

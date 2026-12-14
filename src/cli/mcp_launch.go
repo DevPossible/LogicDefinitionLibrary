@@ -7,57 +7,50 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
+	"slices"
 	"time"
+
+	"github.com/DevPossible/LogicDefinitionLibrary/src/workspace"
 )
 
 type serverDetails struct {
-	PID       int    `json:"pid"`
-	File      string `json:"file"`
-	Protocol  string `json:"protocolVersion"`
-	Transport string `json:"transport"`
-	URL       string `json:"url,omitempty"`
-	TokenFile string `json:"tokenFile,omitempty"`
-	StopURL   string `json:"stopUrl,omitempty"`
+	PID       int              `json:"pid"`
+	File      string           `json:"file,omitempty"`
+	Files     []workspace.File `json:"files"`
+	Protocol  string           `json:"protocolVersion"`
+	Transport string           `json:"transport"`
+	URL       string           `json:"url,omitempty"`
+	TokenFile string           `json:"tokenFile,omitempty"`
+	StopURL   string           `json:"stopUrl,omitempty"`
 }
 
 func serveMCP(in io.Reader, out io.Writer, args []string, version string) error {
 	f := flag.NewFlagSet("mcp", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
-	var path string
-	f.Func("file", "draft path", func(v string) error {
-		if path != "" || v == "" {
-			return fmt.Errorf("expected one draft file")
-		}
-		path = v
-		return nil
-	})
+	var scope scopeOptions
+	scope.flags(f)
 	background := f.Bool("background", false, "launch an independent local server")
 	stdio := f.Bool("stdio", false, "use stdin and stdout")
-	if err := f.Parse(args); err != nil || path == "" || f.NArg() != 0 || (*background && *stdio) {
-		return fmt.Errorf("usage: ldl mcp --file FILE [--background | --stdio]")
+	if err := f.Parse(args); err != nil || f.NArg() != 0 || (*background && *stdio) {
+		return fmt.Errorf("usage: ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]")
 	}
-	path, err := filepath.Abs(path)
+	files, err := scope.discover()
 	if err != nil {
-		return err
+		return fmt.Errorf("usage: ldl mcp: %w", err)
 	}
-	info, err := os.Lstat(path)
-	if err != nil {
-		return err
+	details := serverDetails{PID: os.Getpid(), Files: files, Protocol: mcpVersion}
+	if len(files) == 1 {
+		details.File = files[0].Path
 	}
-	if !info.Mode().IsRegular() {
-		return fmt.Errorf("expected regular draft file")
-	}
-	details := serverDetails{PID: os.Getpid(), File: path, Protocol: mcpVersion}
 	switch {
 	case *stdio:
 		details.Transport = "stdio"
 		if err := json.NewEncoder(os.Stderr).Encode(details); err != nil {
 			return err
 		}
-		return serveStdio(in, out, path, version)
+		return serveStdio(in, out, &mcpHost{files: files}, version)
 	case *background:
-		return launchMCP(out, path)
+		return launchMCP(out, args, files)
 	default:
 		return serveHTTP(out, details, version)
 	}
@@ -65,12 +58,13 @@ func serveMCP(in io.Reader, out io.Writer, args []string, version string) error 
 
 // The child binds its own port and writes one startup record after listen.
 // Its stdin and stderr go to the null device, never the launcher's terminal.
-func launchMCP(out io.Writer, path string) error {
+func launchMCP(out io.Writer, args []string, files []workspace.File) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command(exe, "mcp", "--file", path)
+	childArgs := append([]string{"mcp"}, args...)
+	cmd := exec.Command(exe, append(childArgs, "--background=false")...)
 	detach(cmd)
 	pipe, err := cmd.StdoutPipe()
 	if err != nil {
@@ -92,7 +86,7 @@ func launchMCP(out io.Writer, path string) error {
 	go func() { result <- json.NewDecoder(pipe).Decode(&details) }()
 	select {
 	case err := <-result:
-		if err != nil || details.PID != cmd.Process.Pid || details.URL == "" || details.File != path {
+		if err != nil || details.PID != cmd.Process.Pid || details.URL == "" || !slices.Equal(details.Files, files) {
 			return fmt.Errorf("MCP startup failed, run without --background for diagnostics")
 		}
 	case <-time.After(10 * time.Second):
