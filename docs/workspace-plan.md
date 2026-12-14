@@ -30,6 +30,16 @@ The owner accepted the tooling. Scenarios and sample product policies remain dra
 - The [Requirements](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65175553)
   import at v2 found 81 Draft scenarios and no Approved scenarios. F-011
   through F-016 contributed 24 drafts. The ten earlier pages were unchanged.
+- The [release record](https://devpossible.atlassian.net/wiki/spaces/LDL/pages/65798230)
+  links the deployed packages. The [three-platform run](https://github.com/DevPossible/LogicDefinitionLibrary/actions/runs/49213577273)
+  used physical temporary directories. The published npm archive matched
+  the signed build byte for byte and passed the discount edit offline.
+- [LDLSpec.com](https://ldlspec.com/workspace) deployed `2d42cb2` with the
+  12 examples from `cfe10ce`. The live downloads, skill previews, seven
+  sharing images and page anchors matched the release. The CLI and walkthrough
+  browser checks passed at 390 and 1440 pixels. [DevPossible.com](https://devpossible.com/)
+  deployed `2050f2b`. Its 269 smoke tests passed with one retry for an
+  unrelated tool. Both production card checks passed.
 
 ## Build order
 
@@ -315,7 +325,7 @@ ldl mcp --workspace enterprise.workspace.ton
 Run [the upgrade rehearsal](../scripts/Test-Adoption.ps1) with a compiled CLI.
 The [guide](adoption.md) explains the evidence, permissions and draft formats.
 
-- [ ] Record the [Gherkin authoring tenet](ton.md#requirement-wording) in
+- [x] Record the [Gherkin authoring tenet](ton.md#requirement-wording) in
   the spec and all skills. Generate scenarios mechanically from recognizable
   steps. Test prose, incomplete and mixed rules without changing validation,
   test coverage or the specification version. Refresh the public skill previews.
@@ -371,7 +381,7 @@ credentials, private ticket content or session state in public artifacts.
   references, metadata and the [review skill template](../scripts/reviews.skill.in).
   Regenerate through the supplied tools and check output drift. Add versioned
   release notes, retaining historical instructions for earlier versions.
-- [ ] Reconcile Confluence Overview, Requirements, Architecture, Technology,
+- [x] Reconcile Confluence Overview, Requirements, Architecture, Technology,
   Guides, Operations and Releases with the reviewed revision. Correct the old
   JSON authoring description. Check links, page versions and feature provenance.
 
@@ -383,7 +393,7 @@ credentials, private ticket content or session state in public artifacts.
   Add integration tests for filesystem recovery and protocol parity and
   end-to-end tests for editing, adoption and rollback. Verify the new tiers
   actually ran. Capture independent review and stakeholder acceptance.
-- [ ] Run `./pack.ps1` on a clean commit. Exercise standalone and npm launches
+- [x] Run `./pack.ps1` on a clean commit. Exercise standalone and npm launches
   on Windows, Linux and macOS, check x64 and ARM64 packaging and preserve
   offline installation behavior. Use the Linux package job for release files.
   Verify GitLab CI, signed artifacts, GitHub release and npm package version.
@@ -402,14 +412,14 @@ credentials, private ticket content or session state in public artifacts.
   workspace recipes, MCP setup, merge troubleshooting and recovery. Link to
   versioned source references. Verify public navigation and backlinks separately
   from the repository mirror.
-- [ ] **[LDLSpec.com](https://ldlspec.com/).** Under LDL-2 in
+- [x] **[LDLSpec.com](https://ldlspec.com/).** Under LDL-2 in
   `website-ldlspec-com`, refresh `site/index.html`, `spec.html`, `cli.html`,
   `guides.html`, walkthroughs, playground, diagrams and skill previews.
   Import examples from the exact reviewed source commit. Align the site README,
   tests, metadata, sitemap and sharing cards. Run `npm run build` and `npm test`
   with Node 24. Verify the production pipeline, desktop and mobile navigation,
   anchors, downloads and example output against the released binary.
-- [ ] **[DevPossible.com](https://devpossible.com/).** In
+- [x] **[DevPossible.com](https://devpossible.com/).** In
   `website-devpossible-com/site/index.html`, update the LDL project card with
   the shipped authoring and governance capabilities. Check the LDLSpec.com,
   GitHub and npm links, logo, badges and mobile layout. Run the site's
