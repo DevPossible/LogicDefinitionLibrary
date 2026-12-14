@@ -50,6 +50,15 @@ func checkValues(value any) error {
 }
 
 func readTON(data []byte) ([]byte, error) {
+	return projectTON(data, nil)
+}
+
+func decode(data []byte, out any) error {
+	_, err := projectTON(data, out)
+	return err
+}
+
+func projectTON(data []byte, out any) ([]byte, error) {
 	options := ton.ParseOptions{Strict: true, MaxDepth: 64}
 	doc, err := ton.Parse(string(data), options)
 	if err != nil {
@@ -76,6 +85,8 @@ func readTON(data []byte) ([]byte, error) {
 		profile = "acceptance"
 	case "ldl-bindings-draft/1":
 		profile = "bindings"
+	case "ldl-governance-draft/1":
+		profile = "governance"
 	default:
 		return nil, fmt.Errorf("missing or unsupported LDL format %q", format)
 	}
@@ -104,17 +115,28 @@ func readTON(data []byte) ([]byte, error) {
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
-	return raw, nil
-}
-
-func decode(data []byte, out any) error {
-	raw, err := readTON(data)
-	if err != nil {
-		return err
+	// Reading or explaining governance must check the same local references.
+	g, wantGovernance := out.(*governance)
+	if wantGovernance && profile != "governance" {
+		return nil, fmt.Errorf("expected a governance library")
 	}
-	d := json.NewDecoder(bytes.NewReader(raw))
-	d.DisallowUnknownFields()
-	return d.Decode(out)
+	if profile == "governance" && out == nil {
+		g = &governance{}
+		out = g
+	}
+	if out != nil {
+		d := json.NewDecoder(bytes.NewReader(raw))
+		d.DisallowUnknownFields()
+		if err := d.Decode(out); err != nil {
+			return nil, err
+		}
+	}
+	if g != nil {
+		if err := g.validate(); err != nil {
+			return nil, fmt.Errorf("%s: %w", format, err)
+		}
+	}
+	return raw, nil
 }
 
 func readDocument(out io.Writer, args []string) error {

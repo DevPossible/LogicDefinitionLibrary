@@ -24,6 +24,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl read FILE
   ldl validate|plan [--manifest ldl.ton]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
+  ldl explain SET --governance FILE [--scope LABEL]
   ldl resolve|translate [--manifest ldl.ton] [--out generated]
   ldl check|verify --locked --offline [--manifest ldl.ton] [--out generated]
 
@@ -35,6 +36,7 @@ export lists or unpacks skills for manual installation.
 update --skills previews offline upgrades. --apply keeps a backup and skips edits.
 Only version --check and update --check contact GitHub for the latest release.
 explain shows the source pin and paths from selected roots to a dependency.
+explain --governance prints the selected policies and recommendations as JSON.
 read checks a TON document against its profile and prints JSON for adapters.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
@@ -149,6 +151,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var manifest, out, workflow, agent, query string
+	var governanceFile, scope string
 	var list, check, skills, apply bool
 	params := args[1:]
 	switch cmd {
@@ -167,7 +170,9 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.StringVar(&workflow, "workflow", "", "project workflow")
 		flags.StringVar(&agent, "agent", "", "project agent")
 	case "explain":
-		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		flags.StringVar(&manifest, "manifest", "", "local manifest")
+		flags.StringVar(&governanceFile, "governance", "", "local governance library")
+		flags.StringVar(&scope, "scope", "", "filter by applicability label")
 		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
 			query, params = params[0], params[1:]
 		}
@@ -203,8 +208,22 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	} else if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	}
-	if cmd == "explain" && query == "" {
-		return fmt.Errorf("explain requires owner/name, owner/name@version or owner/name@version#operation")
+	if cmd == "explain" {
+		if query == "" {
+			return fmt.Errorf("explain requires owner/name, owner/name@version, owner/name@version#operation or a governance set")
+		}
+		if governanceFile != "" {
+			if manifest != "" {
+				return fmt.Errorf("choose --governance or --manifest")
+			}
+			return explainGovernance(stdout, governanceFile, query, scope)
+		}
+		if scope != "" {
+			return fmt.Errorf("--scope requires --governance")
+		}
+		if manifest == "" {
+			manifest = "ldl.ton"
+		}
 	}
 	if cmd == "update" {
 		if check == skills || check && (apply || agent != "" || workflow != "") {

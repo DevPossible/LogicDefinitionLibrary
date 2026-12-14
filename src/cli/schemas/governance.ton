@@ -1,0 +1,30 @@
+// Local governance records. References are checked after both schemas pass.
+{}
+#! {
+  /id = string(required, pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
+  /version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
+  /license = string(required, nonEmpty),
+  /status = string(required, pattern('^(Draft|Approved|Retired)$')),
+  /tenets = object(required),
+  /tenets/* = string(required, nonEmpty),
+  /doctrines = object(required),
+  /doctrines/* = string(required, nonEmpty),
+  /decisions = object(required),
+  /decisions/*/title = string(required, nonEmpty),
+  /decisions/*/status = string(required, pattern('^(proposed|accepted)$')),
+  /decisions/*/context = string(required, nonEmpty),
+  /decisions/*/alternatives = array:string(required, minCount(1), unique),
+  /decisions/*/decision = string(required, nonEmpty),
+  /decisions/*/consequences = string(required, nonEmpty),
+  /decisions/*/supersedes = string(nonEmpty),
+  /policies = object(required),
+  /policies/*/requirement = string(required, nonEmpty),
+  /policies/*/appliesTo = array:string(required, minCount(1), unique),
+  /policies/*/requires = array:string(minCount(1), unique),
+  /policies/*/decisions = array:string(minCount(1), unique),
+  /guidance = object(required),
+  /guidance/*/recommendation = string(required, nonEmpty),
+  /guidance/*/appliesTo = array:string(required, minCount(1), unique),
+  /guidanceSets = object(required),
+  /guidanceSets/* = array:string(required, minCount(1))
+}

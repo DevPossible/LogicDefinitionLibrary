@@ -67,6 +67,10 @@ sample applications. They do not establish doctrines for this project.
 
 ## 1. Reusable governance
 
+**In progress.** The [standalone governance reader and scoped report](cli.md#inspect-a-governance-set)
+exercise the [draft profile](ton.md#governance-records). See
+[decision 0019](decisions/0019-governance.md) for what remains outside this check.
+
 Extend [definitions](definitions.md), [behavioral contracts](behavioral-contracts.md),
 the [profile schemas](../src/cli/schemas/) and [TON reader](../src/cli/ton.go).
 Keep the eight existing definition kinds. Attach governance by stable reference.
@@ -127,7 +131,7 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
   names. Test two files with a case called `tie` and two modules with the same
   function name.
 - [ ] Start with function rules and cases. Publish a capability matrix for all
-  six [current profiles](ton.md) and new profiles. Distinguish structural,
+  six [original profiles](ton.md) and new profiles. Distinguish structural,
   reference and behavioral checks. Fail clearly on an unsupported mutation.
   Never serialize the JSON from `ldl read` back over authored TON.
 

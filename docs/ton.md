@@ -71,10 +71,39 @@ in Q2. Keep the timing and consequences of application checks in
 | Pilot bindings | `ldl-bindings-draft/1` | [Review permissions](examples/consumer.ton) |
 | Application and UX | `ldl-application-draft/1` | [Review dashboard](examples/dashboard.application.ton) |
 | Acceptance and evidence | `ldl-acceptance-draft/1` | [Task list](examples/tasks.acceptance.ton) |
+| Governance | `ldl-governance-draft/1` | [Sales policies](examples/governance.ldl.ton) |
 
-All six profiles support `read`. The last four are draft profiles with
-structural checks. The sales pilot has additional PowerShell checks.
+The source CLI supports `read` for every profile. Domain, bindings, application
+and acceptance drafts have structural checks. The sales pilot adds PowerShell checks.
 Only the first two participate in the Go dependency resolver.
+
+## Governance records
+
+Use a standalone library with `id`, exact `version`, `license` and `status`
+(`Draft`, `Approved` or `Retired`). Supply all six named collections. Use
+empty objects for collections you do not need. IDs start with a letter or
+underscore and continue with letters, digits, underscores or hyphens. They
+must be unique across collections even if case differs. References match exactly.
+
+| Collection | Contents |
+| --- | --- |
+| `tenets` | Principles, each keyed by ID |
+| `doctrines` | Product commitments, each keyed by ID |
+| `decisions` | Title, status, context, alternatives, decision, consequences and optional `supersedes` |
+| `policies` | A mandatory `requirement`, `appliesTo` labels and optional `requires` resource names and `decisions` IDs |
+| `guidance` | A `recommendation` and its `appliesTo` labels |
+| `guidanceSets` | Lists of policy, guidance or nested set IDs |
+
+Record a revised decision under a new ID. A `proposed` successor leaves
+the original in effect. When a successor becomes `accepted`, update policy
+references to the successor. The reader rejects competing accepted successors,
+missing references, repeated set members and cycles. It checks one file at a
+time. It cannot establish who authorized a decision or compare revision history.
+
+Try [the scoped report](cli.md#inspect-a-governance-set). Scope labels and
+resource names are explicit declarations. Application inheritance, trusted
+exceptions, cross-library pins and runtime evidence remain on the
+[implementation checklist](workspace-plan.md).
 
 ## Preserve comments and evidence
 

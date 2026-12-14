@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**LDL-4 through LDL-6 · experimental** · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md) · [TON decision](decisions/0018-ton.md)
+**LDL-4 through LDL-7 · experimental** · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md) · [TON decision](decisions/0018-ton.md)
 
 ## Project setup
 
@@ -143,6 +143,29 @@ SHA-256 and every selected chain to that dependency. Narrow the query to
 `example/round@1.0.0` or `'example/round@1.0.0#nearest'`. LDL checks the
 manifest and pinned bytes before answering. An invalid graph or unmatched
 query fails. No output directory, lock or network access is needed.
+
+## Inspect a governance set
+
+From this source checkout, inspect the [draft sales policies](examples/governance.ldl.ton)
+before designing an edit. These commands work offline with the source CLI.
+
+```sh
+go run . read docs/examples/governance.ldl.ton
+go run . explain sales --governance docs/examples/governance.ldl.ton
+go run . explain sales --governance docs/examples/governance.ldl.ton --scope userEdits
+```
+
+The scoped JSON report follows `sales` through `dataProtection` to policy
+`P003`. It requires the `auditSystem` resource. Guidance `G1` recommends
+optimistic concurrency. The report includes the original source SHA-256,
+status, set membership and any cited decisions. Compare the results with
+`--scope persistentStorage` to see why `P002` calls for retention.
+
+Omit `--scope` to include every member. Labels match exactly. A scope with
+no matches in the chosen set fails. Choose either `--governance` for a
+standalone file or `--manifest` for the existing pinned dependency report.
+The [governance profile](ton.md#governance-records) describes declarations.
+An application still needs to bind resources and verify its behavior.
 
 ## Export and update skills
 
