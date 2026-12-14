@@ -10,6 +10,9 @@ F-005 through F-008 version 1, F-009 version 2 and
 F-010 version 1 are drafts. No product doctrines
 or approved scenarios exist yet. The choices below are hypotheses for review.
 
+The [workspace implementation plan and checklist](workspace-plan.md) covers
+shared policies, safe editing, combining files and agent sessions under LDL-7.
+
 ## The unit of reuse
 
 An LDL release describes **observable behavior**. Its identity survives translation into
