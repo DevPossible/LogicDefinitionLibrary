@@ -27,6 +27,11 @@ Preserve any selected validation order, failure effects, case IDs and step IDs.
 Report an unsupported check or missing lifecycle boundary as a coverage gap.
 Keep publisher expectations separate from the implementation.
 
+Prefer basic Gherkin for new requirements. Put Given, When and Then on
+separate lines so a feature can be generated mechanically. Keep related
+And or But steps in order. Prose remains valid. Never block adoption
+or skip a linked test because a requirement uses another format.
+
 ## Adopt or update
 
 1. Check the approved skill package and the file digests below before running its tools.

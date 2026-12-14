@@ -300,6 +300,11 @@ ldl mcp --workspace enterprise.workspace.ton
 Run [the upgrade rehearsal](../scripts/Test-Adoption.ps1) with a compiled CLI.
 The [guide](adoption.md) explains the evidence, permissions and draft formats.
 
+- [ ] Record the [Gherkin authoring tenet](ton.md#requirement-wording) in
+  the spec and all skills. Generate scenarios mechanically from recognizable
+  steps. Test prose, incomplete and mixed rules without changing validation,
+  test coverage or the specification version. Refresh the public skill previews.
+
 - [x] Extend [resolution](../src/cli/graph.go), [explanations](../src/cli/explain.go)
   and [translation](../src/cli/cli.go) to carry applicable policy IDs, origins,
   pins, exceptions, required resources and cases per target. Keep unconditional

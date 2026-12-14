@@ -17,6 +17,19 @@ and validations. Use comments to explain assumptions. Keep every obligation
 in a field with a stable ID. Check the document with `ldl read FILE`. An
 accepted schema does not establish that an observation is a requirement.
 
+## Prefer Gherkin when drafting requirements
+
+Use the test setup for `Given`, the action under test for `When` and
+observable assertions for `Then`. Put one step per line so an exporter
+can generate a scenario mechanically. Use `And` or `But` to extend a
+condition or outcome. Apply this guidance to both library extraction
+and application migration.
+
+Preserve existing prose and stable IDs. When the evidence is incomplete,
+record the gap instead of guessing a precondition, action or result.
+Gherkin is strongly encouraged and optional. Never fail validation,
+drop a case or stop extraction because a rule uses another form.
+
 ## Separate observations from proposed policy
 
 For library conversion, start with a public operation and trace the rule,

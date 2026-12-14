@@ -10,6 +10,26 @@ from the user's policy or reviewed extraction. Keep inferred constraints in a
 decision list with their evidence until the owner resolves them. Record the
 difference between draft cases and approved requirements.
 
+## Write requirements as Gherkin where practical
+
+Prefer one basic Gherkin scenario per requirement. Keep the stable rule
+ID. Within its text, put each step on its own line. Start with `Given`
+for context, `When` for one action and `Then` for an observable outcome.
+Use `And` or `But` for related conditions or outcomes. For example,
+
+```gherkin
+Given a saved review at revision 3
+When a reviewer submits an edit based on revision 2
+Then the edit is rejected as stale
+And the saved review stays at revision 3
+```
+
+This is a strong authoring preference. Accept prose, partial steps and
+other wording. Never fail validation or block publication over style.
+Keep the meaning, source links and concrete cases intact. Do not invent
+missing behavior just to make a scenario. Generate feature files
+mechanically from recognized steps and keep linked tests for every style.
+
 ## Define behavior
 
 Give each operation, rule and case a stable ID. Specify units, precision,

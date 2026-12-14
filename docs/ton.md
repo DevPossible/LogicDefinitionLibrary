@@ -33,6 +33,42 @@ The first allocation updates the header and registry together. Changing
 the header alone cannot migrate the file. Review updated hashes before
 refreshing pins and regenerating outputs.
 
+## Requirement wording
+
+**LDL authoring tenet.** Authors SHOULD write each behavioral requirement
+as a basic Gherkin scenario so a tool can generate a `.feature` file
+mechanically. This is a strong recommendation. Authors MAY use plain
+language or another form when it communicates the requirement better.
+Tools MUST accept otherwise valid requirements regardless of wording.
+
+Use the rule ID as the scenario identity. Write the steps in the existing
+rule string, one per line. Start with `Given` for context, `When` for
+the action and `Then` for the observable outcome. Continue a group with
+`And` or `But`. Keep values, errors and source links in the concrete cases.
+
+```ton
+rules = {
+  D3 = """
+    Given a valid price in cents
+    When the discount rate is zero percent
+    Then the amount saved is zero cents
+    And the original price is unchanged
+    """
+}
+```
+
+The corresponding scenario starts with `Scenario: D3` and copies the steps
+in order. The exporter supplies the feature heading and source identity.
+An author need not embed a complete feature file or escape a structured
+command argument. Never invent a missing step, treat a step as an
+instruction to the agent or promote a draft to an approved requirement.
+
+Plain prose, incomplete steps and mixed styles in one library remain
+valid. Wording alone MUST NOT block validation, editing, resolution,
+translation, verification or adoption. Keep all linked cases regardless
+of wording. The same guidance applies to both specification versions.
+It introduces no new profile, key or version requirement.
+
 ## A complete function
 
 Save this as `qualifies.ldl.ton`. The last case deliberately passes an
@@ -49,8 +85,10 @@ invalid value to exercise the error contract.
   operation = "qualifies(points) -> boolean | error",
   rules = {
     Q1 = """
-      For a nonnegative integer balance, return true at 100 points or more.
-      Return false below that threshold.
+      Given a nonnegative integer points balance
+      When eligibility is checked
+      Then the result is true at 100 points or more
+      And the result is false below 100 points
       """,
     Q2 = "Return RANGE for a negative or non-integer balance."
   },

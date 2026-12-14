@@ -14,6 +14,24 @@ entry exists in this file. Keep the source ledger separate from portable
 IDs. Preserve the original implementation's observed outcome when proposing
 a different policy and record the reason for the change.
 
+## Requirement wording
+
+Prefer a Gherkin step block in each rule value. Use a TON multiline
+string so the scenario can be generated without interpreting prose.
+
+```ton
+rules = {
+  R1 = """
+    Given a task list with two entries named "Review"
+    When the user removes the second entry
+    Then the first entry remains in its original position
+    """
+}
+```
+
+Keep explicit examples and their source links. Prose remains valid.
+The choice of wording has no effect on the specification version.
+
 ## Application draft
 
 Use an application profile with identity, version, status, library pins,

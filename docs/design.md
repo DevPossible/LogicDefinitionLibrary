@@ -131,6 +131,14 @@ The [Go CLI](cli.md) resolves local functions and a limited
 [Decision 0017](decisions/0017-go-cli.md) explains distribution and the remaining gaps.
 [The walkthrough](workflows.md) describes what each role does on failure.
 
+## Authoring tenet
+
+Prefer [basic Gherkin in requirements](ton.md#requirement-wording) so
+tools can copy context, action and expected outcome into scenarios
+without interpreting prose. Keep other wording usable throughout the
+workflow. Test coverage, approval and observed outcomes remain separate
+questions.
+
 ## From a working copy to a reviewed input
 
 The [workspace](decisions/0021-workspace.md) indexes only files selected by

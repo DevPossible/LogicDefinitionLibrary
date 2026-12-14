@@ -88,3 +88,13 @@ Proposed review thresholds on comparable hardware are 25 ms for warm query
 p95, 500 ms for staged edit p95, 128 MiB peak working set and 4 KiB per
 single-policy response. Confirm thresholds on the release runner before
 using them as timing gates.
+
+### Linux release runner
+
+The manual job on `f782343` replayed 500 edits in a 50,000-line draft.
+Warm lookup p95 was 2.7 ms and staged edit p95 was 95.2 ms. Peak server
+working set was 70.1 MiB and the largest reply was 1,274 bytes. The
+staged edits took 46.0 seconds and separate CLI edits took 88.9 seconds.
+The job compared saved bytes and verified that the sibling was unchanged.
+This run fell within all four proposed limits. A single measurement
+does not establish normal runner variance.
