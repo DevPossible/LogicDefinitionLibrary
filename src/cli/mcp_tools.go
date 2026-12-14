@@ -74,15 +74,18 @@ func (h *mcpHost) tools() []fields {
 	if h.creation.Folder != "" {
 		list = append(list, createTool())
 	}
-	for _, name := range []string{"list", "get", "search", "references", "impact"} {
+	for _, name := range []string{"list", "get", "search", "references", "impact", "links"} {
 		props := fields{"file": file, "kind": str, "limit": fields{"type": "integer", "minimum": 1, "maximum": 100}, "offset": fields{"type": "integer", "minimum": 0}}
 		var required []string
 		switch name {
-		case "list":
+		case "list", "links":
 		case "search":
 			props["text"] = str
 			required = []string{"text"}
 		default:
+			if name == "impact" {
+				props["incoming"] = fields{"type": "boolean"}
+			}
 			props["id"] = str
 			required = []string{"id"}
 		}
@@ -165,7 +168,7 @@ func (h *mcpHost) callContext(ctx context.Context, params json.RawMessage) (any,
 			return nil, invalid
 		}
 		return toolResult(string(encode(h.files)), nil)
-	case "ldl_get", "ldl_list", "ldl_search", "ldl_references", "ldl_impact":
+	case "ldl_get", "ldl_list", "ldl_search", "ldl_references", "ldl_impact", "ldl_links":
 		var q workspace.Query
 		if err := dec.Decode(&q); err != nil {
 			return nil, invalid

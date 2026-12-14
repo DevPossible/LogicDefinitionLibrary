@@ -13,7 +13,7 @@ var collections = map[string]string{
 }
 
 var prefixes = map[string]string{
-	"feature": "FE", "scenario": "SC",
+	"feature": "FE", "scenario": "SC", "relationship": "RL",
 	"operation": "OP", "requirement": "RQ", "case": "TC", "policy": "PL", "tenet": "TN",
 	"doctrine": "DO", "decision": "DC", "guidance": "GD", "set": "GS",
 	"domain": "DM", "module": "MD", "function": "FN", "process": "PR", "workflow": "WF",
@@ -118,7 +118,7 @@ func keyReferences(text string, keys entityKeys, mapping map[string]string, requ
 		i, j := at[0], at[1]
 		key := text[i+1 : j]
 		// These tokens were ordinary prose in the earlier profiles.
-		if !requirements && (key[:2] == "FE" || key[:2] == "SC") {
+		if !requirements && (key[:2] == "FE" || key[:2] == "SC" || key[:2] == "RL") {
 			continue
 		}
 		if keys[key] == "" || keys[key] == "-" {

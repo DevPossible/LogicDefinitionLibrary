@@ -30,7 +30,7 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 	if err := json.Unmarshal(raw, &root); err != nil {
 		return err
 	}
-	if err := checkProperties(root, "specVersion format entityKeys feature rules scenarios cases"); err != nil {
+	if err := checkProperties(root, "specVersion format entityKeys feature rules scenarios cases evidence relationships"); err != nil {
 		return err
 	}
 	feature, _ := root["feature"].(fields)
@@ -120,7 +120,7 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 			return fmt.Errorf("%s: choose a result or an error", cid)
 		}
 	}
-	return nil
+	return validateRelationships(root)
 }
 
 func validGherkinLine(line string) bool {

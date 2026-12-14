@@ -9,6 +9,8 @@
   /feature/tags = array:string(unique),
   /feature/background = array:string,
   /rules = object,
+  /relationships = array:object,
+  /evidence = array:object,
   /rules/* = string(nonEmpty),
   /scenarios = array:object,
   /scenarios/*/id = string(nonEmpty),

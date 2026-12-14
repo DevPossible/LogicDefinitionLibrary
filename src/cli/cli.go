@@ -22,6 +22,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl links (--folder DIR [--recursive] | --workspace FILE | --file FILE ...)
   ldl create FILE.ton --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH] [--dry-run]
   ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
@@ -214,7 +215,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return bundleCommand(stdout, cmd, params)
 	case "merge":
 		return mergeCommand(stdout, params)
-	case "list", "get", "search", "references", "impact":
+	case "list", "get", "search", "references", "impact", "links":
 		return queryCommand(stdout, cmd, params)
 	case "mcp":
 		return serveMCP(stdin, stdout, params, version)

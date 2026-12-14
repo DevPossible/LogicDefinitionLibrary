@@ -19,6 +19,9 @@ func queryCommand(out io.Writer, action string, args []string) error {
 	f := flag.NewFlagSet(action, flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	o.flags(f)
+	if action == "impact" {
+		f.BoolVar(&q.Incoming, "incoming", false, "trace incoming typed relationships")
+	}
 	f.StringVar(&q.Kind, "kind", "", "entity kind")
 	f.StringVar(&q.File, "document", "", "limit the starting point to a workspace file")
 	f.IntVar(&q.Limit, "limit", 25, "page size (1..100)")
@@ -41,7 +44,7 @@ func queryCommand(out io.Writer, action string, args []string) error {
 		pos = pos[1:]
 	}
 	switch {
-	case action == "list" && len(pos) == 0:
+	case (action == "list" || action == "links") && len(pos) == 0:
 	case action == "search" && len(pos) == 1:
 		q.Text = pos[0]
 	case action != "search" && action != "list" && len(pos) == 1:
@@ -104,7 +107,7 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			keys[address] = key
 		}
 	}
-	docID := stringField(root, "id") + "@" + stringField(root, "version")
+	docID := documentIdentity(root)
 	aliases := map[string]string{}
 	deps, _ := root["dependencies"].([]any)
 	for _, dep := range deps {
@@ -118,6 +121,10 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		prev = start
 		n := workspace.Node{Kind: kind, ID: id, Start: start, End: end, Line: line, Key: keys[kind+"/"+id]}
 		n.Names = []string{local + kind + "/" + id}
+		if docID != "" && docID != "@" {
+			n.Qualified = docID + "#" + kind + "/" + id
+			n.Names = append(n.Names, n.Qualified)
+		}
 		if n.Key != "" {
 			n.Names = append(n.Names, local+"#"+n.Key)
 		}
@@ -127,6 +134,8 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			parent = id[:i+1]
 		}
 		switch kind {
+		case "relationship":
+			n.Edge = &workspace.Edge{From: stringField(attr, "from"), Relation: stringField(attr, "relation"), To: stringField(attr, "to")}
 		case "operation":
 			name, _, _ := strings.Cut(stringField(root, "operation"), "(")
 			n.Names = append(n.Names, docID+"#"+name, local+"call/"+name)

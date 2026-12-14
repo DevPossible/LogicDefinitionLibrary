@@ -41,8 +41,8 @@ var objectKinds = map[string]string{
 	"tenets": "tenet", "doctrines": "doctrine", "policies": "policy", "decisions": "decision", "guidance": "guidance", "guidanceSets": "set",
 }
 var arrayKinds = map[string]string{
-	"scenarios": "scenario",
-	"cases":     "case", "steps": "step", "validations": "validation", "evidence": "evidence", "surfaces": "surface",
+	"scenarios": "scenario", "relationships": "relationship",
+	"cases": "case", "steps": "step", "validations": "validation", "evidence": "evidence", "surfaces": "surface",
 	"journeys": "journey", "actions": "action", "libraries": "library", "dependencies": "dependency", "sources": "source", "access": "access", "allow": "access",
 }
 
@@ -150,7 +150,7 @@ func (c catalog) walk(text string, data map[string]any, owner string, offset int
 				}
 			}
 		case arrayKinds[key] != "":
-			if key == "scenarios" && data["format"] != requirementsFormat {
+			if (key == "scenarios" || key == "relationships") && data["format"] != requirementsFormat {
 				continue
 			}
 			rows, ok := data[key].([]any)

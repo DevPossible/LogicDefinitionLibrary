@@ -10,14 +10,16 @@ import (
 // A node keeps byte offsets into an immutable source revision. Aliases and
 // references are resolved only within the files selected by the host.
 type Node struct {
-	Kind  string   `json:"kind"`
-	ID    string   `json:"id"`
-	Key   string   `json:"key,omitempty"`
-	Start int      `json:"start"`
-	End   int      `json:"end"`
-	Line  int      `json:"line"`
-	Names []string `json:"-"`
-	Links []string `json:"-"`
+	Qualified string   `json:"qualified,omitempty"`
+	Edge      *Edge    `json:"edge,omitempty"`
+	Kind      string   `json:"kind"`
+	ID        string   `json:"id"`
+	Key       string   `json:"key,omitempty"`
+	Start     int      `json:"start"`
+	End       int      `json:"end"`
+	Line      int      `json:"line"`
+	Names     []string `json:"-"`
+	Links     []string `json:"-"`
 }
 
 type Document struct {
@@ -29,16 +31,18 @@ type Document struct {
 }
 
 type Query struct {
-	Action string `json:"-"`
-	File   string `json:"file,omitempty"`
-	Kind   string `json:"kind,omitempty"`
-	ID     string `json:"id,omitempty"`
-	Text   string `json:"text,omitempty"`
-	Limit  int    `json:"limit,omitempty"`
-	Offset int    `json:"offset,omitempty"`
+	Incoming bool   `json:"incoming,omitempty"`
+	Action   string `json:"-"`
+	File     string `json:"file,omitempty"`
+	Kind     string `json:"kind,omitempty"`
+	ID       string `json:"id,omitempty"`
+	Text     string `json:"text,omitempty"`
+	Limit    int    `json:"limit,omitempty"`
+	Offset   int    `json:"offset,omitempty"`
 }
 
 type Match struct {
+	ViaRelations []string `json:"viaRelations,omitempty"`
 	Node
 	File
 	SHA256    string   `json:"sha256"`
@@ -122,15 +126,59 @@ func matchID(n *Node, selector string) bool {
 	if key, ok := strings.CutPrefix(selector, "#"); ok {
 		return key != "" && key == n.Key
 	}
-	return selector == n.ID || strings.HasSuffix(n.ID, "."+selector) || (selector != "" && n.Key == selector)
+	return selector == n.Qualified || selector == n.ID || strings.HasSuffix(n.ID, "."+selector) || (selector != "" && n.Key == selector)
 }
 
-func (idx *Index) dependents(root nodeRef, transitive bool) ([]nodeRef, map[nodeRef]nodeRef, error) {
+type Edge struct {
+	From     string `json:"from"`
+	Relation string `json:"relation"`
+	To       string `json:"to"`
+}
+
+type adjacency map[nodeRef]map[nodeRef]string
+
+func (idx *Index) relationships(incoming bool) (adjacency, error) {
+	edges := adjacency{}
+	for _, d := range idx.docs {
+		for _, node := range d.Nodes {
+			e := node.Edge
+			if e == nil {
+				continue
+			}
+			for _, key := range []string{e.From, e.To} {
+				switch len(idx.targets[key]) {
+				case 0:
+					return nil, fmt.Errorf("%s: unresolved endpoint %s", node.ID, key)
+				case 1:
+				default:
+					return nil, fmt.Errorf("%s: ambiguous endpoint %s", node.ID, key)
+				}
+			}
+			a, b := idx.targets[e.From][0], idx.targets[e.To][0]
+			if incoming {
+				a, b = b, a
+			}
+			if edges[a] == nil {
+				edges[a] = map[nodeRef]string{}
+			}
+			if edges[a][b] != "" {
+				return nil, fmt.Errorf("duplicate relationship %s to %s", e.From, e.To)
+			}
+			edges[a][b] = e.Relation
+		}
+	}
+	return edges, nil
+}
+
+func (idx *Index) dependents(root nodeRef, transitive bool, edges adjacency) ([]nodeRef, map[nodeRef]nodeRef, error) {
 	via := map[nodeRef]nodeRef{root: {}}
 	queue := []nodeRef{root}
 	for i := 0; i < len(queue); i++ {
 		cur := queue[i]
 		var next []nodeRef
+		for n := range edges[cur] {
+			next = append(next, n)
+		}
 		for _, name := range cur.node.Names {
 			if len(idx.incoming[name]) > 0 && len(idx.targets[name]) > 1 {
 				return nil, nil, fmt.Errorf("ambiguous reference %s", name)
@@ -175,6 +223,8 @@ func (idx *Index) Query(q Query) (Page, error) {
 	one := false
 	switch q.Action {
 	case "list":
+	case "links":
+		q.Kind = "relationship"
 	case "search":
 		if strings.TrimSpace(q.Text) == "" {
 			return page, fmt.Errorf("missing search text")
@@ -199,6 +249,14 @@ func (idx *Index) Query(q Query) (Page, error) {
 		q.File = f.Path
 	}
 	var found []nodeRef
+	var edges adjacency
+	if q.Action == "references" || q.Action == "impact" || q.Action == "links" {
+		var err error
+		edges, err = idx.relationships(q.Action == "references" || q.Incoming)
+		if err != nil {
+			return page, err
+		}
+	}
 	needle := strings.ToLower(q.Text)
 	for _, d := range idx.docs {
 		if q.File != "" && q.File != d.Path {
@@ -227,7 +285,7 @@ func (idx *Index) Query(q Query) (Page, error) {
 		}
 		if q.Action != "get" {
 			var err error
-			found, via, err = idx.dependents(found[0], q.Action == "impact")
+			found, via, err = idx.dependents(found[0], q.Action == "impact", edges)
 			if err != nil {
 				return page, err
 			}
@@ -243,10 +301,18 @@ func (idx *Index) Query(q Query) (Page, error) {
 		m := Match{Node: *ref.node, File: ref.doc.File, SHA256: ref.doc.SHA256, Format: ref.doc.Format}
 		// Materialize paths only for this page. A chain of N dependencies
 		// otherwise keeps N*(N-1)/2 labels alive during traversal.
-		for parent := via[ref]; parent.node != nil; parent = via[parent] {
+		for child, parent := ref, via[ref]; parent.node != nil; child, parent = parent, via[parent] {
 			m.Via = append(m.Via, parent.label())
+			if len(edges) > 0 {
+				relation := edges[parent][child]
+				if relation == "" {
+					relation = "reference"
+				}
+				m.ViaRelations = append(m.ViaRelations, relation)
+			}
 		}
 		slices.Reverse(m.Via)
+		slices.Reverse(m.ViaRelations)
 		if q.Action != "list" {
 			size := 256
 			if q.Action == "get" {

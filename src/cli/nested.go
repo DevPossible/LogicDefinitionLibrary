@@ -28,7 +28,7 @@ func permits(parent, kind string) bool {
 	case "ldl-acceptance-draft/1":
 		return slices.Contains([]string{"case", "requirement", "constraint", "validation", "evidence"}, kind)
 	case requirementsFormat:
-		return slices.Contains([]string{"feature", "scenario", "requirement", "case"}, kind)
+		return slices.Contains([]string{"feature", "scenario", "requirement", "case", "relationship", "evidence"}, kind)
 	case "ldl-draft/3":
 		return kind == "dependency" || kind == "domain"
 	case "domain", "module":
