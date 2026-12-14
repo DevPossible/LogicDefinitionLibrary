@@ -220,6 +220,11 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 			collect("rule", attr["rule"])
 			collect("source", attr["source"])
 			collect("after", attr["after"])
+		case "doctrine", "tenet":
+			collect("decisions", attr["decisions"])
+			if next := stringField(attr, "replacement"); next != "" {
+				link(local + kind + "/" + next)
+			}
 		case "policy":
 			collect("decisions", attr["decisions"])
 		case "decision":

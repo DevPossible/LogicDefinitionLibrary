@@ -17,8 +17,8 @@ type governance struct {
 	License     string              `json:"license"`
 	Status      string              `json:"status"`
 	Keys        entityKeys          `json:"entityKeys,omitempty"`
-	Tenets      map[string]string   `json:"tenets"`
-	Doctrines   map[string]string   `json:"doctrines"`
+	Tenets      fields              `json:"tenets"`
+	Doctrines   fields              `json:"doctrines"`
 	Decisions   map[string]decision `json:"decisions"`
 	Policies    map[string]policy   `json:"policies"`
 	Guidance    map[string]advice   `json:"guidance"`
@@ -44,6 +44,7 @@ type decision struct {
 
 type policy struct {
 	provenance
+	Alternatives   []string `json:"alternatives,omitempty"`
 	ReviewQuestion string   `json:"reviewQuestion,omitempty"`
 	Requirement    string   `json:"requirement"`
 	AppliesTo      []string `json:"appliesTo"`
@@ -85,6 +86,12 @@ func (g governance) validate() error {
 		return err
 	}
 	if err := g.resolveLinks(); err != nil {
+		return err
+	}
+	if err := g.validatePrinciples(g.Tenets); err != nil {
+		return err
+	}
+	if err := g.validatePrinciples(g.Doctrines); err != nil {
 		return err
 	}
 	history := map[string][]string{}

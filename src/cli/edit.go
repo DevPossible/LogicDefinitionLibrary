@@ -524,6 +524,11 @@ func (d *draft) edit(opt editOptions, report map[string]any) error {
 	report["id"] = id
 	report["kind"] = kind
 	report["old"] = json.RawMessage(literal(old))
+	if kind == "tenet" || kind == "doctrine" {
+		if err := opt.reviewPrinciple(old); err != nil {
+			return err
+		}
+	}
 	var value any
 	if opt.action != "remove" {
 		text, value, err = opt.updatedValue(text, old)
