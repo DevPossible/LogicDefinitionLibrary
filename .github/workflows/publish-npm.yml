@@ -113,9 +113,10 @@ jobs:
           version="${RELEASE_TAG#v}"
           file="devpossible-ldl-$version.tgz"
           gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease] | any' | grep -Fx false
-          # Older tags use the OS temp path directly. macOS /var is a symlink,
-          # and workspace writes require a physical path for every component.
-          TMPDIR="$RUNNER_TEMP" node scripts/test-npm.mjs "$file" "$version"
+          # Older tags use the OS temp path directly. Avoid macOS /var links
+          # and Windows 8.3 aliases. Node reads TEMP or TMP on Windows.
+          export TMPDIR="$RUNNER_TEMP" TEMP="$RUNNER_TEMP" TMP="$RUNNER_TEMP"
+          node scripts/test-npm.mjs "$file" "$version"
   publish:
     needs: [sign, test]
     if: (github.event_name == 'release' && !github.event.release.prerelease) || (inputs.publish && github.ref == 'refs/heads/main')
