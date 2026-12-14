@@ -31,6 +31,8 @@ func createCommand(out io.Writer, args []string) error {
 	var req createRequest
 	f := flag.NewFlagSet("create", flag.ContinueOnError)
 	preview := f.Bool("dry-run", false, "preview the new document")
+	manifest := f.String("workspace", "", "require a writable path relative to this workspace folder")
+	f.StringVar(&req.Expected, "if-sha256", "", "expected document digest from a preview")
 	f.StringVar(&req.ID, "id", "", "public feature ID")
 	f.StringVar(&req.Title, "title", "", "feature title")
 	f.StringVar(&req.Description, "description", "", "feature description")
@@ -44,12 +46,20 @@ func createCommand(out io.Writer, args []string) error {
 	if len(files) != 1 || req.ID == "" || req.Title == "" {
 		return fmt.Errorf("usage: ldl create FILE.ton --id ID --title TITLE [--dry-run]")
 	}
-	req.File, err = filepath.Abs(files[0])
+	if *manifest != "" {
+		h, e := (scopeOptions{manifest: *manifest}).host()
+		if e != nil {
+			return e
+		}
+		req.File, err = h.newPath(files[0])
+	} else {
+		req.File, err = filepath.Abs(files[0])
+	}
 	if err != nil {
 		return err
 	}
 	req.Apply = !*preview
-	report, err := req.write(context.Background(), false)
+	report, err := req.write(context.Background(), req.Expected != "")
 	if err != nil {
 		return err
 	}
@@ -57,16 +67,25 @@ func createCommand(out io.Writer, args []string) error {
 	return err
 }
 
-func (h *mcpHost) create(ctx context.Context, req createRequest) (fields, error) {
-	if !h.creation.AllowsCreation(req.File) {
-		return nil, fmt.Errorf("creation requires a permitted relative path in a writable folder")
+func (h *mcpHost) newPath(name string) (string, error) {
+	if !h.creation.AllowsCreation(name) {
+		return "", fmt.Errorf("creation requires a permitted relative path in a writable folder")
 	}
-	req.File = filepath.Join(h.creation.Folder, filepath.FromSlash(req.File))
+	dest := filepath.Join(h.creation.Folder, filepath.FromSlash(name))
 	for _, f := range h.files {
-		if strings.EqualFold(f.Path, req.File) {
-			return nil, fmt.Errorf("already registered: %s", req.File)
+		if strings.EqualFold(f.Path, dest) {
+			return "", fmt.Errorf("already registered: %s", dest)
 		}
 	}
+	return dest, nil
+}
+
+func (h *mcpHost) create(ctx context.Context, req createRequest) (fields, error) {
+	dest, err := h.newPath(req.File)
+	if err != nil {
+		return nil, err
+	}
+	req.File = dest
 	report, err := req.write(ctx, true)
 	if err == nil && req.Apply {
 		h.files = append(h.files, workspace.File{Path: req.File})

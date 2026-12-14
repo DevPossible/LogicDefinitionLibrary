@@ -53,7 +53,7 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 			return fmt.Errorf("invalid or duplicate scenario ID %q", sid)
 		}
 		status := stringField(scenario, "status")
-		if err := checkProperties(scenario, "id title description tags status ticket approval reason replacement steps examples"); err != nil {
+		if err := checkProperties(scenario, "id title description tags status ticket approval source reason retiredOn replacement steps examples"); err != nil {
 			return fmt.Errorf("%s: %w", sid, err)
 		}
 		if tables, ok := scenario["examples"]; ok {
@@ -70,6 +70,12 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 			if strings.TrimSpace(stringField(scenario, "reason")) == "" {
 				return fmt.Errorf("%s: retirement reason required", sid)
 			}
+			if strings.EqualFold(strings.TrimSpace(stringField(scenario, "reason")), "Not recorded") && strings.TrimSpace(stringField(scenario, "source")) == "" {
+				return fmt.Errorf("%s: cite the historical source when the retirement reason is not recorded", sid)
+			}
+			if scenario["retiredOn"] != nil && !validDate(stringField(scenario, "retiredOn")) {
+				return fmt.Errorf("%s: invalid retirement date", sid)
+			}
 		case "Draft":
 			if scenario["approval"] != nil {
 				return fmt.Errorf("%s: draft cannot carry approval", sid)
@@ -77,7 +83,7 @@ func validateRequirements(raw []byte, keys entityKeys) error {
 		default:
 			return fmt.Errorf("%s: invalid status", sid)
 		}
-		if status != "Retired" && (scenario["replacement"] != nil || scenario["reason"] != nil) {
+		if status != "Retired" && (scenario["replacement"] != nil || scenario["reason"] != nil || scenario["retiredOn"] != nil) {
 			return fmt.Errorf("%s: only retired scenarios have a reason or replacement", sid)
 		}
 		statuses[sid] = status
@@ -202,7 +208,7 @@ func (opt editOptions) reviewScenario(old fields) error {
 			return fmt.Errorf("approve a reviewed Draft in a separate update with approval and --if-sha256")
 		}
 	case "Retired":
-		if err := checkProperties(p, "status reason replacement"); err != nil {
+		if err := checkProperties(p, "status reason retiredOn replacement source"); err != nil {
 			return err
 		}
 	default:

@@ -86,6 +86,19 @@ func TestRequirementsApproval(t *testing.T) {
 	run(t, "retired", "update", file, "scenario", "A", "--status", "Draft")
 }
 
+func TestScenarioArchive(t *testing.T) {
+	file := newFeatureFile(t)
+	run(t, "", "add", file, "scenario", "A", "--title", "Historical", "--source", "archive@abc#A")
+	run(t, "no approved", "gherkin", file, "--strict")
+	run(t, "invalid retirement date", "update", file, "scenario", "A", "--status", "Retired", "--reason", "Not recorded", "--retired-on", "2024-02-30")
+	run(t, "", "update", file, "scenario", "A", "--status", "Retired", "--reason", "Not recorded", "--retired-on", "2024-02-29")
+	if got := run(t, "", "markdown", file); !strings.Contains(got, "archive@abc#A") || !strings.Contains(got, "2024-02-29") {
+		t.Fatal(got)
+	}
+	run(t, "", "add", file, "scenario", "B", "--title", "No evidence")
+	run(t, "source", "update", file, "scenario", "B", "--status", "Retired", "--reason", "Not recorded")
+}
+
 func TestRequirementsStrict(t *testing.T) {
 	file := filepath.Join("..", "..", "docs", "examples", "bootstrap.requirements.ton")
 	args := []string{"gherkin", file, "--strict", "--scenario", "F-006-01"}

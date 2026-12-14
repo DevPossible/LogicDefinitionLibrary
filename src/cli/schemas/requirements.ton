@@ -24,6 +24,8 @@
   /scenarios/*/examples/*/columns = array:string(minCount(1), unique),
   /scenarios/*/examples/*/rows = array(minCount(1)),
   /scenarios/*/ticket = string(nonEmpty),
+  /scenarios/*/source = string(nonEmpty),
+  /scenarios/*/retiredOn = string(nonEmpty),
   /scenarios/*/approval = string(nonEmpty),
   /scenarios/*/reason = string(nonEmpty),
   /scenarios/*/replacement = string(nonEmpty),

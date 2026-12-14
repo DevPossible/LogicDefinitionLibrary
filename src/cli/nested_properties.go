@@ -19,7 +19,7 @@ type recordSpec struct {
 var records = map[string]recordSpec{
 	"relationship": {collection: "relationships", text: "from relation to"},
 	"feature":      {text: "title description path", lists: "tags background"},
-	"scenario":     {collection: "scenarios", text: "title description status ticket approval reason replacement", lists: "tags steps"},
+	"scenario":     {collection: "scenarios", text: "title description status ticket approval source reason retiredOn replacement", lists: "tags steps"},
 	"operation":    {text: "operation", lists: "calls"},
 	"domain":       {text: "description"},
 	"module":       {collection: "definitions", text: "description", lists: "requires"},

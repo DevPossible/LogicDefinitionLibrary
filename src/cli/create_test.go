@@ -33,6 +33,8 @@ func TestMCPCreate(t *testing.T) {
 	manifest := filepath.Join(dir, "project.workspace.ton")
 	write(t, manifest, []byte(`{specVersion="1.0",format="ldl-workspace-draft/1",folder=".",include=["*.requirements.ton"],readOnly=["fixed*"],exclude=["private*"]}`))
 	scope := scopeOptions{manifest: manifest}
+	run(t, "permitted", "create", "fixed.requirements.ton", "--workspace", manifest, "--title", "Review", "--id", "F-1")
+	run(t, "", "create", "first.requirements.ton", "--workspace", manifest, "--title", "Review", "--id", "F-1", "--dry-run")
 	h, err := scope.host()
 	if err != nil {
 		t.Fatal(err)

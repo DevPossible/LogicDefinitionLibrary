@@ -24,7 +24,8 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl read FILE
   ldl markdown (FILE ... | --workspace FILE) [--out NEW.md]
   ldl links (--folder DIR [--recursive] | --workspace FILE | --file FILE ...)
-  ldl create FILE.ton --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH] [--dry-run]
+  ldl create FILE.ton --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH]
+             [--workspace FILE] [--dry-run] [--if-sha256 HASH]
   ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
   ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
@@ -35,6 +36,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl list FILE [--kind KIND] [--offset N] [--limit N]
   ldl search FILE TEXT [--kind KIND]
   ldl get|references|impact FILE KIND ID
+  ldl references|impact --workspace FILE QUALIFIED-ID  (impact also accepts --incoming)
   Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
   ldl add|update|remove FILE KIND ID [--owner ID_OR_KEY] [property flags] [--dry-run] [--if-sha256 HASH]
   ldl rename FILE KIND ID NEW_ID [--owner ID_OR_KEY] [--dry-run] [--if-sha256 HASH]
@@ -203,7 +205,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	case "read":
 		return readDocument(stdout, params)
 	case "markdown":
-		return markdownCommand(stdout,params)
+		return markdownCommand(stdout, params)
 	case "gherkin":
 		return gherkinCommand(stdout, params)
 	case "recover":
