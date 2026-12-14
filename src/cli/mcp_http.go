@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -78,6 +79,8 @@ func serveHTTP(out io.Writer, details serverDetails, version string) error {
 }
 
 func mcpHandler(host, token string, server *mcpHost, version string, stop func()) http.HandlerFunc {
+	var mu sync.Mutex
+	sessions := map[string]*mcpHost{}
 	return func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		if r.Host != host || (origin != "" && origin != "http://"+host) {
@@ -89,8 +92,21 @@ func mcpHandler(host, token string, server *mcpHost, version string, stop func()
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
+		sessionID := r.Header.Get("Mcp-Session-Id")
+		if r.Method == http.MethodDelete && r.URL.Path == "/mcp" {
+			mu.Lock()
+			existing := sessions[sessionID]
+			delete(sessions, sessionID)
+			mu.Unlock()
+			if existing == nil {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		if r.Method != http.MethodPost {
-			w.Header().Set("Allow", "POST")
+			w.Header().Set("Allow", "POST, DELETE")
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
@@ -117,12 +133,49 @@ func mcpHandler(host, token string, server *mcpHost, version string, stop func()
 			http.Error(w, "invalid or oversized request", http.StatusBadRequest)
 			return
 		}
-		// Stateless transport. No session ID or handshake state is shared between clients.
+		// Each initialized client owns its buffers. Stateless requests can
+		// query or explicitly reissue, but cannot create a shared edit buffer.
+		var request rpcRequest
+		_ = json.Unmarshal(body, &request)
+		client := server
+		if sessionID != "" {
+			mu.Lock()
+			client = sessions[sessionID]
+			mu.Unlock()
+			if client == nil {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			if request.Method == "initialize" {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+		} else if request.Method == "tools/call" {
+			var tool struct{ Name string }
+			_ = json.Unmarshal(request.Params, &tool)
+			switch tool.Name {
+			case "ldl_add", "ldl_update", "ldl_remove", "ldl_rename", "ldl_apply", "ldl_undo", "ldl_redo", "ldl_save", "ldl_discard", "ldl_diff":
+				http.Error(w, "initialize and send Mcp-Session-Id for editing", http.StatusBadRequest)
+				return
+			}
+		}
 		session := mcpSession{ready: true}
-		response := session.respond(body, server, version)
+		response := session.respond(body, client, version)
 		if response == nil {
 			w.WriteHeader(http.StatusAccepted)
 			return
+		}
+		if request.Method == "initialize" && response.Error == nil {
+			mu.Lock()
+			if len(sessions) >= 128 {
+				mu.Unlock()
+				http.Error(w, "too many active sessions", http.StatusServiceUnavailable)
+				return
+			}
+			id := rand.Text()
+			sessions[id] = &mcpHost{files: server.files}
+			mu.Unlock()
+			w.Header().Set("Mcp-Session-Id", id)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		if response.Error != nil && (response.Error.Code == -32700 || response.Error.Code == -32600) {

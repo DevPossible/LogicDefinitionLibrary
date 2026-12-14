@@ -106,6 +106,49 @@ those in comments inside the data section. It leaves appended schemas,
 other files and consumer pins alone. Refresh pins after reviewing the diff.
 Use version control to recover an earlier revision.
 
+## Rename and batch edits
+
+Run `ldl rename FILE requirement RQ1 WholeNumber --dry-run` to inspect
+an ID change. The entry keeps its key. The editor rewrites local typed
+links and reports remaining lines containing the old ID for review.
+Review references in other files separately.
+
+For an ordered transaction, save the following as `changes.ton`. Use
+a fresh copy of the [discount example](examples/discount.ldl.ton).
+
+```ton
+{
+  specVersion = "1.0",
+  format = "ldl-changes-draft/1",
+  operations = [
+    { action = "add", kind = "requirement", id = "D3", before = "RQ1",
+      properties = { text = "Zero stays zero. See #RQ1." } },
+    { action = "add", kind = "case", id = "zero",
+      properties = { sourceKey = "RQ3", args = [0, 50], result = 0 } },
+    { action = "rename", kind = "case", id = "zero", newId = "zeroCents" }
+  ]
+}
+```
+
+```powershell
+$preview = ldl apply discount.ldl.ton --from changes.ton --dry-run | ConvertFrom-Json
+$preview.diff
+ldl apply discount.ldl.ton --from changes.ton --if-sha256 $preview.sha256
+```
+
+Pass `--from -` to read the changes from stdin. The file can also include
+`ifSha256`. The final candidate must validate before any write. A failed
+operation rejects the entire batch. The diff shows byte offsets and up to
+4096 bytes on each side of the change. Inspect `operations` for individual
+edits when excerpts are truncated. Add `--json` for structured failure
+details on stdout and a nonzero exit code on failure. Use `--human` for a
+short summary of the count, path and hashes.
+
+Properties use `text`, `members`, `memberKeys`, `sourceKey`, `args`,
+`result`, `error`, `appliesTo`, `decisionKeys`, `alternatives` or the
+corresponding property name in the TON draft. An omitted field retains its
+value. A null result is a literal null. A null optional policy list clears it.
+
 ## Workspace queries
 
 Query the original documents directly. No key assignment is needed to
@@ -174,7 +217,9 @@ Invoke-RestMethod -Method Post -Uri $server.stopUrl -Headers $headers
 The server accepts authenticated requests on a random IPv4 loopback port.
 Keep the token private. Normal shutdown removes it from the user cache.
 The [HTTP transport](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)
-uses stateless JSON responses. For an agent host that owns the process,
+returns a private `Mcp-Session-Id` on initialization. Send it on subsequent
+requests. Send HTTP DELETE to the MCP URL with that header and the bearer
+token to close one session and discard its unsaved changes. For an agent host that owns the process,
 use `ldl mcp --file FILE --stdio`. It prints startup details on stderr,
 reserves stdout for the protocol and exits on EOF.
 
@@ -198,3 +243,19 @@ accept the corresponding query fields. Supply `id` for lookups or `text`
 for searches. Optional fields are `kind`, `file`, `offset` and `limit`.
 Changed files are reindexed on the next query. Read-only files support
 previews. Launching with `--read-only` applies that restriction to all files.
+
+## Design sessions
+
+Stage edits with `ldl_add`, `ldl_update`, `ldl_remove` and `ldl_rename`.
+Supply the fields of a [batch operation](#rename-and-batch-edits) without
+`action`. Use `ldl_apply` with an `operations` array to group edits into one
+undo step. Queries see the staged changes. `ldl_validate` checks the current
+document and `ldl_diff` compares it with the last save point.
+
+Use `ldl_undo` or `ldl_redo` to navigate history in one file. A new edit
+after undo clears its redo history. Pass the current buffer digest as
+`ifSha256` to guard against stale requests. Use `ldl_save` to write the
+selected file. An external change stops a conflicting save and leaves the
+buffer available for review. `ldl_discard` reloads the file and clears history.
+Close a stdio connection to abandon all unsaved changes. Key reissue with
+`apply` writes immediately and requires a clean buffer.

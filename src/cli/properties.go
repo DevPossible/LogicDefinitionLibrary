@@ -8,6 +8,15 @@ import (
 	"strings"
 )
 
+// Properties shared by the CLI and the typed change interface.
+func listProperty(option string) bool {
+	switch option {
+	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative":
+		return true
+	}
+	return false
+}
+
 // Each property has a named flag. Repeat a flag for a list, preserving order.
 func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 	p := opt.properties

@@ -197,6 +197,8 @@ type editOptions struct {
 	preview                                   bool
 	properties                                map[string]any
 	companion                                 *editOptions
+	newID                                     string
+	batch                                     []editOptions
 }
 
 func editCommand(out io.Writer, action string, args []string) error {
@@ -230,7 +232,12 @@ func editCommand(out io.Writer, action string, args []string) error {
 				opt.companion.propertyFlags(f)
 			}
 		}
-		if action != "remove" {
+		if action == "rename" {
+			if len(args) == 0 {
+				return fmt.Errorf("rename requires a new ID")
+			}
+			opt.newID, args = args[0], args[1:]
+		} else if action != "remove" {
 			opt.propertyFlags(f)
 		}
 	}
@@ -266,19 +273,73 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 	if err != nil {
 		return err
 	}
-	hash := digest(data)
-	if opt.expected != "" && opt.expected != hash {
-		return fmt.Errorf("stale source SHA-256")
-	}
-	if opt.action == "reissue-keys" && !opt.preview && opt.expected == "" {
-		return fmt.Errorf("preview first and supply --if-sha256")
-	}
-	d, err := openDraft(data)
+	next, report, err := stageDraft(data, opt)
 	if err != nil {
 		return err
 	}
+	if !opt.preview && !bytes.Equal(data, next) {
+		if err := commitDraft(path, data, next, info); err != nil {
+			return err
+		}
+	}
+	_, err = out.Write(encode(report))
+	return err
+}
+
+func stageDraft(data []byte, opt editOptions) ([]byte, fields, error) {
+	hash := digest(data)
+	if opt.expected != "" && opt.expected != hash {
+		return nil, nil, fmt.Errorf("stale source SHA-256")
+	}
+	if opt.action == "reissue-keys" && !opt.preview && opt.expected == "" {
+		return nil, nil, fmt.Errorf("preview first and supply --if-sha256")
+	}
+	d, err := openDraft(data)
+	if err != nil {
+		return nil, nil, err
+	}
 	report := map[string]any{"action": opt.action, "sha256": hash, "preview": opt.preview}
 	report["originalSpecVersion"] = d.data["specVersion"]
+	if opt.action == "apply" {
+		var edits []fields
+		for i, step := range opt.batch {
+			detail := fields{"action": step.action}
+			if err := d.applyChange(step, detail); err != nil {
+				return nil, nil, fmt.Errorf("operation %d (%s %s %s): %w", i+1, step.action, step.kind, step.id, err)
+			}
+			edits = append(edits, detail)
+		}
+		report["operations"] = edits
+	} else if err := d.applyChange(opt, report); err != nil {
+		return nil, nil, err
+	}
+	if err := d.validate(); err != nil {
+		return nil, nil, err
+	}
+	next := []byte(d.text)
+	if !bytes.Equal(data, next) {
+		// A localized replacement must not silently discard an author's notes.
+		original, err := ton.Parse(d.commentSource, ton.ParseOptions{Strict: true, MaxDepth: 64})
+		if err != nil {
+			return nil, nil, err
+		}
+		candidate, err := ton.Parse(d.text, ton.ParseOptions{Strict: true, MaxDepth: 64})
+		if err != nil {
+			return nil, nil, err
+		}
+		if !slices.Equal(original.Comments, candidate.Comments) {
+			return nil, nil, fmt.Errorf("edit would discard a comment inside the changed value")
+		}
+	}
+	report["newSha256"] = digest(next)
+	report["specVersion"] = d.data["specVersion"]
+	if opt.preview || opt.action == "apply" || opt.action == "rename" {
+		report["diff"] = sourceDiff(data, next)
+	}
+	return next, report, nil
+}
+
+func (d *draft) applyChange(opt editOptions, report fields) error {
 	if opt.action == "reissue-keys" {
 		mapping, err := d.reissue()
 		if err != nil {
@@ -295,6 +356,9 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 				return err
 			}
 		}
+		if opt.action == "rename" {
+			return d.rename(opt, report)
+		}
 		if err := d.edit(opt, report); err != nil {
 			return err
 		}
@@ -310,33 +374,8 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 			report["case"] = change
 		}
 	}
-	if err := d.validate(); err != nil {
-		return err
-	}
-	next := []byte(d.text)
-	if !bytes.Equal(data, next) {
-		// A localized replacement must not silently discard an author's notes.
-		original, err := ton.Parse(d.commentSource, ton.ParseOptions{Strict: true, MaxDepth: 64})
-		if err != nil {
-			return err
-		}
-		candidate, err := ton.Parse(d.text, ton.ParseOptions{Strict: true, MaxDepth: 64})
-		if err != nil {
-			return err
-		}
-		if !slices.Equal(original.Comments, candidate.Comments) {
-			return fmt.Errorf("edit would discard a comment inside the changed value")
-		}
-	}
-	report["newSha256"] = digest(next)
-	report["specVersion"] = d.data["specVersion"]
-	if !opt.preview && !bytes.Equal(data, next) {
-		if err := commitDraft(path, data, next, info); err != nil {
-			return err
-		}
-	}
-	_, err = out.Write(encode(report))
-	return err
+
+	return nil
 }
 
 // Serialize cooperating writers, then recheck external changes before replacement.
@@ -488,6 +527,11 @@ func (d *draft) edit(opt editOptions, report map[string]any) error {
 			rows = slices.Delete(rows, i, i+1)
 		}
 		d.data[collection] = rows
+		d.cases = make([]example, len(rows))
+		for j, row := range rows {
+			item, _ := row.(map[string]any)
+			d.cases[j].ID = stringField(item, "id")
+		}
 	} else if value == nil {
 		delete(objects, id)
 	} else {

@@ -27,6 +27,8 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl get|references|impact FILE KIND ID
   Replace FILE with --file FILE ... | --folder DIR [--recursive] | --workspace FILE
   ldl add|update|remove FILE KIND ID [property flags] [--dry-run] [--if-sha256 HASH]
+  ldl rename FILE KIND ID NEW_ID [--dry-run] [--if-sha256 HASH]
+  ldl apply FILE --from CHANGES.ton|- [--dry-run] [--if-sha256 HASH] [--json | --human]
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
   ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
@@ -178,7 +180,9 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return queryCommand(stdout, cmd, params)
 	case "mcp":
 		return serveMCP(stdin, stdout, params, version)
-	case "add", "remove", "reissue-keys":
+	case "apply":
+		return batchCommand(stdin, stdout, params)
+	case "add", "remove", "rename", "reissue-keys":
 		return editCommand(stdout, cmd, params)
 	case "update":
 		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {

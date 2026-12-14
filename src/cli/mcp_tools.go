@@ -16,6 +16,7 @@ type mcpHost struct {
 	files   []workspace.File
 	idx     workspace.Index
 	indexed map[string]string
+	buffers map[string]*draftBuffer
 }
 
 func (h *mcpHost) refresh() error {
@@ -31,6 +32,14 @@ func (h *mcpHost) refresh() error {
 			return err
 		}
 		rev := digest(data)
+		if buf := h.buffers[file.Path]; buf != nil {
+			if !bytes.Equal(buf.saved, data) && !buf.dirty() {
+				delete(h.buffers, file.Path)
+			} else {
+				data = buf.current
+				rev = digest(data)
+			}
+		}
 		if h.indexed[file.Path] == rev {
 			continue
 		}
@@ -73,7 +82,7 @@ func (h *mcpHost) tools() []fields {
 	list = append(list, tool("reissue_keys", "Preview new keys and local references. Apply immediately only with the reviewed SHA-256.", fields{
 		"file": file, "apply": fields{"type": "boolean"}, "ifSha256": fields{"type": "string", "pattern": "^[0-9a-f]{64}$"},
 	}))
-	return list
+	return append(list, editingTools(file)...)
 }
 
 func toolResult(message string, err error) (any, *rpcError) {
@@ -135,12 +144,25 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 		if args.Apply && file.ReadOnly {
 			return toolResult("", fmt.Errorf("read-only workspace file"))
 		}
+		if b := h.buffers[file.Path]; b != nil && b.dirty() {
+			return toolResult("", fmt.Errorf("save or discard staged edits before reissuing keys"))
+		}
 		if err := file.Check(); err != nil {
 			return toolResult("", err)
 		}
 		var b bytes.Buffer
 		err = runEdit(&b, file.Path, editOptions{action: "reissue-keys", preview: !args.Apply, expected: args.Expected})
+		if err == nil && args.Apply {
+			delete(h.buffers, file.Path)
+		}
 		return toolResult(b.String(), err)
+	case "ldl_apply", "ldl_add", "ldl_update", "ldl_remove", "ldl_rename", "ldl_validate", "ldl_diff", "ldl_undo", "ldl_redo", "ldl_save", "ldl_discard":
+		var args editArguments
+		if err := dec.Decode(&args); err != nil {
+			return nil, invalid
+		}
+		report, err := h.edit(strings.TrimPrefix(call.Name, "ldl_"), args)
+		return toolResult(string(encode(report)), err)
 	default:
 		return nil, &rpcError{-32602, "unknown LDL tool"}
 	}

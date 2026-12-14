@@ -174,14 +174,14 @@ ldl apply discount.ldl.ton --from changes.ton
 - [x] Implement list, get, search, references and impact. Return bounded
   results, entity locations, revision and dependency paths. Test missing IDs,
   ambiguous matches and pagination without returning the entire document.
-- [ ] Define one versioned change format with ordered operations, expected
+- [x] Define one versioned change format with ordered operations, expected
   revision and typed input. Support file and stdin input, human output and
   structured JSON diagnostics with operation, path, ID and error code. Test
   invalid payloads, unknown fields, explicit null versus omission and exit codes.
-- [ ] Add, update, remove and rename by ID. Reject duplicates, missing targets
+- [x] Add, update, remove and rename by ID. Reject duplicates, missing targets
   and removal of referenced entities. Rewrite only typed references during a
   rename. Report prose mentions for review. Test that unrelated text survives.
-- [ ] Stage operations in memory, validate the complete candidate and emit a
+- [x] Stage operations in memory, validate the complete candidate and emit a
   diff. Allow intermediate gaps within a batch. Test a rule plus case succeeding
   together, an uncovered rule failing alone and a failed final operation leaving
   the entire original unchanged. Dry runs must write nothing.
@@ -274,7 +274,7 @@ ldl mcp --workspace enterprise.workspace.ton
   `ldl_impact` tools. Enforce the host-selected scope on every call. Return
   bounded pages and relevant excerpts. Test a read-only session and a client
   attempting to expand its roots through a document or tool argument.
-- [ ] Route `ldl_add`, `ldl_update`, `ldl_remove`, `ldl_rename` and `ldl_apply`
+- [x] Route `ldl_add`, `ldl_update`, `ldl_remove`, `ldl_rename` and `ldl_apply`
   through the same workspace operations as the CLI. Expose `ldl_validate`,
   `ldl_diff`, `ldl_undo`, `ldl_redo`, `ldl_save` and `ldl_discard`. Group a
   batch into one undo step. Mark save points, clear redo after a divergent

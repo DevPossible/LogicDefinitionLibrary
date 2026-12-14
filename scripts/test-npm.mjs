@@ -59,6 +59,24 @@ try {
   // Test fixtures stay in the repository, outside the tarball and the executable.
   const manifest = ['--manifest', resolve('docs/examples/discount.consumer.ton')];
   assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl.ton')])).cases.length, 10);
+  const scratch = join(cwd, 'session draft.ton');
+  const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
+  writeFileSync(scratch, source);
+  const requests = [
+    { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'npm-test', version } } },
+    { method: 'notifications/initialized' },
+    { id: 2, method: 'tools/list' },
+    { id: 3, method: 'tools/call', params: { name: 'ldl_rename', arguments: { kind: 'case', id: 'tie', newId: 'newTie' } } },
+    { id: 4, method: 'tools/call', params: { name: 'ldl_get', arguments: { kind: 'case', id: 'newTie' } } }
+  ];
+  const input = requests.map(req => JSON.stringify({ jsonrpc: '2.0', ...req })).join('\n') + '\n';
+  const replies = ldl(['mcp', '--stdio', '--file', scratch], 0, input).trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(replies.map(reply => reply.id), [1, 2, 3, 4]);
+  assert.equal(replies[0].result.protocolVersion, '2025-06-18');
+  assert.ok(replies[1].result.tools.some(tool => tool.name === 'ldl_save'));
+  assert.equal(JSON.parse(replies[2].result.content[0].text).dirty, true);
+  assert.equal(JSON.parse(replies[3].result.content[0].text).items[0].id, 'newTie');
+  assert.deepEqual(readFileSync(scratch), source, 'EOF must discard unsaved edits');
   assert.match(ldl(['validate', ...manifest]), /2 operations, 15 cases/);
   assert.equal(JSON.parse(ldl(['plan', ...manifest])).nodes.length, 2);
   assert.match(ldl(['explain', 'example/round', ...manifest]), /discount -> example\/round@1\.0\.0#nearest/);
