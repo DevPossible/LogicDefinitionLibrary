@@ -3,11 +3,12 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/DevPossible/LogicDefinitionLibrary/src/workspace"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/DevPossible/LogicDefinitionLibrary/src/workspace"
 )
 
 func TestTypedRelationships(t *testing.T) {

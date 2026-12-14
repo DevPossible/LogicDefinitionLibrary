@@ -2,12 +2,14 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
-	"github.com/DevPossible/LogicDefinitionLibrary/src/workspace"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/DevPossible/LogicDefinitionLibrary/src/workspace"
 )
 
 func TestCreateRequirements(t *testing.T) {
@@ -26,6 +28,42 @@ func TestCreateRequirements(t *testing.T) {
 	}
 	run(t, "invalid", "create", filepath.Join(dir, "bad.ton"), "--title", "X", "--id", "bad id")
 	run(t, "usage", "create")
+}
+
+func TestCreateCompetingWriters(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "one.ton")
+	start := make(chan struct{})
+	type result struct {
+		report fields
+		err    error
+	}
+	results := make(chan result, 2)
+	for _, id := range []string{"A", "B"} {
+		req := createRequest{File: file, ID: id, Title: id}
+		preview, err := req.write(context.Background(), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Apply, req.Expected = true, preview["sha256"].(string)
+		go func() {
+			<-start
+			report, err := req.write(context.Background(), true)
+			results <- result{report, err}
+		}()
+	}
+	close(start)
+	first, second := <-results, <-results
+	if (first.err == nil) == (second.err == nil) {
+		t.Fatalf("expected a single winner, got %v and %v", first.err, second.err)
+	}
+	if first.err != nil {
+		first = second
+	}
+	files, err := os.ReadDir(dir)
+	if err != nil || len(files) != 1 || string(read(t, file)) != first.report["document"] {
+		t.Fatalf("unexpected files or content after competing creates: %v, %v", files, err)
+	}
 }
 
 func TestMCPCreate(t *testing.T) {

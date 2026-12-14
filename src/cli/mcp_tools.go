@@ -70,7 +70,7 @@ func tool(name, description string, props fields, required ...string) fields {
 func (h *mcpHost) tools() []fields {
 	str := fields{"type": "string"}
 	file := fields{"type": "string", "description": "Absolute path or unique basename from ldl_files. Required for multi-file changes."}
-	list := []fields{tool("files", "List paths and permissions in this host's fixed scope.", fields{})}
+	list := []fields{tool("files", "List paths and permissions in this session, including newly created files.", fields{})}
 	if h.creation.Folder != "" {
 		list = append(list, createTool())
 	}
