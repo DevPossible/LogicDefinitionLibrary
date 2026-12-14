@@ -48,7 +48,9 @@ and D2 as a comment. Both rules keep their linked cases.
 For a feature or agent workflow, try the [requirements profile preview](docs/requirements.md)
 from this checkout. Draft scenarios through the CLI or MCP, review them
 individually and export approved scenarios with their public tags and Background.
-See the [implementation checklist](docs/requirements-plan.md) for remaining work.
+Try the [traceability walkthrough](docs/traceability.md) to create a feature,
+link decisions to evidence and generate a Markdown review. The
+[implementation checklist](docs/requirements-plan.md) records local verification.
 
 ## Import files from a local library
 

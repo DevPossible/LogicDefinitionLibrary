@@ -128,6 +128,9 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
 | `gherkin FILE --strict [--scenario ID] [--executor-tag TAG] [--out NEW.feature]` | Source preview for [reviewed features](requirements.md). Repeat IDs or allowed executor tags. File output includes a separate JSON report on stdout. |
 | `gherkin --strict --workspace FILE --out DIR [--check]` | Generate [a workspace](requirements.md#generate-and-check-a-workspace) or verify it offline. |
+| `create FILE.ton --id ID --title TITLE [--workspace FILE] [--dry-run]` | [Start a feature](traceability.md#create-the-first-file) in the checkout preview. Optionally confirm its content with `--if-sha256 HASH`. |
+| `links --workspace FILE` | Check [typed relationships](traceability.md#record-and-check-relationships) across a scope. Also accepts `--folder` or repeated `--file`. |
+| `markdown FILE ... [--out NEW.md]` | Render [requirements and governance](traceability.md#amend-a-decision-and-render-the-history) together. Use `--workspace FILE` instead of positional files to render a manifest. |
 | `licenses` | Display the TON, Go terminal and system package notices. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |

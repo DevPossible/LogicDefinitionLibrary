@@ -33,14 +33,16 @@ Repeat `--scenario ID` for each public ID on a ticket. Omitting this option
 selects every approved scenario in source order. The CLI validates the whole
 document before selection. Missing, repeated or unapproved requests, empty
 exports and invalid records fail before file creation. The relative `path`
-is metadata for future workspace generation. Only `--out` chooses a file
-today. The [simple rule exporter](cli.md#export-requirement-scenarios)
+controls [workspace output](#generate-and-check-a-workspace). For one file
+use `--out`. The [simple rule exporter](cli.md#export-requirement-scenarios)
 still accepts prose and the existing translator still uses concrete cases.
 
 ## Start small
 
-A new file can contain just this object. Creating a new file through the
-editor is [planned separately](requirements-plan.md#p1-follow-through).
+Run `go run . create bootstrap.requirements.ton --id F-006 --title 'Bootstrap a project' --dry-run`.
+Review the preview, then omit `--dry-run` to create a keyed file. See
+[first-file creation](traceability.md#create-the-first-file) for workspace
+filters, preview hashes and MCP. An unkeyed file can start this small.
 
 ```ton
 {
@@ -62,6 +64,9 @@ editor is [planned separately](requirements-plan.md#p1-follow-through).
 - `cases` holds optional concrete examples. Use a `source` key such as
   `#RQ1` or `#SC1`, optional `args` and exactly one `result` or `error`.
   Another case cannot serve as the source.
+- `evidence` and `relationships` are optional arrays. See the [typed link
+  examples](traceability.md#record-and-check-relationships) for checking
+  cross-file references and tracing impact.
 
 IDs start with an ASCII letter or underscore and continue with letters,
 digits, underscores or hyphens. Public feature and scenario IDs are unique
@@ -113,7 +118,8 @@ go run . get $file scenario SC4
 ```
 
 On first key allocation the header becomes `1.1`. Local keys use FE for
-the feature, RQ for requirements, SC for scenarios and TC for cases.
+the feature, RQ for requirements, SC for scenarios, TC for cases, ED for
+evidence and RL for relationships.
 [Key reissue](editing.md#keys) rewrites local references and retains public
 IDs. Scenario and feature IDs cannot be renamed or removed by the editor.
 
@@ -135,6 +141,10 @@ go run . update $file scenario SC4 --title 'Choose an existing folder'
 - Use `--status Retired --reason '…'` and optionally `--replacement F-006-01`
   to name an existing active scenario. Retired records retain their public
   IDs. The editor freezes them. Git records prior wording and approvals.
+- For archival records, cite a revision and record with `--source`. Leave
+  unverified approvals in Draft. If the historical retirement reason is
+  missing, use `--reason 'Not recorded'` with the required source citation.
+  Supply `--retired-on YYYY-MM-DD` only when the date is known.
 - These are editor checks. Direct file edits can bypass transition checks.
   A reference alone does not authenticate a reviewer. An external review
   or trusted revision comparison belongs in the consumer workflow.

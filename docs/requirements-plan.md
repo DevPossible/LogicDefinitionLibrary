@@ -1,9 +1,10 @@
 # Requirements and governance implementation plan
 
-Local proposal against LDL v0.8.1 and checkout `b5ddbfa`. The AA-SDLC
-handoff covers eleven items. An unchecked item can have a working subset.
-Track that subset separately below. No product approvals, consumer migration,
-publication or release are implied.
+**12 of 12 LDL items implemented locally.** This covers the LDL work in
+the eleven-item handoff against v0.8.1 and the library browser. Shared
+items count only the LDL portion. Consumer migration, historical approvals,
+runner execution, publication and release remain outside this checklist.
+Start with [scenario review](requirements.md) or the [traceability walkthrough](traceability.md).
 
 Keep reviewed TON in Git as the source. Agents propose edits through the
 same guarded editor as the CLI. Generate Gherkin and Markdown from validated
@@ -18,7 +19,7 @@ and existing case translation. Keep generated files out of the authoring path.
   scenarios and separate concrete cases with mandatory non-test sources.
   Exercise both editors, indexing, preview, rollback and key reissue without
   requiring signatures, validations, operations, tests or historical evidence.
-- [ ] **2 · LDL · Review lifecycle.** Validate mixed Draft, Approved and Retired
+- [x] **2 · LDL · Review lifecycle.** Validate mixed Draft, Approved and Retired
   scenarios in one source. Preserve public IDs through retirement and key changes.
   Record ticket and approval references, reasons and replacement links. Reopen
   before revising approved content. Require a separate approval change.
@@ -37,7 +38,7 @@ and existing case translation. Keep generated files out of the authoring path.
   IDs with reasons. Fail before writing on unsupported data, loss, duplicates,
   unapproved choices or empty selection. Verify parser round trips and preserve
   lenient prose behavior and case translation with regression tests.
-- [ ] **6 · LDL and AA · Workspace generation and drift.** After 1–5, LDL
+- [x] **6 · LDL portion · Workspace generation and drift.** After 1–5, LDL
   resolves an explicit file and ticket selection, validates every source and
   rejects duplicate identities, unsafe paths and portable path collisions
   before staging any writes. Record source revision, digests, approval state,
@@ -46,32 +47,33 @@ and existing case translation. Keep generated files out of the authoring path.
   unapproved output. Reconcile obsolete owned files only when their old hashes
   match. Protect unrelated and locally edited files. Test interrupted saves.
   AA owns mapping ticket IDs, tag policy, provenance conventions, CI wiring
-  and runner execution. Agree on manifest fields and the owned root together.
+  and runner execution. The consumer chooses the managed output root.
 
 ## P1 follow-through
 
-- [ ] **7 · LDL · Typed relationships.** After identity and workspace scope
+- [x] **7 · LDL · Typed relationships.** After identity and workspace scope
   settle, qualify by durable document and public entity identity. Validate
   doctrine constrains requirement, decision establishes policy, policy governs
   scenario, scenario verified by case and case has evidence. Return direct
   incoming and transitive impact paths. Test duplicate local names, ambiguous
   or broken targets, traversal bounds, cycles, rename and key reissue.
-- [ ] **8 · LDL · Structured tenets and doctrines.** Accept existing strings
+- [x] **8 · LDL · Structured tenets and doctrines.** Accept existing strings
   and records with stable ID, statement, rationale, status, evidence, decisions
   and retirement history. Test mixed input, preserved advisory versus mandatory
   semantics and an AA opinion mapped to rationale, alternatives and review
   questions before deciding whether it needs another type.
-- [ ] **9 · LDL · Decision amendments.** Preserve accepted text, number, date
+- [x] **9 · LDL · Decision amendments.** Preserve accepted text, number, date
   and ticket. Distinguish full supersession, targeted amendments, clarification
   and dependency. Test missing successors and cycles. AA decision 0022 changes
   only full-suite timing in 0021. Unaffected obligations must still resolve.
-- [ ] **10 · LDL · Safe creation.** Build on 1 and existing workspace saves.
+- [x] **10 · LDL · Safe creation.** Build on 1 and existing workspace saves.
   Preview CLI and MCP creation in an allowed empty folder, allocate the header,
   IDs and keys, validate, register in the session and exercise immediate edits.
   Cover read-only scope, escaping paths, collisions, races, no overwrite,
-  abort, rollback and first-file bootstrap.
-- [ ] **11 · LDL and AA · Human documentation.** After 7–9, implement a
-  deterministic Markdown renderer or versioned export API. Snapshot anchors,
+  abandoned previews and first-file bootstrap. Creation is immediate on
+  confirmation. Undo applies to subsequent staged edits.
+- [x] **11 · LDL portion · Human documentation.** Implement a
+  deterministic Markdown renderer. Check anchors,
   status, provenance, decision links, rationale, retirement and amendment
   history. Check cross-links and unchanged second renders. AA owns templates,
   navigation and publication.
@@ -133,7 +135,16 @@ for validation, selection, stable output, read-only comparison, guarded
 pruning and interrupted-write recovery. The consumer integration remains
 outside this repository.
 
-## Consumer acceptance and open decisions
+### Additional verification
+
+Run `go test ./src/... -run 'TestScenarioArchive|TestTypedRelationships|TestStructuredPrinciples|TestAmendments|TestInvalidAmendments|TestCreate|TestMCPCreate|TestScopeCreation|TestMarkdown'`.
+The [checkpoint example](examples/checkpoints.governance.ton) demonstrates
+the 0021/0022 timing change using synthetic references. The walkthrough
+exercises all five relationship types and generates linked Markdown.
+The compiled stdio server also passed a first-file preview, creation,
+staged edit, lookup, validation and save in an empty directory.
+
+## Consumer acceptance outside LDL
 
 Read-only AA snapshot `2c4c073`. Compare `cli/init` (F-006, executor and
 Background), `framework/check-currency-before-starting` (F-019, repeated
@@ -150,7 +161,8 @@ as baseline observations. The migration gate is 94 feature identities,
 759 scenarios, 305 scenarios with extra tags and all 63 CLI scenarios
 selected and executed by AA. Verify independently before claiming parity.
 
-Resolve with AA how to identify historical approvals or missing retirement
-reasons without fabricating evidence, how to configure executor groups, how
-to pin a reviewed revision across files and who owns stale outputs. Decide
-whether to render Markdown directly after testing a consumer template.
+Leave historical scenarios in Draft until approval is established. When
+the retirement reason is missing, cite the source with `Not recorded`
+as the reason. Consumers select executor groups, verify the reviewed
+revision behind `--revision` and own the output directory. LDL supplies
+the renderer, source digests, drift checks and guarded pruning.

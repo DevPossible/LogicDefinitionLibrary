@@ -166,14 +166,25 @@ must be unique across collections even if case differs. References match exactly
 | --- | --- |
 | `tenets` | Principles, each keyed by ID |
 | `doctrines` | Product commitments, each keyed by ID |
-| `decisions` | Title, status, context, alternatives, decision, consequences and optional `supersedes` |
+| `decisions` | Title, status, context, alternatives, decision, consequences and optional history fields |
 | `policies` | A mandatory `requirement`, `appliesTo` labels and optional `requires` resource names and `decisions` IDs |
 | `guidance` | A `recommendation` and its `appliesTo` labels |
 | `guidanceSets` | Lists of policy, guidance or nested set IDs |
 
+The [checkout preview](traceability.md) accepts a string or a structured
+record for each tenet and doctrine. A record requires `statement`, `rationale`
+and `status` (Draft, Approved or Retired). Optional `evidence` and `decisions`
+hold lists of references. Retired entries require `reason` and `retiredOn`
+(YYYY-MM-DD) and may name a same-kind `replacement`. A policy may record
+`alternatives` and a `reviewQuestion` alongside its rationale.
+
 Record a revised decision under a new ID. A `proposed` successor leaves
-the original in effect. When a successor becomes `accepted`, update policy
-references to the successor. The reader rejects competing accepted successors,
+the original in effect. For full `supersedes`, update policy references
+when the successor becomes `accepted`. A targeted `amends` or `clarifies`
+needs `scope` and preserves references to the original. Use `dependsOn`
+for a list of prerequisite decisions. Accepted partial changes and dependent
+decisions require `number`, `date` and `ticket`. See [the timing amendment](examples/checkpoints.governance.ton).
+The reader rejects competing accepted successors,
 missing references, repeated set members and cycles. It checks one file at a
 time. It cannot establish who authorized a decision or compare revision history.
 

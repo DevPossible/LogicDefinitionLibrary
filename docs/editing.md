@@ -55,16 +55,20 @@ An update replaces supplied lists and retains omitted properties.
 | Kind | Property flags |
 | --- | --- |
 | requirement | `--text` or `--given`, `--when` and `--then` |
-| tenet, doctrine | `--text` |
+| tenet, doctrine | `--text` or `--statement`, `--rationale`, `--status`, `--evidence`, `--decisions`, `--retired-on`, `--reason`, `--replacement` |
+| scenario | `--title`, `--description`, `--tags`, `--steps`, [examples](requirements.md#scenario-outlines), `--status`, `--ticket`, `--approval`, `--source`, `--reason`, `--retired-on`, `--replacement` |
+| relationship | `--from`, `--relation`, `--to` |
+| requirements evidence | `--source`, `--assertion` |
 | case | `--source-key`, repeated `--arg-number`, `--arg-string`, `--arg-bool` or `--arg-null` in argument order, and one corresponding `--result-*` or `--error` |
 | policy | `--requirement`, `--applies-to`, `--requires`, `--forbids`, `--decisions` or `--decision-key` |
 | guidance | `--recommendation`, `--applies-to` |
-| decision | `--title`, `--status`, `--context`, `--decision`, `--consequences`, `--alternative`, `--supersedes` |
+| decision | `--title`, `--status`, `--context`, `--decision`, `--consequences`, `--alternative`, `--number`, `--date`, `--ticket`, `--supersedes`, `--amends`, `--clarifies`, `--scope`, `--depends-on` |
 | set | `--member` or `--member-key` |
 
 Null flags take no value. Use `--clear-requires`, `--clear-forbids` or
-`--clear-decisions` to remove optional policy lists. Supersede accepted
-decisions. For example, preview a policy against the draft governance library.
+`--clear-decisions` to remove optional policy lists. Preserve accepted
+decisions with a [new history entry](traceability.md#amend-a-decision-and-render-the-history).
+Preview a policy against the draft governance library.
 
 ```powershell
 go run . add docs/examples/governance.ldl.ton policy P004 --requirement 'Audit every edit.' --applies-to userEdits --applies-to imports --requires auditSystem --decision-key DC1 --dry-run
@@ -106,7 +110,7 @@ leave an unkeyed file unchanged outside the edited property.
 | Profile | Named entries | Support |
 | --- | --- | --- |
 | Function | OP operation, DP dependency, RQ requirement, TC case | Update or rename the operation. Edit dependencies, requirements and cases. |
-| [Feature requirements preview](requirements.md) | FE feature, SC scenario, RQ requirement, TC case | Edit the feature and scenarios. Review each scenario separately. Requirements can start without a test. |
+| [Feature requirements preview](requirements.md) | FE feature, SC scenario, RQ requirement, TC case, ED evidence, RL relationship | Edit the feature and scenarios. Review each scenario separately. Requirements can start without a test. |
 | Draft governance | TN tenet, DO doctrine, PL policy, GD guidance, DC decision, GS set | Issue keys and edit existing collections. |
 | Domain | DM domain, MD module, FN function, PR process, WF workflow, ST step, RS resource, TY type, EV event, DP, AX access, RQ, TC | Rename or update the single domain. Edit named definitions and their children. |
 | Acceptance | CN constraint, VL validation, ED evidence, ST, OP, RQ, TC | Edit constraints, validations, evidence, requirements, cases and named steps. The operation identifies the subject. |
@@ -240,8 +244,10 @@ Use `--offset` with the returned `nextOffset` and a `--limit` of 1 to 100
 zero-based byte offsets with an exclusive end. `get` includes up to 8192
 bytes of source. Search and reference excerpts are limited to 256 bytes.
 
-`references` follows incoming links one hop. `impact` walks them transitively
-and reports the path in `via`. The scanned scope decides what can be found.
+`references` follows incoming links one hop. `impact` walks dependents and
+follows [typed relationships](traceability.md#record-and-check-relationships)
+forward. Use `--incoming` to reverse typed links. Read `via` for the path.
+The scanned scope decides what can be found.
 The index tracks local keys, function calls, test sources, governance members
 and selected application links. Up to 25 unresolved names are shown.
 Use the resolver separately to verify pins and validate adoption.
@@ -313,8 +319,9 @@ ldl mcp --folder . --recursive --background
 ldl mcp --workspace pricing.workspace.ton --stdio
 ```
 
-Use `ldl_files` to list allowed paths. The host fixes membership at
-startup. Pass a listed path or unique basename as `file` for a multi-file
+Use `ldl_files` to list allowed paths. The host takes a snapshot at startup
+and registers new files created through `ldl_create` in that session.
+Pass a listed path or unique basename as `file` for a multi-file
 edit. `ldl_list`, `ldl_get`, `ldl_search`, `ldl_references` and `ldl_impact`
 accept the corresponding query fields. Supply `id` for lookups or `text`
 for searches. Optional fields are `kind`, `file`, `offset` and `limit`.
@@ -330,11 +337,13 @@ contains text with the report or an error. A tool failure sets `isError`.
 
 | Tool | Arguments and result |
 | --- | --- |
-| `ldl_files` | Pass `{}` for the paths and permissions fixed at launch. |
+| `ldl_files` | Pass `{}` for the current paths and permissions. |
+| `ldl_create` | [Preview a file](traceability.md#create-the-first-file) with `file`, `id` and `title` in a writable folder. Repeat with `apply` and the reviewed `ifSha256` to create immediately. |
+| `ldl_links` | Check qualified relationships in the active scope. |
 | `ldl_list` | Optionally filter by `file` and `kind`. |
 | `ldl_get` | Use `id` and optionally `kind` and `file` for a single entry. |
 | `ldl_search` | Supply `text` and optionally `kind` and `file`. |
-| `ldl_references`, `ldl_impact` | Supply `id` and optionally `kind` and `file` for direct or transitive incoming links. |
+| `ldl_references`, `ldl_impact` | Supply `id` and optionally `kind` and `file` for direct references or transitive impact. Use `incoming: true` to reverse typed relationships in impact. |
 | `ldl_add`, `ldl_update` | Supply `kind`, `id` and `properties`. Add accepts `before` or `after`. |
 | `ldl_remove`, `ldl_rename` | Supply `kind` and `id`. Rename also requires `newId`. |
 | `ldl_apply` | Supply an ordered `operations` array for one staged transaction. |
