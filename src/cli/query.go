@@ -167,7 +167,7 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 				return
 			}
 			switch field {
-			case "member", "decisions", "supersedes":
+			case "member", "decisions", "supersedes", "amends", "clarifies", "dependsOn":
 				link(local + "member/" + v)
 			case "rule":
 				link(local + "requirement/" + parent + v)
@@ -228,7 +228,9 @@ func indexProjection(idx *workspace.Index, file workspace.File, data, raw []byte
 		case "policy":
 			collect("decisions", attr["decisions"])
 		case "decision":
-			collect("supersedes", attr["supersedes"])
+			for _, k := range []string{"supersedes", "amends", "clarifies", "dependsOn"} {
+				collect(k, attr[k])
+			}
 		case "validation":
 			collect("constraint", attr["constraint"])
 		case "interface":

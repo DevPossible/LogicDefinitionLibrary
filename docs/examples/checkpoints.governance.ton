@@ -1,0 +1,47 @@
+// Synthetic references for the amendment and documentation walkthrough.
+{
+  specVersion = "1.0",
+  format = "ldl-governance-draft/1",
+  id = "example/checkpoints",
+  version = "1.0.0",
+  license = "illustrative-only",
+  status = "Draft",
+  tenets = { T1 = "Review changes against their intended outcomes." },
+  doctrines = {
+    D1 = {
+      statement = "Every release needs evidence for the complete suite.",
+      rationale = "A focused run covers only part of the release.",
+      status = "Approved", evidence = ["demo-run-7"], decisions = ["ADR21"]
+    }
+  },
+  decisions = {
+    ADR21 = {
+      title = "Verify each change", status = "accepted",
+      number = "0021", date = "2026-10-26", ticket = "DEMO-21",
+      context = "Changes can interact across modules.",
+      alternatives = ["Manual checks"],
+      decision = "Run focused checks and the complete suite on each change.",
+      consequences = "Keep the results with the change."
+    },
+    ADR22 = {
+      title = "Defer the full suite at a checkpoint", status = "accepted",
+      number = "0022", date = "2026-11-10", ticket = "DEMO-22",
+      amends = "ADR21", scope = "Timing of complete suite runs",
+      context = "Several changes may share one integration checkpoint.",
+      alternatives = ["Keep the existing timing"],
+      decision = "Allow the full suite to run at the checkpoint before release.",
+      consequences = "Keep focused checks on every change."
+    }
+  },
+  policies = {
+    P1 = {
+      requirement = "Keep the results with the change.", appliesTo = ["always"],
+      decisions = ["ADR21"], rationale = "Reviewers need the original evidence.",
+      alternatives = ["Keep a separate index"], reviewQuestion = "How long should results be retained?"
+    }
+  },
+  guidance = {
+    G1 = { recommendation = "Group related changes at a checkpoint.", appliesTo = ["always"] }
+  },
+  guidanceSets = { review = ["P1", "G1"] }
+}

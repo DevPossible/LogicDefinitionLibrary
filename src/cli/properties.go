@@ -11,7 +11,7 @@ import (
 // Properties shared by the CLI and the typed change interface.
 func listProperty(option string) bool {
 	switch option {
-	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative", "links", "evidence":
+	case "applies-to", "requires", "forbids", "decisions", "decision-key", "member", "member-key", "alternative", "links", "evidence", "depends-on":
 		return true
 	}
 	return false
@@ -105,8 +105,20 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 		clear("evidence")
 		clear("decisions")
 	case "decision":
-		for _, key := range []string{"title", "status", "context", "decision", "consequences", "supersedes"} {
+		for _, key := range []string{"title", "status", "context", "decision", "consequences", "supersedes", "amends", "clarifies", "number", "date", "ticket", "scope"} {
 			single(key, key)
+		}
+		for _, key := range []string{"supersedes", "amends", "clarifies", "scope"} {
+			clear(key)
+		}
+		multi("depends-on", "dependsOn")
+		if opt.action == "update" {
+			f.BoolFunc("clear-depends-on", "clear dependencies", func(v string) error {
+				if v != "true" {
+					return fmt.Errorf("omit this flag to keep dependencies")
+				}
+				return assign("dependsOn", nil)
+			})
 		}
 		multi("alternative", "alternatives")
 	case "case":

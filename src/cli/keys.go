@@ -247,11 +247,17 @@ func (g governance) resolveLinks() error {
 		}
 	}
 	for id, d := range g.Decisions {
-		prior, err := g.Keys.resolve("decision", d.Supersedes)
-		if err != nil {
-			return err
+		refs := []*string{&d.Supersedes, &d.Amends, &d.Clarifies}
+		for i := range d.DependsOn {
+			refs = append(refs, &d.DependsOn[i])
 		}
-		d.Supersedes = prior
+		for _, ref := range refs {
+			prior, err := g.Keys.resolve("decision", *ref)
+			if err != nil {
+				return err
+			}
+			*ref = prior
+		}
 		g.Decisions[id] = d
 	}
 	return nil
