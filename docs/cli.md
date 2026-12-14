@@ -119,7 +119,7 @@ The manifest target is a local label. It makes no platform compatibility claim.
 
 The [editing guide](editing.md) covers property flags, insertion by key,
 test sources and previewing a key reset through the CLI or MCP. These commands
-are available in the development build. Review the changed bytes and refresh
+require 0.8.0 or later. Review the changed bytes and refresh
 consumer pins separately.
 
 ## Give the agent the brief
@@ -251,7 +251,7 @@ and a copy of the previous working skill for rollback.
 | Draft scenarios | Owner and next evidence |
 | --- | --- |
 | F-001, F-004, F-005 | CLI resolves local functions and translates cases. See the [.NET and JavaScript comparison](portability.md) for a shared child, pin conflict, tie mutation and rollback. |
-| F-002, F-003 | Keep resources, workflows and events in the [PowerShell sales example](enterprise.md) and design fixtures. Add target and permission checks before accepting those formats in Go. |
+| F-002, F-003 | The [domain example](adoption.md) selects local calls and checks resource grants. Use the [PowerShell sales example](enterprise.md) and design fixtures for workflows and event delivery. |
 | F-006, F-009 | Agent inventories evidence and drafts requirements. Review omissions against upstream tests. |
 | F-007, F-008, F-010 | Agent and native adapters own UX, validation timing and ordered observations. Future translations must carry those IDs and reject partial evidence. |
 

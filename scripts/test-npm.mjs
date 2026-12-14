@@ -85,6 +85,21 @@ try {
   }
   assert.match(ldl(['explain', 'sales', '--governance', resolve('docs/examples/governance.ldl.ton'), '--scope', 'userEdits']), /P003/);
   const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
+  const demo = join(cwd, 'discount.ldl.ton');
+  writeFileSync(demo, source);
+  const edit = ['add', demo, 'requirement', 'D3', '--text', 'Zero percent saves nothing.',
+    '--case-id', 'zeroRate', '--arg-number', '300', '--arg-number', '0', '--result-number', '0'];
+  const preview = JSON.parse(ldl([...edit, '--dry-run']));
+  assert.deepEqual(readFileSync(demo), source);
+  ldl([...edit, '--if-sha256', preview.sha256]);
+  const candidate = readFileSync(demo, 'utf8');
+  const updated = JSON.parse(ldl(['read', demo]));
+  assert.equal(updated.specVersion, '1.1');
+  assert.equal(updated.cases.at(-1).source, '#RQ3');
+  assert.ok(candidate.includes('// Keep both ties.'));
+  assert.ok(candidate.endsWith(source.toString().slice(source.indexOf('// Additional checks'))));
+  ldl(['remove', demo, 'requirement', 'RQ3'], 1);
+  assert.equal(readFileSync(demo, 'utf8'), candidate);
   const pricing = ['discount', 'round'].map(name => resolve('docs/examples/' + name + '.ldl.ton'));
   ldl(['bundle', ...pricing, manifest[1], '--out', 'pricing.bundle.ton']);
   const bundled = ['--bundle', 'pricing.bundle.ton', '--manifest', 'discount.consumer.ton'];

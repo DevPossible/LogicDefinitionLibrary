@@ -37,6 +37,30 @@ Use `ldl explain owner/name --manifest ldl.ton` to trace a dependency to
 its callers. The [CLI guide](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/cli.md)
 includes a working example.
 
+## Edit and verify a workspace
+
+Start each TON object with `specVersion = "1.0"` without keys or
+`specVersion = "1.1"` with `entityKeys`. Preserve original bytes when
+upgrading an older document. Review every changed pin before adoption.
+
+On a disposable copy of the discount example, preview a new rule and test.
+
+```sh
+ldl get discount.ldl.ton requirement D1
+ldl add discount.ldl.ton requirement D3 --text "Zero percent saves nothing." --case-id zeroRate --arg-number 300 --arg-number 0 --result-number 0 --dry-run
+```
+
+Replace `--dry-run` with `--if-sha256 HASH` using the returned source hash.
+Use `ldl mcp --file discount.ldl.ton --stdio` with an agent client. For
+local HTTP, `ldl mcp --folder . --read-only` reports the connection details
+and blocks. Add `--background` to launch a separate server. Review
+[scope and recovery](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/editing.md).
+
+Use `ldl bundle` to transport original bytes or `ldl merge` to make a new
+library. For consumer policy, inspect `ldl plan --adoption MANIFEST` and
+check the [governed edit](https://github.com/DevPossible/LogicDefinitionLibrary/blob/main/docs/adoption.md)
+with independent observations.
+
 The package includes the Go CLI for Windows, Linux and macOS on x64 and
 ARM64. No install scripts or runtime downloads are required. The
 [examples and sales pilot](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)

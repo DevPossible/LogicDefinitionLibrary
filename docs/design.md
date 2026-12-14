@@ -126,9 +126,26 @@ binding and hook, and generates code within a staging area. The **runner** invok
 consumer-approved native adapter with data and compares its observed results with the
 locked cases. A model cannot grade its own output or relax the expected results.
 [Decision 0003](decisions/0003-tooling.md) specifies the boundary.
-The [Go CLI](cli.md) implements the local function subset.
+The [Go CLI](cli.md) resolves local functions and a limited
+[domain operation](adoption.md) with pinned bindings and governance.
 [Decision 0017](decisions/0017-go-cli.md) explains distribution and the remaining gaps.
 [The walkthrough](workflows.md) describes what each role does on failure.
+
+## From a working copy to a reviewed input
+
+The [workspace](decisions/0021-workspace.md) indexes only files selected by
+the host. CLI and MCP edits use the same validation and byte ranges. A key
+such as `#RQ1` resolves within one document. Other files use a qualified
+identity and reviewed pins. A rename can require a second review of the
+consumer's changed digest. A recoverable group save records originals
+before replacing files. A concurrent edit stops the save.
+
+Use a [bundle](composition.md) to move original bytes. Merge when an
+author needs one editable library with new provenance and remapped keys.
+Selection follows an approved entry point. It keeps just the relevant
+calls, resources, policies and tests, including unconditional obligations.
+Review conflicting origins with the consumer. Only that consumer can
+authorize an exception. A policy cannot grant host access.
 
 ## Resolve once per target
 

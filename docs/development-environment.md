@@ -22,6 +22,10 @@ Use the repository root as the working directory.
 | `./test.ps1 -Tier unit -Filter 'Dashboard*'` | Check the illustrative UX brief against API fields, states and journey references |
 | `./docs/examples/Get-ReviewPlan.ps1` | Preview the example dashboard plan without external services |
 | `./test.ps1` | Run all available checks and show empty tiers |
+| `go build -o .build/ldl.exe .` | Build a local executable for the following checks |
+| `./scripts/Test-Adoption.ps1 -Cli .build/ldl.exe` | Compare the PowerShell selection and Node.js observations, upgrade a policy and roll back offline |
+| `./scripts/Test-Portability.ps1 -Cli .build/ldl.exe` | Compare the .NET 8 and JavaScript pricing implementations |
+| `./scripts/measure-workspace.ps1 -CLI .build/ldl.exe` | Compare 500 staged edits with separate CLI processes on a disposable 50,000-line draft |
 | `./scripts/get-version.ps1` | Print the repository version from a full checkout with tags |
 | `./src/ldl.ps1 help` | Show the offline sales review helper commands |
 | `./pack.ps1` | Lint, test, archive and smoke-test the helper, both skills and draft under .dist |

@@ -6,6 +6,20 @@ LDL-1 · F-002 draft scenarios · [System design](design.md) · [Decision 0006](
 a reusable business process, or a whole workflow. The consumer chooses an entry point.
 That choice determines which logic to implement and which outside capabilities to supply.
 
+## Rules that span definitions
+
+A governance set can apply to many operations. A tenet expresses a
+principle, a doctrine states a product commitment and a decision records
+why the team chose an approach. A policy requires behavior. Guidance
+recommends a practice. Keep these [records](ton.md#governance-records)
+in an addressable set alongside the definitions.
+
+For example, both [review operations](adoption.md) use persistent storage.
+They inherit the retention policy. Only `editNote` needs to append an
+audit entry. An application surface can add UI obligations even when
+the underlying operation is read-only. Inspect the origins in the
+consumer's plan before changing a shared set.
+
 ## Eight kinds of definition
 
 An [application profile](applications.md) composes these definitions at release

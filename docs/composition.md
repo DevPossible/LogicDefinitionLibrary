@@ -1,6 +1,6 @@
 # Combine LDL documents
 
-**LDL-7 · development build** · [CLI](cli.md) · [Editing](editing.md)
+**CLI 0.8.0** · [CLI](cli.md) · [Editing](editing.md)
 
 Use a bundle to transport exact files, a merge to create a new editable
 library, or [resolution](selection.md) to select what a consumer adopts.

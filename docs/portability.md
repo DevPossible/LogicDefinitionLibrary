@@ -49,5 +49,11 @@ then percentage, with no final newline.
 One agent wrote both implementations. This checks agreement on a bounded
 example. It leaves independent team interpretation, review cost and savings
 versus a hand port unmeasured. The runner simulates platform compatibility.
-The CLI still handles only local pure functions. The version 2 fixtures live
+This comparison covers local pure functions. The version 2 fixtures live
 in the scratch directory and the draft scenarios retain their review status.
+
+The [governed adoption rehearsal](adoption.md) runs separately in the
+same Linux job. It compares the dashboard plan with the PowerShell
+pilot and runs a JavaScript adapter against the editor's cases. It
+checks an omitted audit call, policy changes and restoration of the
+original pins and evidence. The .NET pricing runner covers pricing only.

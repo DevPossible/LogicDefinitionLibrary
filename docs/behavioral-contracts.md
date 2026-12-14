@@ -8,6 +8,19 @@ implementation, then try 4000. Record the original assertion, the observed
 response and the proposed limit separately. Only the owner can settle a
 disagreement about what consumers should rely on.
 
+## Trace an obligation to an observation
+
+Give every test a [source entry](editing.md#test-sources). For example,
+a keyed case can refer to `#RQ1` or check the operation via `#OP1`.
+An operation test alone leaves the requirement's coverage open.
+
+For the [governed review edit](adoption.md), compare the policy's ID and
+origins with the declared cases, then check independent observations
+against the resolved fingerprint. A schema can establish that the edit
+declares an audit obligation. Remove the audit call from the adapter and
+the observed effect must fail verification. Record unexecuted checks and
+manual reviews separately from passing automated cases.
+
 Every LDL test needs a [link to a source entry](editing.md#test-sources).
 For example, a test can exercise a workflow step or a validation while its
 underlying requirement is still under discussion. Keep the link to the
