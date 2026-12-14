@@ -8,6 +8,11 @@ implementation, then try 4000. Record the original assertion, the observed
 response and the proposed limit separately. Only the owner can settle a
 disagreement about what consumers should rely on.
 
+Every LDL test needs a [link to a source entry](editing.md#test-sources).
+For example, a test can exercise a workflow step or a validation while its
+underlying requirement is still under discussion. Keep the link to the
+original test evidence as well. Neither link grants approval.
+
 ## F-008 · Make conditions and their consequences explicit
 
 A behavioral constraint describes what must hold. A validation names when to

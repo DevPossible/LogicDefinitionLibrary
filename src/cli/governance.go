@@ -15,6 +15,7 @@ type governance struct {
 	Version   string              `json:"version"`
 	License   string              `json:"license"`
 	Status    string              `json:"status"`
+	Keys      entityKeys          `json:"entityKeys,omitempty"`
 	Tenets    map[string]string   `json:"tenets"`
 	Doctrines map[string]string   `json:"doctrines"`
 	Decisions map[string]decision `json:"decisions"`
@@ -49,13 +50,14 @@ type advice struct {
 // A set member must have one unambiguous meaning even across record kinds.
 func (g governance) validate() error {
 	seen := map[string]bool{}
-	groups := [][]string{
-		slices.Sorted(maps.Keys(g.Tenets)), slices.Sorted(maps.Keys(g.Doctrines)),
-		slices.Sorted(maps.Keys(g.Decisions)), slices.Sorted(maps.Keys(g.Policies)),
-		slices.Sorted(maps.Keys(g.Guidance)), slices.Sorted(maps.Keys(g.Sets)),
+	entities := map[string]bool{}
+	groups := map[string][]string{
+		"tenet": slices.Sorted(maps.Keys(g.Tenets)), "doctrine": slices.Sorted(maps.Keys(g.Doctrines)),
+		"decision": slices.Sorted(maps.Keys(g.Decisions)), "policy": slices.Sorted(maps.Keys(g.Policies)),
+		"guidance": slices.Sorted(maps.Keys(g.Guidance)), "set": slices.Sorted(maps.Keys(g.Sets)),
 	}
-	for _, ids := range groups {
-		for _, id := range ids {
+	for _, kind := range slices.Sorted(maps.Keys(groups)) {
+		for _, id := range groups[kind] {
 			if !name.MatchString(id) {
 				return fmt.Errorf("invalid ID %q", id)
 			}
@@ -64,9 +66,16 @@ func (g governance) validate() error {
 				return fmt.Errorf("duplicate ID %q", id)
 			}
 			seen[key] = true
+			entities[kind+"/"+id] = true
 		}
 	}
 
+	if err := g.Keys.check(entities); err != nil {
+		return err
+	}
+	if err := g.resolveLinks(); err != nil {
+		return err
+	}
 	history := map[string][]string{}
 	successors := map[string]string{}
 	for _, id := range slices.Sorted(maps.Keys(g.Decisions)) {
@@ -195,6 +204,10 @@ func explainGovernance(out io.Writer, path, set, scope string) error {
 	var g governance
 	if err := decode(data, &g); err != nil {
 		return fmt.Errorf("%s: governance library: %w", path, err)
+	}
+	set, err = g.Keys.resolve("set", set)
+	if err != nil {
+		return err
 	}
 	if _, ok := g.Sets[set]; !ok {
 		return fmt.Errorf("unknown set %q in %s", set, g.ID)

@@ -31,12 +31,14 @@ type dependency struct {
 }
 type example struct {
 	ID     string            `json:"id"`
-	Rule   string            `json:"rule"`
+	Rule   string            `json:"rule,omitempty"`
+	Source string            `json:"source,omitempty"`
 	Args   []json.RawMessage `json:"args"`
 	Result json.RawMessage   `json:"result,omitempty"`
 	Error  json.RawMessage   `json:"error,omitempty"`
 }
 type library struct {
+	Keys         entityKeys        `json:"entityKeys,omitempty"`
 	Format       string            `json:"format"`
 	ID           string            `json:"id"`
 	Version      string            `json:"version"`
@@ -98,8 +100,12 @@ func (l library) validate() (string, error) {
 	}
 	seen, covered := map[string]bool{}, map[string]bool{}
 	for _, c := range l.Cases {
-		if !name.MatchString(c.ID) || seen[c.ID] || !name.MatchString(c.Rule) || strings.TrimSpace(l.Rules[c.Rule]) == "" {
-			return "", fmt.Errorf("invalid or duplicate case %q or unknown rule %q", c.ID, c.Rule)
+		rule, err := l.caseRule(c)
+		if err != nil {
+			return "", err
+		}
+		if !name.MatchString(c.ID) || seen[c.ID] {
+			return "", fmt.Errorf("invalid or duplicate case %q", c.ID)
 		}
 		if c.Args == nil || len(c.Args) != arity || (c.Result == nil) == (c.Error == nil) {
 			return "", fmt.Errorf("case %s needs %d arguments and exactly one result or error", c.ID, arity)
@@ -109,7 +115,9 @@ func (l library) validate() (string, error) {
 			return "", fmt.Errorf("case %s has an invalid error", c.ID)
 		}
 		seen[c.ID] = true
-		covered[c.Rule] = true
+		if rule != "" {
+			covered[rule] = true
+		}
 	}
 	for rule := range l.Rules {
 		if !covered[rule] {

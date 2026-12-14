@@ -119,9 +119,22 @@ func projectTON(data []byte, out any) ([]byte, error) {
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
+	if profile == "domain" || profile == "acceptance" || profile == "application" {
+		keys, err := checkNestedKeys(data, raw)
+		if err != nil {
+			return nil, err
+		}
+		if profile != "application" {
+			if err := checkCaseLinks(raw, profile, keys); err != nil {
+				return nil, err
+			}
+		}
+	}
 	// Reading or explaining governance must check the same local references.
 	if out == nil {
 		switch profile {
+		case "function":
+			out = &library{}
 		case "governance-consumer":
 			out = &governanceRequest{}
 		case "governance-exceptions":
@@ -143,9 +156,24 @@ func projectTON(data []byte, out any) ([]byte, error) {
 			return nil, err
 		}
 	}
+	if profile == "function" {
+		var keys entityKeys
+		if l, ok := out.(*library); ok {
+			if err := l.resolveKeys(); err != nil {
+				return nil, err
+			}
+			keys = l.Keys
+		}
+		if _, err := keyReferences(string(raw), keys, nil); err != nil {
+			return nil, err
+		}
+	}
 	if g != nil {
 		if err := g.validate(); err != nil {
 			return nil, fmt.Errorf("%s: %w", format, err)
+		}
+		if _, err := keyReferences(string(raw), g.Keys, nil); err != nil {
+			return nil, err
 		}
 	}
 	if request, ok := out.(*governanceRequest); ok {

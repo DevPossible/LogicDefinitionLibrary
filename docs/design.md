@@ -84,7 +84,9 @@ or online model is required to read an LDL. See [decision 0002](decisions/0002-c
 The [discount example](examples/discount.ldl.ton) calls [rounding](examples/round.ldl.ton).
 The string signatures and prose are readable sketches. A future schema must define argument
 order, exact numeric domains, missing versus null, error codes and comparison semantics.
-Each simple vector names one rule and has exactly one result or error. Stateful cases
+Each simple vector links to one [source entry](decisions/0020-entity-keys.md)
+and has exactly one result or error. Only links to a rule count toward its
+coverage. Stateful cases
 also assert snapshots, calls and emitted events after each command. Cases address the public
 operation, independent of native names and exception classes. Adapters must surface unknown
 errors and malformed results as failures. A disagreement between a rule and a test stops

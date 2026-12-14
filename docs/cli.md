@@ -98,8 +98,9 @@ The manifest target is a local label. It makes no platform compatibility claim.
    [evidence](behavioral-contracts.md). Nothing in the CLI discovers source tests.
 2. Use one `ldl-draft/1` document per function. Give it an `owner/name` ID,
    an exact `X.Y.Z` version, license, signature like `discount(cents, percent) -> integer | error`,
-   named rules and nonempty cases. Each case needs an ID, a rule, an argument
-   array and exactly one of `result` or `error`. Every rule needs a case.
+   named rules and nonempty cases. Each case needs an ID, a link to a source
+   entry, an argument array and exactly one of `result` or `error`. A source
+   can be a rule, the operation or a dependency. Every rule still needs a case.
    Only pure functions with empty `access` and `requires` are supported.
 3. In the manifest, name roots as `owner/name@X.Y.Z#function`. List the
    reviewed files relative to the manifest, including children. Record the
@@ -110,6 +111,13 @@ The manifest target is a local label. It makes no platform compatibility claim.
    a library and unknown fields. A shared child appears once. The lock records
    all source pins and the selected edges. Only reachable functions contribute
    cases. The two local `tie` cases have distinct library-qualified IDs.
+
+## Edit a draft
+
+The [editing guide](editing.md) covers property flags, insertion by key,
+test sources and previewing a key reset through the CLI or MCP. These commands
+are available in the development build. Review the changed bytes and refresh
+consumer pins separately.
 
 ## Give the agent the brief
 

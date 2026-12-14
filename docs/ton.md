@@ -131,8 +131,8 @@ Treat this file as a trusted review input. A name alone cannot prove approval.
 
 ## Preserve comments and evidence
 
-The CLI reads source files without rewriting them. Keep the original text
-for editing. The JSON returned by `read` and the generated `resolved.json`
+The `read` command leaves source files unchanged. Use the original text
+for [editing and key reissue](editing.md). The JSON returned by `read` and the generated `resolved.json`
 carry data only. They omit comments, type annotations and schema declarations.
 Use ordinary named objects and arrays. Avoid class tags and anonymous child
 objects. LDL rejects those and `undefined` to prevent ambiguous projections.

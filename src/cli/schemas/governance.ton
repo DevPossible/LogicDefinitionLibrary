@@ -5,6 +5,8 @@
   /version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
   /license = string(required, nonEmpty),
   /status = string(required, pattern('^(Draft|Approved|Retired)$')),
+  /entityKeys = object,
+  /entityKeys/* = string(nonEmpty),
   /tenets = object(required),
   /tenets/* = string(required, nonEmpty),
   /doctrines = object(required),

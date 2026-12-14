@@ -29,8 +29,14 @@ missing coverage. Never silently promote observed behavior to policy.
 For the CLI subset, write one UTF-8 `.ldl.ton` object per function with `format`
 `ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
 `operation` in the form `name(arg) -> type`, a `rules` map from IDs to
-requirements and a `cases` array. Each case needs `id`, `rule`, `args` and
-exactly one of `result` or `error`. Declare `dependencies` with `id`,
+requirements and a `cases` array. Each case needs `id`, `args`, a link to an
+existing source entry and exactly one of `result` or `error`. Use `rule` for
+an existing rule ID in a draft without keys. In keyed drafts, use `source`
+with a key such as `#RQ1`, `#OP1` or `#DP1`. Use only one link per function
+case. Operation and dependency tests do not count toward rule coverage.
+Use one CLI flag per property and preview edits with `--dry-run`. Preserve
+assigned keys. Reissue only on explicit request after reviewing the mapping.
+Declare `dependencies` with `id`,
 `version` and `as` and reference each alias in `calls` as `alias.function`.
 Use empty arrays for unused collections, including `requires` and `access`.
 Keep stateful operations and UX descriptions in separate reviewed drafts.

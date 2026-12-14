@@ -22,6 +22,9 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl add|update|remove FILE KIND ID [property flags] [--dry-run] [--if-sha256 HASH]
+  ldl reissue-keys FILE [--apply --if-sha256 HASH]
+  ldl mcp --file FILE
   ldl validate|plan [--manifest ldl.ton]
   ldl validate|plan --governance FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
@@ -84,7 +87,8 @@ func (g graph) files(translate bool) output {
 				kind, value = "error", c.Error
 			}
 			v, _ := json.Marshal(value)
-			fmt.Fprintf(&features, "\n  @%s\n  Scenario: %s\n    When I call \"%s\" with JSON %s\n    Then the %s equals JSON %s\n", c.Rule, n.Cases[i], n.Key, args, kind, v)
+			tag := strings.TrimPrefix(c.Rule+c.Source, "#")
+			fmt.Fprintf(&features, "\n  @%s\n  Scenario: %s\n    When I call \"%s\" with JSON %s\n    Then the %s equals JSON %s\n", tag, n.Cases[i], n.Key, args, kind, v)
 		}
 	}
 	files := output{"ldl.lock.json": encode(g), "resolved.json": encode(selected)}
@@ -164,7 +168,14 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	case "read":
 		return readDocument(stdout, params)
+	case "mcp":
+		return serveMCP(stdin, stdout, params, version)
+	case "add", "remove", "reissue-keys":
+		return editCommand(stdout, cmd, params)
 	case "update":
+		if len(params) > 0 && !strings.HasPrefix(params[0], "-") {
+			return editCommand(stdout, cmd, params)
+		}
 		flags.BoolVar(&check, "check", false, "check the latest release")
 		flags.BoolVar(&skills, "skills", false, "compare installed project skills")
 		flags.BoolVar(&apply, "apply", false, "apply safe skill upgrades")

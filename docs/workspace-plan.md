@@ -116,6 +116,11 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
 
 ## 2. Source-preserving TON and stable identity
 
+- [x] Assign a two-letter key per named entity in creation order within its
+  kind and document. Keep numbers when inserting or deleting. Require a
+  source entry for each test. Validate `#` references independently of
+  rule coverage. See [decision 0020](decisions/0020-entity-keys.md).
+
 - [ ] Time-box a half-day experiment in `devpossible-ton/src/Go` at the
   [pinned revision](../go.mod). Its serializer moves comments above the data.
   Demonstrate source ranges and localized replacements for a keyed rule and
@@ -138,6 +143,10 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
   Never serialize the JSON from `ldl read` back over authored TON.
 
 ## 3. One file and one transaction
+
+- [x] Support [property flags](editing.md) for function requirements, cases
+  and governance records. Insert before or after a key, preview and apply
+  key reissue in file order and rewrite local references in one pass.
 
 Extend [CLI dispatch](../src/cli/cli.go) and [CLI tests](../src/cli/cli_test.go).
 The existing `ldl update --check` and `ldl update --skills` must stay compatible.
@@ -230,6 +239,10 @@ Follow [decision 0004](decisions/0004-resolution.md) and the
   with resolution from the same bundled inputs, including the rounding edge.
 
 ## 6. Background MCP sessions
+
+- [x] Run the single-file `ldl_reissue_keys` tool over stdio. Compare its
+  applied bytes with the CLI preview in the [executable test](../tests/e2e/KeyEditing.Tests.ps1).
+  Broader session support remains below.
 
 Ship `ldl mcp` inside the [Go executable](../main.go). The agent host starts a
 local process over standard input and output and owns its lifetime. Keep files
