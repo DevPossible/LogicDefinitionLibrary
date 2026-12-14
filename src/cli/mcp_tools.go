@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -12,6 +13,7 @@ import (
 )
 
 type mcpHost struct {
+	pending sync.Map
 	mu      sync.Mutex
 	files   []workspace.File
 	idx     workspace.Index
@@ -19,11 +21,14 @@ type mcpHost struct {
 	buffers map[string]*draftBuffer
 }
 
-func (h *mcpHost) refresh() error {
+func (h *mcpHost) refresh(ctx context.Context) error {
 	if h.indexed == nil {
 		h.indexed = map[string]string{}
 	}
 	for _, file := range h.files {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if err := file.Check(); err != nil {
 			return err
 		}
@@ -97,8 +102,15 @@ func toolResult(message string, err error) (any, *rpcError) {
 }
 
 func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
+	return h.callContext(context.Background(), params)
+}
+
+func (h *mcpHost) callContext(ctx context.Context, params json.RawMessage) (any, *rpcError) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return toolResult("", err)
+	}
 	var call struct {
 		Name      string
 		Arguments json.RawMessage
@@ -126,7 +138,7 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 				return toolResult("", fmt.Errorf("save or discard staged edits before a workspace rename"))
 			}
 		}
-		report, err := renameWorkspace(h.files, args)
+		report, err := renameWorkspace(ctx, h.files, args)
 		if err == nil && args.Apply {
 			h.buffers = nil
 		}
@@ -135,7 +147,7 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 		if err := dec.Decode(&struct{}{}); err != nil {
 			return nil, invalid
 		}
-		report, err := h.saveAll()
+		report, err := h.saveAll(ctx)
 		return toolResult(string(encode(report)), err)
 	case "ldl_files":
 		if err := dec.Decode(&struct{}{}); err != nil {
@@ -148,7 +160,7 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 			return nil, invalid
 		}
 		q.Action = strings.TrimPrefix(call.Name, "ldl_")
-		if err := h.refresh(); err != nil {
+		if err := h.refresh(ctx); err != nil {
 			return toolResult("", err)
 		}
 		page, err := h.idx.Query(q)
@@ -176,7 +188,7 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 			return toolResult("", err)
 		}
 		var b bytes.Buffer
-		err = runEdit(&b, file.Path, editOptions{action: "reissue-keys", preview: !args.Apply, expected: args.Expected})
+		err = runEditContext(ctx, &b, file.Path, editOptions{action: "reissue-keys", preview: !args.Apply, expected: args.Expected})
 		if err == nil && args.Apply {
 			delete(h.buffers, file.Path)
 		}
@@ -186,7 +198,7 @@ func (h *mcpHost) call(params json.RawMessage) (any, *rpcError) {
 		if err := dec.Decode(&args); err != nil {
 			return nil, invalid
 		}
-		report, err := h.edit(strings.TrimPrefix(call.Name, "ldl_"), args)
+		report, err := h.edit(ctx, strings.TrimPrefix(call.Name, "ldl_"), args)
 		return toolResult(string(encode(report)), err)
 	default:
 		return nil, &rpcError{-32602, "unknown LDL tool"}

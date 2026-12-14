@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"io"
 )
@@ -34,7 +35,46 @@ type mcpSession struct {
 	initialized, ready bool
 }
 
-func (s *mcpSession) respond(line []byte, host *mcpHost, version string) *rpcResponse {
+// Register calls before queuing them. Cancellation must remain available
+// while a session is serializing edits or validating a large document.
+type rpcWork struct {
+	ctx  context.Context
+	line []byte
+	done func()
+}
+
+func (h *mcpHost) track(ctx context.Context, line []byte) rpcWork {
+	work := rpcWork{ctx, line, func() {}}
+	var req rpcRequest
+	if json.Unmarshal(line, &req) != nil || req.JSONRPC != "2.0" {
+		return work
+	}
+	if req.Method == "notifications/cancelled" && len(req.ID) == 0 {
+		var p struct {
+			RequestID json.RawMessage `json:"requestId"`
+		}
+		if json.Unmarshal(req.Params, &p) == nil {
+			if cancel, ok := h.pending.Load(string(p.RequestID)); ok {
+				cancel.(context.CancelFunc)()
+			}
+		}
+	}
+	if req.Method == "tools/call" && len(req.ID) != 0 {
+		key := string(req.ID)
+		child, cancel := context.WithCancel(ctx)
+		work.ctx = child
+		if _, busy := h.pending.LoadOrStore(key, cancel); busy {
+			cancel()
+		} else {
+			work.done = func() { h.pending.Delete(key); cancel() }
+		}
+	}
+	return work
+}
+
+func (s *mcpSession) respond(work rpcWork, host *mcpHost, version string) *rpcResponse {
+	defer work.done()
+	line := work.line
 	var req rpcRequest
 	res := rpcResponse{JSONRPC: "2.0"}
 	switch {
@@ -64,7 +104,10 @@ func (s *mcpSession) respond(line []byte, host *mcpHost, version string) *rpcRes
 	case req.Method == "tools/list":
 		res.Result = map[string]any{"tools": host.tools()}
 	case req.Method == "tools/call":
-		res.Result, res.Error = host.call(req.Params)
+		res.Result, res.Error = host.callContext(work.ctx, req.Params)
+		if work.ctx.Err() != nil {
+			return nil
+		}
 	default:
 		res.Error = &rpcError{-32601, "method not found"}
 	}
@@ -76,13 +119,32 @@ func serveStdio(in io.Reader, out io.Writer, host *mcpHost, version string) erro
 	scanner := bufio.NewScanner(in)
 	scanner.Buffer(nil, maxRPCBytes)
 	encoder := json.NewEncoder(out)
-	var session mcpSession
-	for scanner.Scan() {
-		if res := session.respond(scanner.Bytes(), host, version); res != nil {
-			if err := encoder.Encode(res); err != nil {
-				return err
+	jobs := make(chan rpcWork, 16)
+	finished := make(chan error, 1)
+	go func() {
+		var session mcpSession
+		for work := range jobs {
+			if res := session.respond(work, host, version); res != nil {
+				if err := encoder.Encode(res); err != nil {
+					finished <- err
+					return
+				}
 			}
 		}
+		finished <- nil
+	}()
+	for scanner.Scan() {
+		work := host.track(context.Background(), []byte(scanner.Text()))
+		select {
+		case jobs <- work:
+		case err := <-finished:
+			work.done()
+			return err
+		}
+	}
+	close(jobs)
+	if err := <-finished; err != nil {
+		return err
 	}
 	return scanner.Err()
 }

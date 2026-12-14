@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -21,7 +22,36 @@ type editArguments struct {
 type draftBuffer struct {
 	info           os.FileInfo
 	saved, current []byte
-	undo, redo     [][]byte
+	undo, redo     []revisionPatch
+	validated      projection
+}
+
+// Keep only the bytes needed to return to the previous revision. Cloning
+// the changed span prevents a short patch retaining the full backing array.
+type revisionPatch struct {
+	start, end int
+	value      []byte
+}
+
+func delta(from, to []byte) revisionPatch {
+	i := 0
+	for i < len(from) && i < len(to) && from[i] == to[i] {
+		i++
+	}
+	left, right := len(from), len(to)
+	for left > i && right > i && from[left-1] == to[right-1] {
+		left--
+		right--
+	}
+	return revisionPatch{i, left, bytes.Clone(to[i:right])}
+}
+
+func (p revisionPatch) apply(data []byte) ([]byte, revisionPatch) {
+	out := make([]byte, 0, len(data)-p.end+p.start+len(p.value))
+	out = append(out, data[:p.start]...)
+	out = append(out, p.value...)
+	out = append(out, data[p.end:]...)
+	return out, revisionPatch{p.start, p.start + len(p.value), bytes.Clone(data[p.start:p.end])}
 }
 
 func (b *draftBuffer) dirty() bool { return !bytes.Equal(b.saved, b.current) }
@@ -74,7 +104,7 @@ func editingTools(file fields) []fields {
 	return tools
 }
 
-func (h *mcpHost) edit(action string, args editArguments) (fields, error) {
+func (h *mcpHost) edit(ctx context.Context, action string, args editArguments) (fields, error) {
 	file, err := workspace.Select(h.files, args.File)
 	if err != nil {
 		return nil, err
@@ -132,12 +162,15 @@ func (h *mcpHost) edit(action string, args editArguments) (fields, error) {
 		if err != nil {
 			return nil, err
 		}
-		next, report, err := stageDraft(b.current, opt)
+		next, report, err := stageRevision(b.current, opt, &b.validated)
 		if err != nil {
 			return nil, err
 		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if !bytes.Equal(next, b.current) {
-			b.undo = append(b.undo, b.current)
+			b.undo = append(b.undo, delta(next, b.current))
 			b.current = next
 			b.redo = nil
 		}
@@ -160,13 +193,17 @@ func (h *mcpHost) edit(action string, args editArguments) (fields, error) {
 		if n == 0 {
 			return nil, fmt.Errorf("nothing to %s", action)
 		}
-		*to = append(*to, b.current)
-		b.current = (*from)[n-1]
-		(*from)[n-1] = nil
+		current, inverse := (*from)[n-1].apply(b.current)
+		*to = append(*to, inverse)
+		b.current = current
+		(*from)[n-1] = revisionPatch{}
 		*from = (*from)[:n-1]
 	case "save":
 		if b.dirty() {
 			if err := validateBuffer(b.current); err != nil {
+				return nil, err
+			}
+			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
 			if err := commitDraft(file.Path, b.saved, b.current, b.info); err != nil {
@@ -192,7 +229,7 @@ func (h *mcpHost) edit(action string, args editArguments) (fields, error) {
 	return result, nil
 }
 
-func (h *mcpHost) saveAll() (fields, error) {
+func (h *mcpHost) saveAll(ctx context.Context) (fields, error) {
 	root, err := recoveryRoot()
 	if err != nil {
 		return nil, err
@@ -208,7 +245,7 @@ func (h *mcpHost) saveAll() (fields, error) {
 		}
 		rows = append(rows, replacement{file.Path, b.saved, b.current, b.info})
 	}
-	if err := saveGroup(root, rows, nil); err != nil {
+	if err := saveGroupContext(ctx, root, rows, nil); err != nil {
 		return nil, err
 	}
 	revisions := fields{}

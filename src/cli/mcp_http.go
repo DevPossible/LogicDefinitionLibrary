@@ -154,13 +154,18 @@ func mcpHandler(host, token string, server *mcpHost, version string, stop func()
 			var tool struct{ Name string }
 			_ = json.Unmarshal(request.Params, &tool)
 			switch tool.Name {
-			case "ldl_add", "ldl_update", "ldl_remove", "ldl_rename", "ldl_apply", "ldl_undo", "ldl_redo", "ldl_save", "ldl_discard", "ldl_diff":
+			case "ldl_files", "ldl_get", "ldl_list", "ldl_search", "ldl_references", "ldl_impact", "ldl_validate", "ldl_reissue_keys":
+			default:
 				http.Error(w, "initialize and send Mcp-Session-Id for editing", http.StatusBadRequest)
 				return
 			}
 		}
 		session := mcpSession{ready: true}
-		response := session.respond(body, client, version)
+		work := rpcWork{r.Context(), body, func() {}}
+		if sessionID != "" {
+			work = client.track(r.Context(), body)
+		}
+		response := session.respond(work, client, version)
 		if response == nil {
 			w.WriteHeader(http.StatusAccepted)
 			return

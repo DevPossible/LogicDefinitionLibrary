@@ -121,6 +121,8 @@ func TestHTTPClientIsolation(t *testing.T) {
 	}
 	update := fields{"kind": "policy", "id": "P001", "properties": fields{"requirement": "Client A"}}
 	send("", "update", update, 400)
+	send("", "save_all", fields{}, 400)
+	send("", "rename_workspace", fields{}, 400)
 	send(a, "update", update, 200)
 	if _, msg := send(b, "get", fields{"id": "P001"}, 200); strings.Contains(msg, "Client A") {
 		t.Fatal("edit leaked")

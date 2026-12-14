@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -18,22 +19,38 @@ import (
 // Use a projection as an independent assertion about the intended change.
 // Only ranges in the validated source are patched.
 type draft struct {
-	text          string
-	commentSource string
-	data          map[string]any
-	keys          entityKeys
-	cases         []example
-	deps          []dependency
-	nested        bool
+	text      string
+	comments  []string
+	validated projection
+	data      map[string]any
+	keys      entityKeys
+	cases     []example
+	deps      []dependency
+	nested    bool
 }
 
 func openDraft(data []byte) (*draft, error) {
-	raw, err := readTON(data)
-	if err != nil {
-		return nil, err
+	return openRevision(data, digest(data), projection{})
+}
+
+// Keep an immutable validated projection for one MCP buffer revision. Each
+// transaction gets its own mutable data, even after a failed batch.
+type projection struct {
+	hash     string
+	raw      []byte
+	comments []string
+}
+
+func openRevision(data []byte, hash string, prior projection) (*draft, error) {
+	if prior.hash != hash {
+		var err error
+		prior.raw, err = projectWithComments(data, nil, documentInput, &prior.comments)
+		if err != nil {
+			return nil, err
+		}
 	}
-	d := &draft{text: string(data)}
-	d.commentSource = d.text
+	raw := prior.raw
+	d := &draft{text: string(data), comments: prior.comments}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	if err := dec.Decode(&d.data); err != nil {
@@ -132,7 +149,11 @@ func (d *draft) reissue() (map[string]string, error) {
 		}
 		d.text = prefix + d.text[root.close:]
 		// Compare comments after intentional key rewrites, before replacing the registry.
-		d.commentSource = d.text
+		rewritten, err := ton.Parse(d.text, ton.ParseOptions{Strict: true, MaxDepth: 64})
+		if err != nil {
+			return nil, err
+		}
+		d.comments = rewritten.Comments
 		projected, err := keyReferences(literal(d.data), d.keys, mapping)
 		if err != nil {
 			return nil, err
@@ -175,13 +196,17 @@ func (d *draft) reissue() (map[string]string, error) {
 }
 
 func (d *draft) validate() error {
-	raw, err := readTON([]byte(d.text))
+	raw, err := projectWithComments([]byte(d.text), nil, documentInput, &d.validated.comments)
 	if err != nil {
 		return err
 	}
 	if string(raw) != literal(d.data) {
 		return fmt.Errorf("edit changed unrelated data or a key reference could not be rewritten safely")
 	}
+	if !slices.Equal(d.comments, d.validated.comments) {
+		return fmt.Errorf("edit would discard a comment inside the changed value")
+	}
+	d.validated.raw = raw
 	if d.cases != nil {
 		var l library
 		if err := json.Unmarshal(raw, &l); err != nil {
@@ -262,6 +287,10 @@ func editCommand(out io.Writer, action string, args []string) error {
 }
 
 func runEdit(out io.Writer, path string, opt editOptions) error {
+	return runEditContext(context.Background(), out, path, opt)
+}
+
+func runEditContext(ctx context.Context, out io.Writer, path string, opt editOptions) error {
 	info, err := os.Lstat(path)
 	if err != nil {
 		return err
@@ -278,6 +307,9 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 		return err
 	}
 	if !opt.preview && !bytes.Equal(data, next) {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if err := commitDraft(path, data, next, info); err != nil {
 			return err
 		}
@@ -287,6 +319,10 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 }
 
 func stageDraft(data []byte, opt editOptions) ([]byte, fields, error) {
+	return stageRevision(data, opt, &projection{})
+}
+
+func stageRevision(data []byte, opt editOptions, cache *projection) ([]byte, fields, error) {
 	hash := digest(data)
 	if opt.expected != "" && opt.expected != hash {
 		return nil, nil, fmt.Errorf("stale source SHA-256")
@@ -294,7 +330,7 @@ func stageDraft(data []byte, opt editOptions) ([]byte, fields, error) {
 	if opt.action == "reissue-keys" && !opt.preview && opt.expected == "" {
 		return nil, nil, fmt.Errorf("preview first and supply --if-sha256")
 	}
-	d, err := openDraft(data)
+	d, err := openRevision(data, hash, *cache)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -317,21 +353,9 @@ func stageDraft(data []byte, opt editOptions) ([]byte, fields, error) {
 		return nil, nil, err
 	}
 	next := []byte(d.text)
-	if !bytes.Equal(data, next) {
-		// A localized replacement must not silently discard an author's notes.
-		original, err := ton.Parse(d.commentSource, ton.ParseOptions{Strict: true, MaxDepth: 64})
-		if err != nil {
-			return nil, nil, err
-		}
-		candidate, err := ton.Parse(d.text, ton.ParseOptions{Strict: true, MaxDepth: 64})
-		if err != nil {
-			return nil, nil, err
-		}
-		if !slices.Equal(original.Comments, candidate.Comments) {
-			return nil, nil, fmt.Errorf("edit would discard a comment inside the changed value")
-		}
-	}
-	report["newSha256"] = digest(next)
+	d.validated.hash = digest(next)
+	*cache = d.validated
+	report["newSha256"] = cache.hash
 	report["specVersion"] = d.data["specVersion"]
 	if opt.preview || opt.action == "apply" || opt.action == "rename" {
 		report["diff"] = sourceDiff(data, next)

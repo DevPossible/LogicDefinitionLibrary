@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -50,7 +51,7 @@ func renameWorkspaceCommand(out io.Writer, args []string) error {
 	if err != nil {
 		return err
 	}
-	report, err := renameWorkspace(files, r)
+	report, err := renameWorkspace(context.Background(), files, r)
 	if err != nil {
 		return err
 	}
@@ -216,7 +217,7 @@ func loadRenameFiles(files []workspace.File) ([]*renameFile, error) {
 	return docs, nil
 }
 
-func renameWorkspace(files []workspace.File, r renameRequest) (fields, error) {
+func renameWorkspace(ctx context.Context, files []workspace.File, r renameRequest) (fields, error) {
 	file, err := workspace.Select(files, r.File)
 	if err != nil {
 		return nil, err
@@ -307,7 +308,7 @@ func renameWorkspace(files []workspace.File, r renameRequest) (fields, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err = saveGroup(root, rows, nil); err != nil {
+		if err = saveGroupContext(ctx, root, rows, nil); err != nil {
 			return nil, err
 		}
 	}

@@ -107,6 +107,10 @@ const (
 )
 
 func projectTON(data []byte, out any, input inputKind) ([]byte, error) {
+	return projectWithComments(data, out, input, nil)
+}
+
+func projectWithComments(data []byte, out any, input inputKind, comments *[]string) ([]byte, error) {
 	options := ton.ParseOptions{Strict: true, MaxDepth: 64}
 	doc, err := ton.Parse(string(data), options)
 	if err != nil {
@@ -258,6 +262,9 @@ func projectTON(data []byte, out any, input inputKind) ([]byte, error) {
 		if err := b.validate(); err != nil {
 			return nil, err
 		}
+	}
+	if comments != nil {
+		*comments = doc.Comments
 	}
 	return raw, nil
 }

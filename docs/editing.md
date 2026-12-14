@@ -292,6 +292,11 @@ and `newId`. Repeat with `apply`, the reviewed `ifSha256` and, for changed
 pins, `repin`. This commits the group immediately. Use `ldl_rename` for a
 staged local change.
 
+The [session design](decisions/0021-workspace.md) covers the protocol,
+validation and recovery model. A client can send `notifications/cancelled`
+with the pending request ID in `requestId`. Cancellation is best effort.
+Inspect the current revision before retrying a save that may have started.
+
 ## Save and recover multiple files
 
 Use `ldl_diff` on each changed file before calling `ldl_save_all` with

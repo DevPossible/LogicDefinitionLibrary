@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"flag"
@@ -158,6 +159,10 @@ func recoveryRoot() (string, error) {
 // Keep the original bytes until every replacement succeeds. On restart the
 // on-disk hashes indicate progress even if a crash followed a rename directly.
 func saveGroup(root string, rows []replacement, checkpoint func(int) error) error {
+	return saveGroupContext(context.Background(), root, rows, checkpoint)
+}
+
+func saveGroupContext(ctx context.Context, root string, rows []replacement, checkpoint func(int) error) error {
 	if len(rows) == 0 {
 		return fmt.Errorf("no staged changes")
 	}
@@ -171,6 +176,9 @@ func saveGroup(root string, rows []replacement, checkpoint func(int) error) erro
 			return fmt.Errorf("%s: %w", r.path, err)
 		}
 		records = append(records, backup{r.path, r.info.Mode(), r.original, digest(r.original), digest(r.next)})
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	if err := os.MkdirAll(root, 0700); err != nil {
 		return err

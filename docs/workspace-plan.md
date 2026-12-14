@@ -267,7 +267,7 @@ ldl mcp --folder ./definitions --recursive
 ldl mcp --workspace enterprise.workspace.ton
 ```
 
-- [ ] Time-box half a day to test a client handshake through the executable and
+- [x] Time-box half a day to test a client handshake through the executable and
   [npm launcher](../npm/ldl.cjs). Record the negotiated protocol version,
   dependency and license review, binary impact and cross-platform build results.
   Keep stdout for protocol messages and diagnostics on stderr. Test malformed
@@ -281,7 +281,7 @@ ldl mcp --workspace enterprise.workspace.ton
   `ldl_diff`, `ldl_undo`, `ldl_redo`, `ldl_save` and `ldl_discard`. Group a
   batch into one undo step. Mark save points, clear redo after a divergent
   edit and reject stale requests. Test two sessions editing one source.
-- [ ] Run the same transcript through both interfaces. Compare saved bytes,
+- [x] Run the same transcript through both interfaces. Compare saved bytes,
   diagnostics, references and diffs. Disconnect before save and verify no
   writes. Reopen after save and verify exactly the saved revision. Test every
   launch mode and a cross-file conflict during a session.
