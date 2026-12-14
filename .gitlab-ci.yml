@@ -29,7 +29,7 @@ verify:
 sign-release:
   stage: deploy
   image: mcr.microsoft.com/powershell:7.4-debian-12
-  needs: [package, portability]
+  needs: [package, portability, measure-workspace]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true"'
       when: manual
@@ -77,13 +77,17 @@ cli:
 measure-workspace:
   image: mcr.microsoft.com/powershell:7.4-debian-12
   needs: [cli]
-  when: manual
-  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG'
+    - when: manual
+      allow_failure: true
   script:
     - chmod +x .build/native/ldl-linux-amd64
     - pwsh -NoProfile -File scripts/measure-workspace.ps1 -CLI .build/native/ldl-linux-amd64 > .build/workspace-measurements.json
     - cat .build/workspace-measurements.json
+    - pwsh -NoProfile -File scripts/Test-WorkspaceLimits.ps1 -Path .build/workspace-measurements.json
   artifacts:
+    when: always
     paths: [.build/workspace-measurements.json]
     expire_in: 30 days
 

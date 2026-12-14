@@ -59,11 +59,13 @@ sample applications. They do not establish doctrines for this project.
   Give new scenarios their own IDs. Review the proposed contracts below and
   record significant decisions in [decision records](decisions/). Keep accepted
   records intact. Pull only Approved scenarios using the supplied AA-SDLC scripts.
-- [ ] Before implementation, compare HEAD and page versions with this baseline.
+- [x] Before implementation, compare HEAD and page versions with this baseline.
   Reconcile changes, record confirmation and size the work on LDL-7. Map the
   confirmed checklist to stories and subtasks with tests and dependencies.
   Keep the linked [website story](https://devpossible.atlassian.net/browse/LDL-2)
-  responsible for LDLSpec.com.
+  responsible for LDLSpec.com. LDL-8 through LDL-17 track the five work
+  groups and their verification subtasks. A repeat import found the same
+  ten page versions and 57 Draft scenarios.
 
 ## 1. Reusable governance
 
@@ -292,7 +294,7 @@ ldl mcp --workspace enterprise.workspace.ton
   startup, query and edit latency, response sizes, memory and full reparses.
   Compare against individual CLI invocations. Verify no full document is returned for a single-entity
   query and no unrelated files change.
-- [ ] Agree on release-runner regression limits from the
+- [x] Agree on release-runner regression limits from the
   [measured baseline](decisions/0021-workspace.md#design-session-measurements).
 
 ## 7. Adoption, evidence and rollback

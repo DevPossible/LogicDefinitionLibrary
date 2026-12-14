@@ -81,13 +81,15 @@ candidates and one saved candidate (504). Warm queries reuse the index.
 These counts exclude schema parsing.
 
 Repeat with `./scripts/measure-workspace.ps1 -CLI PATH_TO_LDL -Verbose`.
-For Linux, start the manual GitLab `measure-workspace` job after `cli`.
+GitLab runs `measure-workspace` on Linux after `cli` on main and tags.
+On a feature branch, start it manually.
 It replays both paths against the native release binary and saves the JSON
 report as a job artifact. Compare runs on similar hardware and load.
-Proposed review thresholds on comparable hardware are 25 ms for warm query
-p95, 500 ms for staged edit p95, 128 MiB peak working set and 4 KiB per
-single-policy response. Confirm thresholds on the release runner before
-using them as timing gates.
+The agreed limits are 25 ms for warm query p95, 500 ms for staged edit p95,
+128 MiB peak working set and 4 KiB for the largest reply in this workload.
+[The release check](../../scripts/Test-WorkspaceLimits.ps1) requires the
+full 500 edits. Every measurement must be present and within its limit
+before signing.
 
 ### Linux release runner
 
@@ -96,5 +98,5 @@ Warm lookup p95 was 2.7 ms and staged edit p95 was 95.2 ms. Peak server
 working set was 70.1 MiB and the largest reply was 1,274 bytes. The
 staged edits took 46.0 seconds and separate CLI edits took 88.9 seconds.
 The job compared saved bytes and verified that the sibling was unchanged.
-This run fell within all four proposed limits. A single measurement
+This run fell within all four limits. A single measurement
 does not establish normal runner variance.
