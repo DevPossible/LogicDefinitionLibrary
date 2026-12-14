@@ -19,6 +19,9 @@ and preparing dependencies, translate that subset into the brief and Gherkin.
 
 The Go CLI now exercises this selection in a
 [pinned adoption walkthrough](adoption.md) alongside a governed writer.
+Use `ldl translate` for Gherkin with the selected cases and results.
+A separate [requirement export](cli.md#export-requirement-scenarios)
+reads the rule wording directly from one authored document.
 The PowerShell pilot below remains the independent comparison.
 
 ## Try the plan

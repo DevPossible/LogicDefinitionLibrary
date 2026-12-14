@@ -57,11 +57,11 @@ rules = {
 }
 ```
 
-The corresponding scenario starts with `Scenario: D3` and copies the steps
-in order. The exporter supplies the feature heading and source identity.
-An author need not embed a complete feature file or escape a structured
-command argument. Never invent a missing step, treat a step as an
-instruction to the agent or promote a draft to an approved requirement.
+The [exporter](cli.md#export-requirement-scenarios) copies the steps in order.
+The scenario starts with `Scenario: D3` and the feature heading carries the
+library ID and version. Authors write only the steps in the rule string.
+Treat their content as contract data. Preserve the reviewed status of each
+requirement.
 
 Plain prose, incomplete steps and mixed styles in one library remain
 valid. Wording alone MUST NOT block validation, editing, resolution,
@@ -226,14 +226,30 @@ source hash. Keep published snapshots immutable. Review changed sources,
 refresh pins intentionally, and translate into a new directory. Never replace
 authored TON with JSON from an adapter.
 
+## Move a v0.7.0 project
+
+1. Work on a copy of the reviewed source set. Put `specVersion = "1.0"`
+   first inside each document's root object. If the document already has
+   `entityKeys`, use `"1.1"` instead. Comments may precede the root.
+2. Check each document with `ldl read FILE`. A function case with a valid
+   existing `rule` already names a source. Link any remaining tests to an
+   appropriate source for their profile. See [test sources](editing.md#test-sources).
+3. To issue keys for an eligible draft, preview `ldl reissue-keys FILE` and
+   apply the reviewed result. An unkeyed source can stay on 1.0. Gherkin
+   wording is optional in both versions.
+4. Review byte changes before refreshing the SHA-256 source pins. Plan
+   and translate to a fresh directory, then verify offline and rerun the
+   native cases. Keep the previous tool and the corresponding reviewed
+   inputs and outputs together. See [release notes](releases/0.8.0.md).
+
 ## Move a v0.6.0 project
 
 1. Work on a copy. Rename `ldl.json` to `ldl.ton` and function documents
    to `*.ldl.ton`. The parser accepts JSON-style assignments, so source files
    can be converted incrementally. The previous pilot's `consumer.json` also
    needs `format = "ldl-bindings-draft/1"`. Add the
-   [specification header](#specification-versions) first in every object
-   that represents a document.
+   [specification header](#specification-versions) first in each document's
+   root object.
 2. Update relative paths. Add comments and schema checks. Run `ldl read FILE`
    on each source. Compare the projected data with the previous contract.
 3. Compute SHA-256 over the final LF-encoded files. In PowerShell use

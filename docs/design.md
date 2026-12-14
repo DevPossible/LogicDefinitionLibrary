@@ -137,7 +137,8 @@ Prefer [basic Gherkin in requirements](ton.md#requirement-wording) so
 tools can copy context, action and expected outcome into scenarios
 without interpreting prose. Keep other wording usable throughout the
 workflow. Test coverage, approval and observed outcomes remain separate
-questions.
+questions. Export requirement text with [`ldl gherkin`](cli.md#export-requirement-scenarios)
+and translate pinned cases with `ldl translate`.
 
 ## From a working copy to a reviewed input
 

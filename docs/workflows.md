@@ -27,6 +27,11 @@ Use a disposable copy for [editing](editing.md). Review proposed changes
 with `--dry-run` or `ldl_diff`. For adoption, verify the saved files
 with an independent runner after reviewing the new pins.
 
+When drafting a rule, prefer [Given, When and Then](ton.md#requirement-wording)
+where the behavior fits. Run [`ldl gherkin FILE`](cli.md#export-requirement-scenarios)
+to review recognizable steps and prose together. Keep the concrete cases
+linked to their source and review the two artifacts together before publication.
+
 ## When a library contains several definitions
 
 The [checkout example](definitions.md) adds a second use case. A publisher groups its

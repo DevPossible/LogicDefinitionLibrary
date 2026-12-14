@@ -14,7 +14,9 @@ Prefer [Given, When and Then](ton.md#requirement-wording) in the
 requirement text. A scenario says what should happen. A case supplies
 concrete inputs and expectations. An observation records what actually
 happened. Keep all three distinct. Free-form wording never invalidates
-a requirement or removes its cases.
+a requirement or removes its cases. Use [`ldl gherkin`](cli.md#export-requirement-scenarios)
+to share a draft's requirements for review. Use the translated cases and
+an independent runner to verify the outcomes.
 
 ## Trace an obligation to an observation
 

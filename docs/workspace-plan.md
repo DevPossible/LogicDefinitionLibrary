@@ -343,7 +343,7 @@ credentials, private ticket content or session state in public artifacts.
 
 ### Source and supporting documentation
 
-- [ ] Update [design](design.md), decisions, [definitions](definitions.md),
+- [x] Update [design](design.md), decisions, [definitions](definitions.md),
   [TON](ton.md), [behavioral contracts](behavioral-contracts.md),
   [selection](selection.md), [applications](applications.md) and
   [UX intent](ux-intent.md). Show scope, inheritance, authority, evidence,
@@ -354,7 +354,7 @@ credentials, private ticket content or session state in public artifacts.
   Cover every command and MCP tool, client setup, JSON errors, schema versions,
   migration, recovery and rollback. Run the documented examples from a clean
   checkout and an installed package.
-- [ ] Refresh sample TON, manifests, checked-in generated examples, skill
+- [x] Refresh sample TON, manifests, checked-in generated examples, skill
   references, metadata and the [review skill template](../scripts/reviews.skill.in).
   Regenerate through the supplied tools and check output drift. Add versioned
   release notes, retaining historical instructions for earlier versions.

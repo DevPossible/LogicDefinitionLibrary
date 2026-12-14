@@ -37,8 +37,12 @@ From a checkout, use Go 1.25+ to try this revision even with an older CLI instal
 
 ```sh
 go run . read docs/examples/discount.ldl.ton
+go run . gherkin docs/examples/discount.ldl.ton
 go run . validate --manifest docs/examples/discount.consumer.ton
 ```
+
+The [export](docs/cli.md#export-requirement-scenarios) shows D1 as a scenario
+and D2 as a comment. Both rules keep their linked cases.
 
 ## Review an edit before saving
 
@@ -49,7 +53,8 @@ allocates keys and shows the diff. Review it before running the final line.
 ```powershell
 $file = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).ldl.ton"
 Copy-Item docs/examples/discount.ldl.ton $file
-$edit = @('add', $file, 'requirement', 'D3', '--text', 'Zero percent saves nothing.',
+$edit = @('add', $file, 'requirement', 'D3', '--given', 'a price in cents',
+          '--when', 'the discount rate is zero percent', '--then', 'the amount saved is zero cents',
           '--case-id', 'zeroRate', '--arg-number', '300', '--arg-number', '0', '--result-number', '0')
 $preview = go run . @edit --dry-run | ConvertFrom-Json
 $preview.diff

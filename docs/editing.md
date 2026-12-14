@@ -54,7 +54,8 @@ An update replaces supplied lists and retains omitted properties.
 
 | Kind | Property flags |
 | --- | --- |
-| requirement, tenet, doctrine | `--text` |
+| requirement | `--text` or `--given`, `--when` and `--then` |
+| tenet, doctrine | `--text` |
 | case | `--source-key`, repeated `--arg-number`, `--arg-string`, `--arg-bool` or `--arg-null` in argument order, and one corresponding `--result-*` or `--error` |
 | policy | `--requirement`, `--applies-to`, `--requires`, `--forbids`, `--decisions` or `--decision-key` |
 | guidance | `--recommendation`, `--applies-to` |
@@ -68,6 +69,26 @@ decisions. For example, preview a policy against the draft governance library.
 ```powershell
 go run . add docs/examples/governance.ldl.ton policy P004 --requirement 'Audit every edit.' --applies-to userEdits --applies-to imports --requires auditSystem --decision-key DC1 --dry-run
 ```
+
+## Write requirement steps
+
+Prefer [Gherkin wording](ton.md#requirement-wording) for a requirement with
+clear context, action and outcome. On a disposable copy of the discount
+example, update D1 and preview the result.
+
+```powershell
+ldl update discount.ldl.ton requirement D1 --given "an integer price from 0 to 1000000 cents" --given "an integer percent from 0 to 100" --when "the discount is calculated" --then "return round.nearest(price times percent, 100) cents" --dry-run
+```
+
+A step edit replaces the full wording. Supply all three flags for an
+exportable scenario. Repeat `--given` or `--then` to append `And` steps to
+that group. Use `--text` for prose or to write steps with explicit `And`
+or `But` keywords. The same rule ID keeps its case links. A new
+requirement still needs a linked case.
+
+For MCP and batch edits, put `given`, `when` and `then` in `properties`.
+Use strings for single steps and arrays of strings for repeated `given`
+or `then` steps. Supply `text` on its own when using free-form wording.
 
 ## Keys
 
@@ -188,10 +209,12 @@ Pass `--from -` to read the changes from stdin. The file can also include
 operation rejects the entire batch. The diff shows byte offsets and up to
 4096 bytes on each side of the change. Inspect `operations` for individual
 edits when excerpts are truncated. Add `--json` for structured failure
-details on stdout and a nonzero exit code on failure. Use `--human` for a
-short summary of the count, path and hashes.
+details on stdout and a nonzero exit code on failure. The diagnostic
+includes `code`, `path` and `message`. An identified operation adds its
+one-based position and, when available, `action`, `kind` and `id`. Use
+`--human` for a short summary of the count, path and hashes.
 
-Properties use `text`, `members`, `memberKeys`, `sourceKey`, `args`,
+Properties use `text`, `given`, `when`, `then`, `members`, `memberKeys`, `sourceKey`, `args`,
 `result`, `error`, `appliesTo`, `decisionKeys`, `alternatives` or the
 corresponding property name in the TON draft. An omitted field retains its
 value. A null result is a literal null. A null optional policy list clears it.
@@ -248,7 +271,7 @@ are skipped or rejected. An explicit file list cannot contain duplicates.
 Run `ldl mcp --file FILE` to serve the draft in the foreground until
 Ctrl+C or an authenticated stop request. Add `--background` to start a
 separate process and return once the listener is ready. Both print one
-JSON record with the server PID, absolute file, transport, protocol version,
+JSON record with the server PID, scoped files, transport, protocol version,
 loopback URL, token file and stop URL. Use the printed server PID, which
 differs from the launcher PID in background mode.
 
@@ -270,6 +293,12 @@ token to close one session and discard its unsaved changes. For an agent host th
 use `ldl mcp --file FILE --stdio`. It prints startup details on stderr,
 reserves stdout for the protocol and exits on EOF.
 
+In a stdio client, set the command to the installed `ldl` executable and
+the arguments to `mcp`, `--file`, an absolute path to the draft, and
+`--stdio`. Configure multiple files by repeating `--file`. An HTTP client
+uses the printed URL and bearer token. Use the client's support for
+Streamable HTTP and protocol initialization.
+
 Follow the [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
 and call the [tool](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 `ldl_reissue_keys` with no arguments for the same JSON preview. Pass
@@ -289,7 +318,37 @@ edit. `ldl_list`, `ldl_get`, `ldl_search`, `ldl_references` and `ldl_impact`
 accept the corresponding query fields. Supply `id` for lookups or `text`
 for searches. Optional fields are `kind`, `file`, `offset` and `limit`.
 Changed files are reindexed on the next query. Read-only files support
-previews. Launching with `--read-only` applies that restriction to all files.
+queries, validation, diffs and key reissue previews. Launching with
+`--read-only` applies that restriction to all files.
+
+### Tool reference
+
+Use `tools/list` to inspect the server's current input schemas. Send
+`tools/call` with the tool name and an `arguments` object. The tool result
+contains text with the report or an error. A tool failure sets `isError`.
+
+| Tool | Arguments and result |
+| --- | --- |
+| `ldl_files` | Pass `{}` for the paths and permissions fixed at launch. |
+| `ldl_list` | Optionally filter by `file` and `kind`. |
+| `ldl_get` | Use `id` and optionally `kind` and `file` for a single entry. |
+| `ldl_search` | Supply `text` and optionally `kind` and `file`. |
+| `ldl_references`, `ldl_impact` | Supply `id` and optionally `kind` and `file` for direct or transitive incoming links. |
+| `ldl_add`, `ldl_update` | Supply `kind`, `id` and `properties`. Add accepts `before` or `after`. |
+| `ldl_remove`, `ldl_rename` | Supply `kind` and `id`. Rename also requires `newId`. |
+| `ldl_apply` | Supply an ordered `operations` array for one staged transaction. |
+| `ldl_validate`, `ldl_diff` | Validate the buffer or compare it with its last save point. |
+| `ldl_undo`, `ldl_redo` | Move one transaction backward or forward in buffer history. |
+| `ldl_save`, `ldl_discard` | Save one buffer or reload it from disk and clear its history. |
+| `ldl_save_all` | Pass `{}` to save all dirty buffers in the session. |
+| `ldl_reissue_keys` | Preview with optional `file`. To write immediately, pass `apply` and the reviewed `ifSha256`. |
+| `ldl_rename_workspace` | Supply `file`, `kind`, `id` and `newId`. To write immediately, pass `apply`, the reviewed `ifSha256` and `repin` if needed. |
+
+Queries accept paging fields `offset` and `limit`. For single-file buffer
+tools, include `file` when the scope has multiple documents. Pass
+`ifSha256` to guard the buffer revision. Use `owner` on nested entries when
+needed to select the parent. Run the [Gherkin exporter](cli.md#export-requirement-scenarios)
+from the CLI against the saved draft.
 
 ## Design sessions
 

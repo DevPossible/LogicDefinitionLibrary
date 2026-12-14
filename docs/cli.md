@@ -1,6 +1,6 @@
 # Use LDL from the command line
 
-**LDL-4 through LDL-7 · experimental** · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md) · [TON decision](decisions/0018-ton.md)
+**CLI 0.8.0 · experimental** · [Release notes](releases/0.8.0.md) · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md)
 
 See [combining documents](composition.md) for `bundle`, `unbundle`,
 `merge` and offline use of a bundled manifest.
@@ -58,8 +58,8 @@ Other detected destinations can still receive the skill. Use
 
 ## Run a local example
 
-Use a build with `ldl read` in its help. For v0.6.0 and earlier use examples
-from the matching source tag. See [TON authoring and migration](ton.md).
+Use CLI 0.8.0 with the examples from the matching release. For older
+projects see [TON authoring and migration](ton.md#move-a-v070-project).
 
 The [samples](https://github.com/DevPossible/LogicDefinitionLibrary/tree/main/docs/examples)
 and [PowerShell pilot](enterprise.md) stay in the GitHub repository.
@@ -81,6 +81,7 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 | Command | What to expect |
 | --- | --- |
 | `read FILE` | Check one TON document against its built-in profile and author schemas. Print JSON for adapters without following dependencies. |
+| `gherkin FILE [--out NEW.feature]` | Export recognizable requirement text as scenarios. Keep prose requirements in comments. |
 | `licenses` | Display the embedded TON dependency notice. |
 | `validate` | Check the local manifest, every declared source, pins, graph and case references. Report two operations and 15 cases. |
 | `plan` | Print the proposed lock as JSON. Look for `example/round@1.0.0#nearest` before `example/discount@1.0.0#discount`. |
@@ -93,6 +94,26 @@ ldl verify --manifest docs/examples/discount.consumer.ton --out candidate --lock
 resolution, translation and verification. Use a separate path for each
 candidate. Commands return 0 on success and 1 with a diagnostic on failure.
 The manifest target is a local label. It makes no platform compatibility claim.
+
+## Export requirement scenarios
+
+```sh
+ldl gherkin docs/examples/discount.ldl.ton
+ldl gherkin docs/examples/discount.ldl.ton --out discount-requirements.feature
+```
+
+The command reads function, domain and acceptance documents. It prints an
+English feature to stdout by default or creates a fresh file with `--out`.
+The discount example shows D1 as a scenario and D2 as a requirement comment.
+Scenario names and `@rule.*` tags carry the requirement identity. Domain
+requirements use qualified names. If a requirement has a key, a tag such as
+`@RQ1` carries that key.
+
+Recognition requires a `Given`, a `When` and a `Then` in order with one step
+per line. A group can continue with `And` or `But`. A requirement with prose
+or incomplete steps appears in a comment. Use `ldl translate` for the
+selected cases and their expected results. Review [requirement wording](ton.md#requirement-wording)
+and [structured edit flags](editing.md#write-requirement-steps).
 
 ## Bring another function
 
@@ -118,9 +139,26 @@ The manifest target is a local label. It makes no platform compatibility claim.
 ## Edit a draft
 
 The [editing guide](editing.md) covers property flags, insertion by key,
-test sources and previewing a key reset through the CLI or MCP. These commands
-require 0.8.0 or later. Review the changed bytes and refresh
-consumer pins separately.
+test sources and previewing a key reset through the CLI or MCP. Review
+the changed bytes and refresh consumer pins separately.
+
+## Command reference
+
+Run `ldl help` for the available syntax. The guides below include runnable
+examples and describe the limits of each operation.
+
+| Command | Role and references |
+| --- | --- |
+| `help`, `version`, `licenses` | Show usage, the installed version or the embedded TON license. See [setup](#project-setup) and [version checks](#export-and-update-skills). |
+| `init`, `install`, `export`, `update --skills`, `update --check` | Install, inspect or update local project skills and check for a CLI release. See [skill setup](#project-setup) and [updates](#export-and-update-skills). |
+| `read`, `gherkin` | Check a single document and print JSON, or [export requirement scenarios](#export-requirement-scenarios). |
+| `list`, `get`, `search`, `references`, `impact` | Browse a file or [scoped workspace](editing.md#workspace-queries) by name, type, text or incoming links. |
+| `add`, `update FILE`, `remove`, `rename` | [Change one draft](editing.md) with property flags and an optional preview. |
+| `apply`, `reissue-keys` | [Apply ordered operations](editing.md#rename-and-batch-edits) or [reissue local keys](editing.md#reissue-keys). |
+| `rename-workspace`, `recover` | [Preview and apply a cross-file rename](editing.md#review-a-cross-file-rename) or [restore an interrupted group save](editing.md#save-and-recover-multiple-files). |
+| `mcp` | Start an agent-managed or local HTTP server. See [client setup and tools](editing.md#mcp). |
+| `bundle`, `unbundle`, `merge` | [Transport exact documents or create a fresh draft](composition.md). |
+| `explain`, `plan`, `validate`, `resolve`, `translate`, `verify`, `check` | Follow pinned [function sources](#run-a-local-example), inspect [governance](#inspect-a-governance-set) or [adopt a domain operation](adoption.md). Supported flags depend on the input and command. |
 
 ## Give the agent the brief
 
