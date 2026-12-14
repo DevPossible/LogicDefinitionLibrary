@@ -2,6 +2,9 @@
 
 **LDL-4 through LDL-7 · experimental** · [Design](design.md) · [CLI decision](decisions/0017-go-cli.md) · [TON decision](decisions/0018-ton.md)
 
+See [combining documents](composition.md) for `bundle`, `unbundle`,
+`merge` and offline use of a bundled manifest.
+
 ## Project setup
 
 Install with Node.js 22 or later, then run the CLI in your project directory.

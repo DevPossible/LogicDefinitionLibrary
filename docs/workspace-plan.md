@@ -222,21 +222,23 @@ ldl apply discount.ldl.ton --from changes.ton
 Follow [decision 0004](decisions/0004-resolution.md) and the
 [Resolved LDL model](decisions/0013-resolved-ldl.md). Keep inputs immutable.
 
-| Proposed command | Expected output |
+See [combining documents](composition.md) for tested examples.
+
+| Command | Expected output |
 | --- | --- |
 | `ldl bundle a.ldl.ton b.ldl.ton --out sales.bundle.ton` | One portable container with independent documents, source bytes, identities, pins and digests |
-| `ldl merge a.ldl.ton b.ldl.ton --out sales.ldl.ton` | One new editable draft with an explicit identity, compatible definitions and traceable origins |
+| `ldl merge a.ldl.ton b.ldl.ton --id example/sales --version 1.0.0 --out sales.ldl.ton` | One new editable draft with an explicit identity, compatible definitions and traceable origins |
 | `ldl resolve --manifest ldl.ton --out generated` | The existing per-target selection and lock, extended only for supported profiles |
 
-- [ ] Specify and validate bundle membership. Round-trip three inputs, including
+- [x] Specify and validate bundle membership. Round-trip three inputs, including
   comments and schemas, byte for byte. Detect tampering. Avoid machine-specific
   paths. Verify deterministic output under reordered input.
-- [ ] Define compatible merge profiles, output metadata, namespace mappings,
+- [x] Define compatible merge profiles, output metadata, namespace mappings,
   retained provenance and schema reconciliation. Combine disjoint definitions,
   deduplicate identical qualified entities and preserve meaningful array order.
   Require explicit resolution for incompatible identities, licenses, schemas,
   aliases, versions, references or mandatory policies. Show both source paths.
-- [ ] Revalidate the merged candidate before creating a fresh output. Test an
+- [x] Revalidate the merged candidate before creating a fresh output. Test an
   overlapping destination, a conflict in the last input and a failed write.
   Reopen successful output in the editor. Compare the original discount plan
   with resolution from the same bundled inputs, including the rounding edge.

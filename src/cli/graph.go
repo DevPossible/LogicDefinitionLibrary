@@ -131,7 +131,9 @@ func (l library) validate() (string, error) {
 }
 
 // A pin authorizes one exact local document under the consumer directory.
-func (s source) read(root *os.Root, used map[string]string) ([]byte, error) {
+type sourceReader interface{ ReadFile(string) ([]byte, error) }
+
+func (s source) read(root sourceReader, used map[string]string) ([]byte, error) {
 	if !identity.MatchString(s.ID) || !semver.MatchString(s.Version) || !fs.ValidPath(s.Path) || strings.ContainsAny(s.Path, "\\:") {
 		return nil, fmt.Errorf("invalid source %q or unsafe path %q", s.ID, s.Path)
 	}
@@ -149,9 +151,28 @@ func (s source) read(root *os.Root, used map[string]string) ([]byte, error) {
 	return data, nil
 }
 
-func resolve(path string) (graph, error) {
+func resolve(path, bundlePath string) (graph, error) {
 	var g graph
-	raw, err := os.ReadFile(path)
+	var root sourceReader
+	if bundlePath != "" {
+		b, err := readBundle(bundlePath)
+		if err != nil {
+			return g, err
+		}
+		if !validMember(path) {
+			return g, fmt.Errorf("invalid bundle manifest name")
+		}
+		b.base = filepath.ToSlash(filepath.Dir(path))
+		root = b
+	} else {
+		dir, err := os.OpenRoot(filepath.Dir(path))
+		if err != nil {
+			return g, err
+		}
+		defer dir.Close()
+		root = dir
+	}
+	raw, err := root.ReadFile(filepath.Base(path))
 	if err != nil {
 		return g, err
 	}
@@ -162,11 +183,6 @@ func resolve(path string) (graph, error) {
 	if r.Format != "ldl-consumer-draft/1" || !name.MatchString(r.Target) || len(r.Roots) == 0 || len(r.Sources) == 0 {
 		return g, fmt.Errorf("expected ldl-consumer-draft/1, target, roots and pinned sources")
 	}
-	root, err := os.OpenRoot(filepath.Dir(path))
-	if err != nil {
-		return g, err
-	}
-	defer root.Close()
 	libs := map[string]library{}
 	used := map[string]string{}
 	for _, s := range r.Sources {

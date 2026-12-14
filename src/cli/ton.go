@@ -90,15 +90,23 @@ func checkValues(value any) error {
 }
 
 func readTON(data []byte) ([]byte, error) {
-	return projectTON(data, nil, false)
+	return projectTON(data, nil, documentInput)
 }
 
 func decode(data []byte, out any) error {
-	_, err := projectTON(data, out, false)
+	_, err := projectTON(data, out, documentInput)
 	return err
 }
 
-func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
+type inputKind int
+
+const (
+	documentInput inputKind = iota
+	inlineInput
+	memberInput
+)
+
+func projectTON(data []byte, out any, input inputKind) ([]byte, error) {
 	options := ton.ParseOptions{Strict: true, MaxDepth: 64}
 	doc, err := ton.Parse(string(data), options)
 	if err != nil {
@@ -107,7 +115,7 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	if doc.Root == nil {
 		return nil, fmt.Errorf("expected an LDL object")
 	}
-	if err := checkSpec(string(data), doc.Root, embedded); err != nil {
+	if err := checkSpec(string(data), doc.Root, input == inlineInput); err != nil {
 		return nil, err
 	}
 	if err := checkValues(doc.Root); err != nil {
@@ -116,6 +124,11 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	format, _ := doc.Root.Properties["format"].(string)
 	var profile string
 	switch format {
+	case "ldl-bundle-draft/1":
+		if input != documentInput {
+			return nil, fmt.Errorf("nested bundles are unsupported")
+		}
+		profile = "bundle"
 	case "ldl-changes-draft/1":
 		profile = "changes"
 	case "ldl-workspace-draft/1":
@@ -187,6 +200,8 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	// Reading or explaining governance must check the same local references.
 	if out == nil {
 		switch profile {
+		case "bundle":
+			out = &bundle{}
 		case "changes":
 			out = &changeSet{}
 		case "workspace":
@@ -236,6 +251,11 @@ func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	}
 	if request, ok := out.(*governanceRequest); ok {
 		if err := request.validate(); err != nil {
+			return nil, err
+		}
+	}
+	if b, ok := out.(*bundle); ok {
+		if err := b.validate(); err != nil {
 			return nil, err
 		}
 	}

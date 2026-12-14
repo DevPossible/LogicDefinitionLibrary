@@ -61,6 +61,14 @@ try {
   assert.equal(JSON.parse(ldl(['read', resolve('docs/examples/discount.ldl.ton')])).cases.length, 10);
   const scratch = join(cwd, 'session draft.ton');
   const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
+  const pricing = ['discount', 'round'].map(name => resolve('docs/examples/' + name + '.ldl.ton'));
+  ldl(['bundle', ...pricing, manifest[1], '--out', 'pricing.bundle.ton']);
+  const bundled = ['--bundle', 'pricing.bundle.ton', '--manifest', 'discount.consumer.ton'];
+  assert.equal(ldl(['plan', ...bundled]), ldl(['plan', ...manifest]));
+  ldl(['unbundle', 'pricing.bundle.ton', '--out', 'sources']);
+  assert.deepEqual(readFileSync(join(cwd, 'sources/discount.ldl.ton')), source);
+  ldl(['merge', ...pricing, '--id', 'example/pricing', '--version', '1.0.0', '--domain', 'pricing', '--out', 'merged.ton']);
+  assert.deepEqual(JSON.parse(ldl(['read', 'merged.ton'])).domain.definitions.discount.calls, ['nearest']);
   writeFileSync(scratch, source);
   const requests = [
     { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'npm-test', version } } },

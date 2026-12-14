@@ -89,7 +89,7 @@ func (r *governanceRequest) validate() error {
 	if len(r.Inline) > 0 {
 		// Validate against the same trusted profile without resolving any files.
 		r.local = &governance{}
-		if _, err := projectTON(r.Inline, r.local, true); err != nil {
+		if _, err := projectTON(r.Inline, r.local, inlineInput); err != nil {
 			return fmt.Errorf("inline: %w", err)
 		}
 	}

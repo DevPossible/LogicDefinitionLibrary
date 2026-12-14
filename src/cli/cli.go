@@ -22,6 +22,9 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl install [--workflow NAME] [--agent AGENT]
   ldl export (--list | --out NEW_DIRECTORY) [--workflow NAME]
   ldl read FILE
+  ldl bundle FILE FILE ... --out NEW.bundle.ton [--root DIRECTORY]
+  ldl unbundle FILE --out NEW_DIRECTORY
+  ldl merge FILE FILE ... --id OWNER/NAME --version X.Y.Z --out NEW.ton [--domain NAME]
   ldl list FILE [--kind KIND] [--offset N] [--limit N]
   ldl search FILE TEXT [--kind KIND]
   ldl get|references|impact FILE KIND ID
@@ -32,6 +35,7 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl reissue-keys FILE [--apply --if-sha256 HASH]
   ldl mcp (--file FILE ... | --folder DIR [--recursive] | --workspace FILE) [--read-only] [--background | --stdio]
   ldl validate|plan [--manifest ldl.ton]
+  ldl plan|validate|resolve|translate|check|verify --bundle FILE [--manifest NAME]
   ldl validate|plan --governance FILE [--exceptions FILE]
   ldl explain OWNER/NAME[@VERSION[#OPERATION]] [--manifest ldl.ton]
   ldl explain SET --governance FILE [--scope LABEL]
@@ -164,6 +168,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var manifest, out, workflow, agent, query string
+	var bundlePath string
 	var governanceFile, scope, exceptions string
 	var list, check, skills, apply bool
 	params := args[1:]
@@ -176,6 +181,10 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	case "read":
 		return readDocument(stdout, params)
+	case "bundle", "unbundle":
+		return bundleCommand(stdout, cmd, params)
+	case "merge":
+		return mergeCommand(stdout, params)
 	case "list", "get", "search", "references", "impact":
 		return queryCommand(stdout, cmd, params)
 	case "mcp":
@@ -211,6 +220,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		flags.BoolVar(&check, "check", false, "check the latest release")
 	case "plan", "validate", "resolve", "translate", "check", "verify":
 		flags.StringVar(&manifest, "manifest", "ldl.ton", "local manifest")
+		flags.StringVar(&bundlePath, "bundle", "", "resolve inside this portable bundle")
 		if cmd == "plan" || cmd == "validate" {
 			flags.StringVar(&governanceFile, "governance", "", "consumer governance file")
 			flags.StringVar(&exceptions, "exceptions", "", "reviewed consumer exceptions")
@@ -241,7 +251,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 			return fmt.Errorf("explain requires owner/name, owner/name@version, owner/name@version#operation or a governance set")
 		}
 		if governanceFile != "" {
-			if manifest != "" {
+			if manifest != "" || bundlePath != "" {
 				return fmt.Errorf("choose --governance or --manifest")
 			}
 			return explainGovernance(stdout, governanceFile, query, scope)
@@ -257,7 +267,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		selected := map[string]bool{}
 		flags.Visit(func(f *flag.Flag) { selected[f.Name] = true })
 		if selected["governance"] || selected["exceptions"] {
-			if selected["manifest"] || governanceFile == "" || selected["exceptions"] && exceptions == "" {
+			if selected["manifest"] || bundlePath != "" || governanceFile == "" || selected["exceptions"] && exceptions == "" {
 				return fmt.Errorf("use --governance FILE [--exceptions FILE] without --manifest")
 			}
 			return planGovernance(stdout, governanceFile, exceptions, cmd == "validate")
@@ -284,7 +294,7 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	if cmd == "init" || cmd == "install" {
 		return installSkills(stdin, stdout, source, workflow, agent)
 	}
-	g, err := resolve(manifest)
+	g, err := resolve(manifest, bundlePath)
 	if err != nil {
 		return err
 	}

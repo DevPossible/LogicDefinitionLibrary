@@ -5,6 +5,9 @@ An authored document is one UTF-8 object. Use `=` for assignment, commas
 between fields and quoted names for keys containing punctuation. Use `//` or
 `/* ... */` for rationale. Triple quotes let a rule span several lines.
 
+For lossless transport or a new editable library, see
+[combining documents](composition.md).
+
 ## Specification versions
 
 Put `specVersion` first inside the root object of every LDL file. Comments
