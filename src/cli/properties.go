@@ -87,7 +87,12 @@ func (opt editOptions) propertyFlags(f *flag.FlagSet) {
 	case "set":
 		multi("member", "")
 		multi("member-key", "")
-	case "tenet", "doctrine", "requirement":
+	case "requirement":
+		single("text", "")
+		multi("given", "given")
+		multi("then", "then")
+		f.Func("when", "action", func(v string) error { return assign("when", []string{v}) })
+	case "tenet", "doctrine":
 		single("text", "")
 	case "decision":
 		for _, key := range []string{"title", "status", "context", "decision", "consequences", "supersedes"} {

@@ -18,7 +18,10 @@
   operation = "discount(cents, percent) -> integer | error",
   rules = {
     D1 = """
-      For integer cents 0..1000000 and integer percent 0..100, return round.nearest(cents times percent, 100). This is the amount saved.
+      Given an integer price in cents from 0 to 1000000
+      And an integer percent from 0 to 100
+      When the discount is calculated
+      Then return round.nearest(cents times percent, 100). This is the amount saved.
       """,
     D2 = "Return RANGE before multiplication for an argument outside its domain. Do not coerce non-integers."
   },

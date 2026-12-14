@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/DevPossible/devpossible-ton/src/Go"
 )
 
 func TestTONProfiles(t *testing.T) {
@@ -108,13 +110,29 @@ func TestTONValidationLayers(t *testing.T) {
 
 func TestPublishedTONExamples(t *testing.T) {
 	for _, path := range []string{"../../docs/ton.md", "../../skills/ldl-extract/references/draft.md"} {
-		_, block, found := strings.Cut(string(read(t, path)), "```ton\n")
-		text, _, closed := strings.Cut(block, "\n```")
-		if !found || !closed {
-			t.Fatalf("missing TON example in %s", path)
+		markdown := strings.ReplaceAll(string(read(t, path)), "\r\n", "\n")
+		complete := 0
+		for i, block := range strings.Split(markdown, "```ton\n")[1:] {
+			text, _, closed := strings.Cut(block, "\n```")
+			if !closed {
+				t.Fatalf("%s example %d missing closing fence", path, i+1)
+			}
+			if strings.HasPrefix(text, "rules =") {
+				text = "{\n" + text + "\n}"
+			}
+			doc, err := ton.Parse(text, ton.ParseOptions{Strict: true, MaxDepth: 64})
+			if err != nil || doc.Root == nil {
+				t.Fatalf("%s example %d: %v", path, i+1, err)
+			}
+			if doc.Root.Properties["format"] != nil {
+				complete++
+				if _, err := readTON([]byte(text)); err != nil {
+					t.Fatalf("%s example %d: %v", path, i+1, err)
+				}
+			}
 		}
-		if _, err := readTON([]byte(text)); err != nil {
-			t.Fatalf("%s: %v", path, err)
+		if complete == 0 {
+			t.Fatalf("missing complete LDL document in %s", path)
 		}
 	}
 }

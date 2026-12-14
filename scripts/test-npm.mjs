@@ -87,7 +87,12 @@ try {
   const source = readFileSync(resolve('docs/examples/discount.ldl.ton'));
   const demo = join(cwd, 'discount.ldl.ton');
   writeFileSync(demo, source);
-  const edit = ['add', demo, 'requirement', 'D3', '--text', 'Zero percent saves nothing.',
+  const feature = ldl(['gherkin', demo]);
+  assert.match(feature, /@rule\.D1\n  Scenario: D1\n    Given /);
+  assert.match(feature, /# Requirement "D2": "Return RANGE/);
+  assert.equal(feature.match(/\n  Scenario: /g).length, 1);
+  const edit = ['add', demo, 'requirement', 'D3', '--given', 'a price in cents',
+    '--when', 'the discount rate is zero percent', '--then', 'the amount saved is zero cents',
     '--case-id', 'zeroRate', '--arg-number', '300', '--arg-number', '0', '--result-number', '0'];
   const preview = JSON.parse(ldl([...edit, '--dry-run']));
   assert.deepEqual(readFileSync(demo), source);
@@ -96,6 +101,8 @@ try {
   const updated = JSON.parse(ldl(['read', demo]));
   assert.equal(updated.specVersion, '1.1');
   assert.equal(updated.cases.at(-1).source, '#RQ3');
+  ldl(['gherkin', demo, '--out', 'requirements.feature']);
+  assert.match(readFileSync(join(cwd, 'requirements.feature'), 'utf8'), /@rule\.D3 @RQ3\n  Scenario: D3\n    Given a price in cents/);
   assert.ok(candidate.includes('// Keep both ties.'));
   assert.ok(candidate.endsWith(source.toString().slice(source.indexOf('// Additional checks'))));
   ldl(['remove', demo, 'requirement', 'RQ3'], 1);

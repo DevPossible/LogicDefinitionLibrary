@@ -104,7 +104,8 @@ func changeOptions(c change) (editOptions, error) {
 		}
 		values := []any{value}
 		if list, ok := value.([]any); ok {
-			if len(list) == 0 || !listProperty(option) && !spec.isList(name) {
+			repeatStep := c.Kind == "requirement" && (name == "given" || name == "then")
+			if len(list) == 0 || !listProperty(option) && !spec.isList(name) && !repeatStep {
 				return opt, fmt.Errorf("unexpected or empty list for %s", name)
 			}
 			values = list

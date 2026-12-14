@@ -584,6 +584,13 @@ func (opt editOptions) updatedValue(text string, old any) (string, any, error) {
 	if len(opt.properties) == 0 {
 		return "", nil, fmt.Errorf("supply at least one property flag")
 	}
+	if opt.kind == "requirement" {
+		wording, err := requirementWording(opt.properties)
+		if err != nil {
+			return "", nil, err
+		}
+		opt.properties = fields{"": wording}
+	}
 	if v, ok := opt.properties[""]; ok {
 		if literal(v) == literal(old) {
 			return text, old, nil

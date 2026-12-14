@@ -59,7 +59,7 @@ func (b *draftBuffer) dirty() bool { return !bytes.Equal(b.saved, b.current) }
 func editingTools(file fields) []fields {
 	str := fields{"type": "string"}
 	digest := fields{"type": "string", "pattern": "^[0-9a-f]{64}$"}
-	properties := fields{"type": "object", "description": "Named properties such as text, requirement, appliesTo, sourceKey, args, result or error. Arrays keep order. Null clears optional policy lists."}
+	properties := fields{"type": "object", "description": "Use text or given, when, then for requirement wording. Given and then accept lists. Other properties include requirement, appliesTo, sourceKey, args, result or error. Arrays keep order. Null clears optional policy lists."}
 	step := fields{"type": "object", "additionalProperties": false, "required": []string{"action", "kind", "id"}, "properties": fields{
 		"action": fields{"type": "string", "enum": []string{"add", "update", "remove", "rename"}}, "id": str, "kind": str, "owner": str, "properties": properties, "before": str, "after": str, "newId": str,
 	}}
