@@ -1,5 +1,6 @@
 // Shared by the discount calculation. Check callers before changing tie behavior.
 {
+  specVersion = "1.0",
   format = "ldl-draft/1",
   id = "example/round",
   version = "1.0.0",

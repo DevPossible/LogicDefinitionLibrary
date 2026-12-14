@@ -2,7 +2,8 @@
 
 Write UTF-8 TON with `=` assignments. Keep rationale in comments and actual
 requirements in rules, cases or validations. Preserve existing comments in place.
-Check a complete draft with `ldl read FILE` before review.
+Write `specVersion` first. Use `"1.0"` without entity keys or `"1.1"`
+with `entityKeys`. Check a complete draft with `ldl read FILE` before review.
 Keep source paths, revision, ownership and private evidence in a separate local ledger.
 Remove secrets and identifying records from all samples.
 
@@ -27,6 +28,7 @@ and choice of controls to the destination agent.
 
 ```ton
 {
+  specVersion = "1.0",
   format = "ldl-draft/3",
   id = "example/eligibility",
   version = "0.1.0",

@@ -67,7 +67,12 @@ go run . add docs/examples/governance.ldl.ton policy P004 --requirement 'Audit e
 
 ## Keys
 
-Each document has its own `entityKeys` registry. A binding such as
+The first key allocation changes the [specification header](ton.md#specification-versions)
+from `specVersion = "1.0"` to `specVersion = "1.1"` in the same write.
+Previews show `originalSpecVersion` and the proposed `specVersion`.
+The publisher's `version` and the profile's `format` stay the same.
+
+Each keyed document has its own `entityKeys` registry. A binding such as
 `RQ3 = "requirement/R3"` keeps the existing ID. Deleting a record retires
 its number. Ordinary edits preserve existing assignments. In an unkeyed
 file the first allocation uses source order. Governance updates by ID can

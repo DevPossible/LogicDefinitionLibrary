@@ -1,5 +1,6 @@
 // The discount is the amount saved. Checkout calculates the remaining balance.
 {
+  specVersion = "1.0",
   format = "ldl-draft/1",
   id = "example/discount",
   version = "1.0.0",

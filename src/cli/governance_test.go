@@ -60,21 +60,22 @@ func TestInvalidGovernance(t *testing.T) {
 }
 
 func TestGovernanceDecisionHistory(t *testing.T) {
-	var document map[string]any
+	var document governance
 	if err := json.Unmarshal([]byte(run(t, "", "read", governanceExample)), &document); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "history.ldl.ton")
-	decisions := document["decisions"].(map[string]any)
-	replacement := map[string]any{
-		"title": "Revised retention", "status": "proposed", "supersedes": "ADR1",
-		"context": "Review", "alternatives": []string{"Keep original"},
-		"decision": "Archive", "consequences": "Query archive",
+	decisions := document.Decisions
+	replacement := decision{
+		Title: "Revised retention", Status: "proposed", Supersedes: "ADR1",
+		Context: "Review", Alternatives: []string{"Keep original"},
+		Decision: "Archive", Consequences: "Query archive",
 	}
 	decisions["ADR2"] = replacement
 	write(t, path, encode(document))
 	run(t, "", "read", path)
-	replacement["status"] = "accepted"
+	replacement.Status = "accepted"
+	decisions["ADR2"] = replacement
 	write(t, path, encode(document))
 	run(t, "superseded by ADR2", "read", path)
 	decisions["ADR3"] = replacement

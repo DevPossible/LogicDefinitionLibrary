@@ -1,5 +1,6 @@
 // This binding grants read access for the review dashboard only.
 {
+  specVersion = "1.0",
   format = "ldl-bindings-draft/1",
   target = "review-dashboard",
   roots = ["sales.reviews.summary"],

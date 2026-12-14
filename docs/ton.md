@@ -5,6 +5,31 @@ An authored document is one UTF-8 object. Use `=` for assignment, commas
 between fields and quoted names for keys containing punctuation. Use `//` or
 `/* ... */` for rationale. Triple quotes let a rule span several lines.
 
+## Specification versions
+
+Put `specVersion` first inside the root object of every LDL file. Comments
+may precede the header. Use a quoted string so a decimal parser cannot turn
+`"1.0"` into `1`.
+
+| First property | When to use it |
+| --- | --- |
+| `specVersion = "1.0"` | The document has no `entityKeys` registry. |
+| `specVersion = "1.1"` | The document carries an `entityKeys` registry. |
+
+The `format` selects a profile such as `ldl-draft/1`. The publisher's
+`version` identifies a specific library release. The CLI release and the
+TON module version have separate lifecycles. Each document declares its own
+specification, including an inline governance library. A 1.0 manifest can
+pin both 1.0 and 1.1 libraries.
+
+**Migration from unversioned drafts is a breaking change.** Work on a copy.
+Add the matching header to each document and run `ldl read FILE`. Missing,
+misplaced, unsupported or mismatched headers fail validation. To introduce
+keys into a 1.0 document, [preview a reissue](editing.md#reissue-keys).
+The first allocation updates the header and registry together. Changing
+the header alone cannot migrate the file. Review updated hashes before
+refreshing pins and regenerating outputs.
+
 ## A complete function
 
 Save this as `qualifies.ldl.ton`. The last case deliberately passes an
@@ -12,6 +37,7 @@ invalid value to exercise the error contract.
 
 ```ton
 {
+  specVersion = "1.0",
   format = "ldl-draft/1",
   id = "example/eligibility",
   version = "1.0.0",
@@ -150,7 +176,9 @@ authored TON with JSON from an adapter.
 1. Work on a copy. Rename `ldl.json` to `ldl.ton` and function documents
    to `*.ldl.ton`. The parser accepts JSON-style assignments, so source files
    can be converted incrementally. The previous pilot's `consumer.json` also
-   needs `format = "ldl-bindings-draft/1"`.
+   needs `format = "ldl-bindings-draft/1"`. Add the
+   [specification header](#specification-versions) first in every object
+   that represents a document.
 2. Update relative paths. Add comments and schema checks. Run `ldl read FILE`
    on each source. Compare the projected data with the previous contract.
 3. Compute SHA-256 over the final LF-encoded files. In PowerShell use

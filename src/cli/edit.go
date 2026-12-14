@@ -81,6 +81,12 @@ func (d *draft) replace(field, value string) error {
 }
 
 func (d *draft) saveKeys() error {
+	if d.data["specVersion"] != specKeyed {
+		if err := d.replace("specVersion", literal(specKeyed)); err != nil {
+			return err
+		}
+		d.data["specVersion"] = specKeyed
+	}
 	d.data["entityKeys"] = d.keys
 	return d.replace("entityKeys", literal(d.keys))
 }
@@ -272,6 +278,7 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 		return err
 	}
 	report := map[string]any{"action": opt.action, "sha256": hash, "preview": opt.preview}
+	report["originalSpecVersion"] = d.data["specVersion"]
 	if opt.action == "reissue-keys" {
 		mapping, err := d.reissue()
 		if err != nil {
@@ -322,6 +329,7 @@ func runEdit(out io.Writer, path string, opt editOptions) error {
 		}
 	}
 	report["newSha256"] = digest(next)
+	report["specVersion"] = d.data["specVersion"]
 	if !opt.preview && !bytes.Equal(data, next) {
 		if err := commitDraft(path, data, next, info); err != nil {
 			return err

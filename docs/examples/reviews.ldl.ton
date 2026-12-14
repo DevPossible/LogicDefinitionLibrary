@@ -1,5 +1,6 @@
 // The review dashboard selects only the operations its target needs.
 {
+  specVersion = "1.0",
   format = "ldl-draft/3",
   id = "example/reviews",
   version = "1.0.0",

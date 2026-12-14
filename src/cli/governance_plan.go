@@ -12,16 +12,17 @@ import (
 )
 
 type governanceRequest struct {
-	Format    string          `json:"format"`
-	Target    string          `json:"target"`
-	Sources   []source        `json:"sources"`
-	Inline    json.RawMessage `json:"inline,omitempty"`
-	Scopes    []assignment    `json:"scopes"`
-	Labels    []string        `json:"labels"`
-	Excluded  []string        `json:"excluded"`
-	Resources []string        `json:"resources"`
-	Evidence  []observation   `json:"evidence"`
-	local     *governance
+	SpecVersion string          `json:"specVersion"`
+	Format      string          `json:"format"`
+	Target      string          `json:"target"`
+	Sources     []source        `json:"sources"`
+	Inline      json.RawMessage `json:"inline,omitempty"`
+	Scopes      []assignment    `json:"scopes"`
+	Labels      []string        `json:"labels"`
+	Excluded    []string        `json:"excluded"`
+	Resources   []string        `json:"resources"`
+	Evidence    []observation   `json:"evidence"`
+	local       *governance
 }
 
 type assignment struct {
@@ -39,6 +40,7 @@ type observation struct {
 }
 
 type exceptionReview struct {
+	SpecVersion    string      `json:"specVersion"`
 	Format         string      `json:"format"`
 	ManifestSHA256 string      `json:"manifestSha256"`
 	Target         string      `json:"target"`
@@ -87,7 +89,7 @@ func (r *governanceRequest) validate() error {
 	if len(r.Inline) > 0 {
 		// Validate against the same trusted profile without resolving any files.
 		r.local = &governance{}
-		if err := decode(r.Inline, r.local); err != nil {
+		if _, err := projectTON(r.Inline, r.local, true); err != nil {
 			return fmt.Errorf("inline: %w", err)
 		}
 	}

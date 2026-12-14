@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/DevPossible/devpossible-ton/src/Go"
@@ -17,6 +18,45 @@ var schemas embed.FS
 
 //go:embed TON-LICENSE
 var tonLicense string
+
+// The specification, profile revision, CLI release and library version
+// evolve independently. Never infer a version from a profile or a filename.
+const (
+	specUnkeyed = "1.0"
+	specKeyed   = "1.1"
+)
+
+var specField = regexp.MustCompile(`^(specVersion|"specVersion"|'specVersion')[\s/:=]`)
+
+func checkSpec(text string, root *ton.Object, embedded bool) error {
+	registry, keyed := root.Properties["entityKeys"]
+	expected := specUnkeyed
+	if keyed {
+		expected = specKeyed
+		if _, ok := registry.(*ton.Object); !ok {
+			return fmt.Errorf("entityKeys must be an object")
+		}
+	}
+	version, ok := root.Properties["specVersion"].(string)
+	if !ok || version == "" {
+		return fmt.Errorf("LDL requires specVersion = %q as the first property", expected)
+	}
+	if version != specUnkeyed && version != specKeyed {
+		return fmt.Errorf("unsupported LDL specVersion %q (supported versions are %s and %s)", version, specUnkeyed, specKeyed)
+	}
+	if version != expected {
+		return fmt.Errorf("expected specVersion = %q (use %s without entityKeys and %s with entityKeys)", expected, specUnkeyed, specKeyed)
+	}
+	// Embedded governance is already projected through a map, which loses
+	// source order. Only the root of a file must start with the header.
+	if !embedded {
+		i := skipTrivia(text, 0)
+		if i == len(text) || text[i] != '{' || !specField.MatchString(text[skipTrivia(text, i+1):]) {
+			return fmt.Errorf("specVersion must be the first LDL property")
+		}
+	}
+	return nil
+}
 
 // Reject lossy projections before TON metadata can turn into ordinary fields
 // or undefined can collapse into an explicit null in a test vector.
@@ -50,15 +90,15 @@ func checkValues(value any) error {
 }
 
 func readTON(data []byte) ([]byte, error) {
-	return projectTON(data, nil)
+	return projectTON(data, nil, false)
 }
 
 func decode(data []byte, out any) error {
-	_, err := projectTON(data, out)
+	_, err := projectTON(data, out, false)
 	return err
 }
 
-func projectTON(data []byte, out any) ([]byte, error) {
+func projectTON(data []byte, out any, embedded bool) ([]byte, error) {
 	options := ton.ParseOptions{Strict: true, MaxDepth: 64}
 	doc, err := ton.Parse(string(data), options)
 	if err != nil {
@@ -66,6 +106,9 @@ func projectTON(data []byte, out any) ([]byte, error) {
 	}
 	if doc.Root == nil {
 		return nil, fmt.Errorf("expected an LDL object")
+	}
+	if err := checkSpec(string(data), doc.Root, embedded); err != nil {
+		return nil, err
 	}
 	if err := checkValues(doc.Root); err != nil {
 		return nil, fmt.Errorf("LDL%w", err)
@@ -93,6 +136,13 @@ func projectTON(data []byte, out any) ([]byte, error) {
 		profile = "governance-exceptions"
 	default:
 		return nil, fmt.Errorf("missing or unsupported LDL format %q", format)
+	}
+	if doc.Root.Properties["specVersion"] == specKeyed {
+		switch profile {
+		case "function", "domain", "acceptance", "application", "governance":
+		default:
+			return nil, fmt.Errorf("%s does not support entityKeys", format)
+		}
 	}
 	// The author may add checks, but cannot replace the CLI's schema or
 	// manufacture required fields by defining defaults in a source document.
@@ -196,6 +246,18 @@ func readDocument(out io.Writer, args []string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", args[0], err)
 	}
-	_, err = fmt.Fprintln(out, string(raw))
+	// JSON map encoding sorts keys. Restore the file header in adapter
+	// output without converting exact numeric values through float64.
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return err
+	}
+	version := fields["specVersion"]
+	delete(fields, "specVersion")
+	rest, err := json.Marshal(fields)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "{\"specVersion\":%s,%s\n", version, rest[1:])
 	return err
 }

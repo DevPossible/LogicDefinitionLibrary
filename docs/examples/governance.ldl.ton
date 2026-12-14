@@ -1,5 +1,6 @@
 // Draft policies for the sales example. Scope names are explicit labels.
 {
+  specVersion = "1.0",
   format = "ldl-governance-draft/1",
   id = "example/governance",
   version = "1.0.0",

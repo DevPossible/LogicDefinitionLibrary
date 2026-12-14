@@ -47,7 +47,8 @@ func TestGovernancePlanFailures(t *testing.T) {
 	write(t, filepath.Join(dir, "governance.ldl.ton"), read(t, governanceExample))
 	original := string(read(t, consumerGovernance))
 	for _, tc := range []struct{ from, to, want string }{
-		{"0fd432", "1fd432", "SHA-256 mismatch"},
+		{digest(read(t, governanceExample)), strings.Repeat("0", 64), "SHA-256 mismatch"},
+		{"inline = {\n    specVersion = \"1.0\"", "inline = {\n    specVersion = \"future\"", "unsupported LDL specVersion"},
 		{"governance.ldl.ton", "../outside.ton", "unsafe path"},
 		{"governance.ldl.ton", "missing.ton", "missing.ton"},
 		{"1.0.0", "1.2.0", "identity mismatch"},
@@ -111,7 +112,7 @@ func TestGovernanceConsumerReview(t *testing.T) {
 	request.Evidence = request.Evidence[:1]
 	write(t, path, encode(request))
 	run(t, "missing evidence", "validate", "--governance", path)
-	ex := exceptionReview{Format: "ldl-governance-exceptions-draft/1", Target: request.Target, ManifestSHA256: digest(read(t, path)),
+	ex := exceptionReview{SpecVersion: specUnkeyed, Format: "ldl-governance-exceptions-draft/1", Target: request.Target, ManifestSHA256: digest(read(t, path)),
 		Exceptions: []exception{{"example/governance@1.0.0#P002", "Test data only", "consumer-reviewer"}}}
 	write(t, review, encode(ex))
 	args := []string{"--governance", path, "--exceptions", review}

@@ -19,10 +19,11 @@ type source struct {
 	SHA256  string `json:"sha256"`
 }
 type request struct {
-	Format  string   `json:"format"`
-	Target  string   `json:"target"`
-	Roots   []string `json:"roots"`
-	Sources []source `json:"sources"`
+	SpecVersion string   `json:"specVersion"`
+	Format      string   `json:"format"`
+	Target      string   `json:"target"`
+	Roots       []string `json:"roots"`
+	Sources     []source `json:"sources"`
 }
 type dependency struct {
 	ID      string `json:"id"`
@@ -38,6 +39,7 @@ type example struct {
 	Error  json.RawMessage   `json:"error,omitempty"`
 }
 type library struct {
+	SpecVersion  string            `json:"specVersion"`
 	Keys         entityKeys        `json:"entityKeys,omitempty"`
 	Format       string            `json:"format"`
 	ID           string            `json:"id"`
@@ -58,6 +60,7 @@ type node struct {
 	doc   library
 }
 type graph struct {
+	SpecVersion    string   `json:"specVersion"`
 	Format         string   `json:"format"`
 	ManifestSHA256 string   `json:"manifestSha256"`
 	Target         string   `json:"target"`
@@ -186,7 +189,7 @@ func resolve(path string) (graph, error) {
 	}
 	sort.Strings(r.Roots)
 	sort.Slice(r.Sources, func(i, j int) bool { return r.Sources[i].ID < r.Sources[j].ID })
-	g = graph{Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources}
+	g = graph{SpecVersion: r.SpecVersion, Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources}
 	visited, active := map[string]bool{}, map[string]bool{}
 	var visit func(string) error
 	visit = func(key string) error {

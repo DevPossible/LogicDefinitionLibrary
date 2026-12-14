@@ -13,7 +13,9 @@ if (-not $exe) {
 try {
     Copy-Item -LiteralPath "$root/docs/examples/round.ldl.ton" -Destination $file
     $add = & $exe @prefix add $file requirement R3 --before RQ1 --text 'Check zero with #RQ1.' --case-id zero --arg-number 0 --arg-number 1 --result-number 0
-    if ($LASTEXITCODE -or ($add | ConvertFrom-Json).key -cne 'RQ3') { throw 'Unexpected allocation.' }
+    $result = $add | ConvertFrom-Json
+    if ($LASTEXITCODE -or $result.key -cne 'RQ3' -or $result.originalSpecVersion -cne '1.0' -or
+        $result.specVersion -cne '1.1') { throw 'Unexpected allocation or spec version.' }
     $preview = & $exe @prefix reissue-keys $file | ConvertFrom-Json
     if ($LASTEXITCODE -or $preview.mapping.RQ3 -cne 'RQ1') { throw 'Unexpected reissue preview.' }
     $requests = @(
@@ -33,7 +35,7 @@ try {
     $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -cne $preview.newSha256) { throw 'MCP bytes differ from the CLI preview.' }
     $doc = & $exe @prefix read $file | ConvertFrom-Json
-    if ($LASTEXITCODE -or $doc.rules.R3 -cne 'Check zero with #RQ2.' -or
+    if ($LASTEXITCODE -or $doc.specVersion -cne '1.1' -or $doc.rules.R3 -cne 'Check zero with #RQ2.' -or
         $doc.cases[-1].source -cne '#RQ1' -or $doc.cases[0].rule -cne '#RQ2') {
         throw 'Reissue changed the source of a test.'
     }

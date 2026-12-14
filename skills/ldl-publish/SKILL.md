@@ -26,6 +26,9 @@ missing coverage. Never silently promote observed behavior to policy.
 
 ## Check a local pure function
 
+Start every LDL document with `specVersion = "1.0"` without entity keys
+or `specVersion = "1.1"` with `entityKeys`. Keep this first property
+separate from the publisher's release version.
 For the CLI subset, write one UTF-8 `.ldl.ton` object per function with `format`
 `ldl-draft/1`, lowercase `owner/name` as `id`, exact `version`, `license`,
 `operation` in the form `name(arg) -> type`, a `rules` map from IDs to

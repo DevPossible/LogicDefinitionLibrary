@@ -1,14 +1,16 @@
 // Consumer declarations for one target. No audit observation has been collected.
 {
+  specVersion = "1.0",
   format = "ldl-governance-consumer-draft/1",
   target = "sales.reviews.editNote",
   sources = [
     {
       id = "example/governance", version = "1.0.0", path = "governance.ldl.ton",
-      sha256 = "0fd432d9393777e4acb22c1761af457043606f6950e615e5eac2c8ba22c4c100"
+      sha256 = "c037ebd50adb67c699b0715ebf552aa3d1e6c61733922f6ac1b38a57636a8916"
     }
   ],
   inline = {
+    specVersion = "1.0",
     format = "ldl-governance-draft/1",
     id = "example/review-team", version = "1.0.0",
     status = "Draft", license = "illustrative-only",

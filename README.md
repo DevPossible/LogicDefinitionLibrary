@@ -21,6 +21,9 @@ registry and general application resolver remain proposals.
 ## Author LDL in TON
 
 Write libraries in `*.ldl.ton` and the project's consumer manifest in `ldl.ton`.
+In this development revision, put `specVersion` first. Use `"1.0"` without
+entity keys and `"1.1"` with them. The [editing guide](docs/editing.md)
+shows how to introduce keys, link tests and run the local MCP server.
 Use comments to explain why a case matters and schemas to check the document's
 shape. Keep behavior in rules and executable examples. See the [TON guide](docs/ton.md)
 and a [commented discount library](docs/examples/discount.ldl.ton).

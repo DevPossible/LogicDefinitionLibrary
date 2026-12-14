@@ -116,6 +116,9 @@ Keep the eight existing definition kinds. Attach governance by stable reference.
 
 ## 2. Source-preserving TON and stable identity
 
+- [x] Put [specVersion](ton.md#specification-versions) first in every LDL
+  file. Require 1.0 without keys and 1.1 with keys. Upgrade on allocation,
+  reject inconsistent headers and resolve mixed-version dependencies.
 - [x] Assign a two-letter key per named entity in creation order within its
   kind and document. Keep numbers when inserting or deleting. Require a
   source entry for each test. Validate `#` references independently of

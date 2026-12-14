@@ -1,5 +1,6 @@
 // Start with the selected root. The CLI follows the pinned dependency.
 {
+  specVersion = "1.0",
   format = "ldl-consumer-draft/1",
   target = "pricing",
   roots = ["example/discount@1.0.0#discount"],
@@ -9,13 +10,13 @@
       id = "example/discount",
       version = "1.0.0",
       path = "discount.ldl.ton",
-      sha256 = "6de8071f4235e24447e3cfc0039f663f3b6b4d6d36c82da1f7d2bf5f1f1086b4"
+      sha256 = "e7a0eccb723095b5e19b4eb05ed04d2ab862328ee7fb60fdee8b22ac81868958"
     },
     {
       id = "example/round",
       version = "1.0.0",
       path = "round.ldl.ton",
-      sha256 = "912c30915c1d61b584856f200c4e70a844d5f9defaa13790157bf8c8ac254f8e"
+      sha256 = "b6569712e81623e7d8a9425c1a23c1e2a663912f28bd4bc8a97b9468aa1e6c2b"
     }
   ]
 }

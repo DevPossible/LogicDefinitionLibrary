@@ -10,18 +10,19 @@ import (
 )
 
 type governance struct {
-	Format    string              `json:"format"`
-	ID        string              `json:"id"`
-	Version   string              `json:"version"`
-	License   string              `json:"license"`
-	Status    string              `json:"status"`
-	Keys      entityKeys          `json:"entityKeys,omitempty"`
-	Tenets    map[string]string   `json:"tenets"`
-	Doctrines map[string]string   `json:"doctrines"`
-	Decisions map[string]decision `json:"decisions"`
-	Policies  map[string]policy   `json:"policies"`
-	Guidance  map[string]advice   `json:"guidance"`
-	Sets      map[string][]string `json:"guidanceSets"`
+	SpecVersion string              `json:"specVersion"`
+	Format      string              `json:"format"`
+	ID          string              `json:"id"`
+	Version     string              `json:"version"`
+	License     string              `json:"license"`
+	Status      string              `json:"status"`
+	Keys        entityKeys          `json:"entityKeys,omitempty"`
+	Tenets      map[string]string   `json:"tenets"`
+	Doctrines   map[string]string   `json:"doctrines"`
+	Decisions   map[string]decision `json:"decisions"`
+	Policies    map[string]policy   `json:"policies"`
+	Guidance    map[string]advice   `json:"guidance"`
+	Sets        map[string][]string `json:"guidanceSets"`
 }
 
 type decision struct {

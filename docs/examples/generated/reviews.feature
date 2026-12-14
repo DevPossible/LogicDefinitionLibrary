@@ -1,4 +1,4 @@
-# Generated from example/reviews@1.0.0 sha256:da99e06db187da43f600cc016165c4e19e9f4d83c7ce3cbdf8b44ef575814cde. Change publisher cases and regenerate.
+# Generated from example/reviews@1.0.0 sha256:695d1602a010135630d1d8a940c3b3abfe034a452f413d8b8f83001772799e4c. Change publisher cases and regenerate.
 @ldl @example-reviews
 Feature: Sales review operations for the selected application
 

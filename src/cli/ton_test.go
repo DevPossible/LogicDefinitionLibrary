@@ -20,7 +20,7 @@ func TestTONProfiles(t *testing.T) {
 	for _, file := range files {
 		before := read(t, file)
 		raw := run(t, "", "read", file)
-		if !json.Valid([]byte(raw)) || !bytes.Equal(read(t, file), before) {
+		if !json.Valid([]byte(raw)) || !strings.HasPrefix(raw, `{"specVersion":"`) || !bytes.Equal(read(t, file), before) {
 			t.Fatalf("invalid projection or changed source %s", file)
 		}
 	}
@@ -28,8 +28,65 @@ func TestTONProfiles(t *testing.T) {
 	run(t, "missing.ton", "read", filepath.Join(t.TempDir(), "missing.ton"))
 }
 
+func TestSpecVersion(t *testing.T) {
+	dir := fixture(t)
+	file := filepath.Join(dir, "round.ldl.ton")
+	original := string(read(t, file))
+	header := `specVersion = "1.0",`
+	for _, tc := range []struct{ replacement, want string }{
+		{"", "requires specVersion"},
+		{"specVersion = 1,", "requires specVersion"},
+		{`specVersion = "99.0.0",`, "unsupported LDL specVersion"},
+		{`specVersion = "1.2",`, "unsupported LDL specVersion"},
+		{`specVersion = "1.1",`, `expected specVersion = "1.0"`},
+		{header + " entityKeys = {},", `expected specVersion = "1.1"`},
+		{`specVersion = "1.1", entityKeys = null,`, "entityKeys must be an object"},
+		{`something = "specVersion", ` + header, "first LDL property"},
+		{header + header, "duplicate"},
+	} {
+		data := []byte(strings.Replace(original, header, tc.replacement, 1))
+		write(t, file, data)
+		run(t, tc.want, "read", file)
+		run(t, tc.want, "reissue-keys", file, "--apply", "--if-sha256", digest(data))
+		if !bytes.Equal(data, read(t, file)) {
+			t.Fatal("invalid document changed")
+		}
+	}
+	write(t, file, []byte(strings.Replace(original, header, "/* comment */ "+header, 1)))
+	report := issue(t, file)
+	if !strings.Contains(string(read(t, file)), `/* comment */ specVersion = "1.1",`) ||
+		!strings.Contains(report, `"originalSpecVersion": "1.0"`) || !strings.Contains(report, `"specVersion": "1.1"`) {
+		t.Fatal("key issuance did not upgrade the header", report)
+	}
+}
+
+func TestSpecVersionInTranslation(t *testing.T) {
+	dir := fixture(t)
+	out := filepath.Join(dir, "generated")
+	manifest := filepath.Join(dir, "ldl.ton")
+	child := filepath.Join(dir, "round.ldl.ton")
+	oldHash := digest(read(t, child))
+	issue(t, child)
+	write(t, manifest, bytes.Replace(read(t, manifest), []byte(oldHash), []byte(digest(read(t, child))), 1))
+	run(t, "", "translate", "--manifest", manifest, "--out", out)
+	var lock graph
+	var docs []library
+	if err := json.Unmarshal(read(t, filepath.Join(out, "ldl.lock.json")), &lock); err != nil || lock.SpecVersion != "1.0" {
+		t.Fatal("missing lock specification", err)
+	}
+	if err := json.Unmarshal(read(t, filepath.Join(out, "resolved.json")), &docs); err != nil || len(docs) != 2 {
+		t.Fatal("invalid resolved documents", err)
+	}
+	for _, doc := range docs {
+		want := map[string]string{"example/round": "1.1", "example/discount": "1.0"}
+		if doc.SpecVersion != want[doc.ID] || doc.Version != "1.0.0" || doc.Format != "ldl-draft/1" {
+			t.Fatalf("incorrect versions for %s", doc.ID)
+		}
+	}
+}
+
 func TestTONValidationLayers(t *testing.T) {
-	const input = "{format='ldl-bindings-draft/1', target='abc', roots=['root'], bindings={}}"
+	const input = "{specVersion='1.0', format='ldl-bindings-draft/1', target='abc', roots=['root'], bindings={}}"
 	for _, tc := range []struct{ source, message string }{
 		{input + "\n#! { /target = string(minLength(4)) }", "author schema: /target"},
 		{input + "\n#! { /extra = string(default('x')) }", "defaults"},
