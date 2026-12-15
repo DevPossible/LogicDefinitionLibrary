@@ -17,8 +17,9 @@ try the [discount playground](https://ldlspec.com/#playground) or follow the
 [guides](https://ldlspec.com/guides). The format, translator and skills are experimental.
 The [0.10.0 release](docs/releases/0.10.0.md) uses `.ldl` filenames with
 TON content. The [Go CLI](docs/cli.md) supports feature review, Gherkin
-generation, linked governance, Markdown and a library browser. A production LDL registry
-and general application resolver remain proposals.
+generation, linked governance, Markdown and a library browser. [Feeds](docs/distribution.md)
+share releases from folders, UNC shares and Git without a registry. A general
+application resolver remains a proposal.
 
 ## Author LDL in TON
 
@@ -59,6 +60,23 @@ Move with the arrow keys, press Space to check files and review the selection
 on the right. Press Enter and then Y to copy. Without `--targetdir` the
 [import browser](docs/cli.md#import-a-library) uses the current directory.
 It keeps subfolders intact and refuses to overwrite existing files.
+
+## Share a library through a feed
+
+Publish a release folder, then pin documents from it in another project.
+Each change previews first. Add `--apply` to write it.
+
+```sh
+ldl release index pricing --id acme/pricing --version 1.0.0 --apply
+ldl release publish pricing --to '\\files.example\ldl' --apply
+ldl project feed add acme '\\files.example\ldl' --apply
+ldl project reference add acme --select acme/pricing/1.0.0 --apply
+ldl project reference outdated
+```
+
+A feed can also be a local folder, a single file or a Git repository at a
+tag. The CLI adds pinned dependencies, checks the release index and copies
+the files so builds stay offline. See [distribution](docs/distribution.md).
 
 ## Review an edit before saving
 

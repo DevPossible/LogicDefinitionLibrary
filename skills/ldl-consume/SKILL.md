@@ -37,16 +37,24 @@ validation order, failure effects and all relevant cases. Map resources to
 local bindings with only the required permissions. Report conflicting pins,
 unsupported targets and missing cases. Keep private children internal.
 
-For local pure functions, place reviewed snapshots beside a `project.ldl`
-manifest. Put `specVersion = "1.0"` first in the manifest. Check each pinned
-file independently. A document without `entityKeys` uses `"1.0"` and one
-with the registry uses `"1.1"`. Stop on an unsupported specification.
-Use `format` `ldl-consumer-draft/1`, a local `target` label, `roots`
-in `owner/name@X.Y.Z#function` form and `sources` listing `id`, `version`,
-relative `path` and lowercase `sha256` for each snapshot. Compute hashes
-from the reviewed TON bytes, including comments and schemas. Check each
-snapshot with `ldl read FILE`. Preserve the original text. Its JSON projection
-omits comments and schemas. Never repair a mismatch by blindly changing a pin.
+Take published documents through a feed. Use `ldl project feed list` to see
+the configured feeds. Add a missing one with `ldl project feed add NAME LOCATION`,
+where the location is a folder, UNC path, file or `git+URL`. Never put
+credentials in a feed. Preview `ldl project reference add FEED --select PATH`,
+or use `--all` for a whole release. Check the release, index SHA-256,
+dependencies and copy paths it reports. Compare a first-fetch digest with the
+publisher's value, or pass `--release-sha256`. Then repeat with `--apply`.
+
+The CLI writes `project.ldl` in `ldl-consumer-draft/2` with `specVersion`
+first. Add a local `target` label and `roots` in `owner/name@X.Y.Z#function`
+form to select behavior. A document without `entityKeys` uses `"1.0"` and
+one with the registry uses `"1.1"`. Stop on an unsupported specification.
+An existing `ldl-consumer-draft/1` manifest lists `sources` with `id`,
+`version`, relative `path` and lowercase `sha256`. The CLI still reads it.
+For a hand-made pin, compute the hash from the reviewed TON bytes,
+including comments and schemas. Check each snapshot with `ldl read FILE`.
+Preserve the original text. Its JSON projection omits comments and
+schemas. Never repair a mismatch by blindly changing a pin.
 
 Run `ldl validate` and inspect `ldl plan`. Use `ldl explain owner/name`
 to trace a dependency to all selected roots before changing its pin.
@@ -95,5 +103,15 @@ Record omissions and compare the old and new behavior before switching users.
 Run `ldl verify --locked --offline --out candidate` for the local translation
 and run the native test suite. Report these results separately. Keep the
 reviewed pins, snapshots, generated files, implementation and tests together.
-On upgrade, compare a fresh candidate with the previous version. Preserve local
-edits and retain the prior reviewed set for rollback.
+
+## Upgrade a reference
+
+Run `ldl project reference outdated` to list newer versions with their
+bump and whether a root selects them. Preview
+`ldl project reference update ID` and read every changed case. A changed
+expected outcome needs the owner's decision before you adopt it. Apply with
+`--apply`, then translate into a fresh directory, compare it with the
+previous candidate and rerun the native tests for selected changes. An
+unselected change needs no regeneration. Run `ldl project reference verify`
+to confirm tags and feeds still serve the pinned bytes. Preserve local edits
+and keep the prior reviewed set for rollback.

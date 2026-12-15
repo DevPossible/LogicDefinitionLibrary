@@ -123,3 +123,17 @@ and redistribution terms. Include the versioned documents, acceptance
 cases, pins and upgrade or rollback instructions. Exclude private evidence
 and secrets. Respect the project's release approvals and publish only when
 authorized. Preserve published versions and record exactly what was tested.
+
+Release a plain folder. Give every changed document a higher version and
+keep unchanged documents at theirs. Run
+`ldl release index FOLDER --id owner/name --version X.Y.Z` and review the
+preview before adding `--apply`. Run `ldl release check FOLDER --previous LOCATION`
+against the last published release and resolve every reported problem.
+Changed or removed cases and signatures need a major bump. Added cases or
+operations need a minor bump. Review reported wording changes yourself.
+Never lower a version to pass the check.
+
+Publish to a folder or UNC feed with `ldl release publish FOLDER --to FEED`
+and `--apply` once authorized. For Git, commit the folder and tag `vX.Y.Z`.
+Report the index SHA-256 so consumers can compare it on first fetch. Never
+replace or retag a published version.

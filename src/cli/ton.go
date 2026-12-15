@@ -141,6 +141,12 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 		profile = "workspace"
 	case "ldl-consumer-draft/1":
 		profile = "consumer"
+	case projectFormat:
+		profile = "project"
+	case releaseFormat:
+		profile = "release"
+	case feedsFormat:
+		profile = "feeds"
 	case "ldl-draft/1":
 		profile = "function"
 	case "ldl-draft/3":
@@ -164,7 +170,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	}
 	if doc.Root.Properties["specVersion"] == specKeyed {
 		switch profile {
-		case "function", "domain", "acceptance", "requirements", "application", "governance", "consumer", "bindings":
+		case "function", "domain", "acceptance", "requirements", "application", "governance", "consumer", "project", "bindings":
 		default:
 			return nil, fmt.Errorf("%s does not support entityKeys", format)
 		}
@@ -194,7 +200,7 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	if err != nil || !bytes.Equal(raw, after) {
 		return nil, fmt.Errorf("TON defaults changed the LDL document; declare values explicitly")
 	}
-	if profile == "domain" || profile == "acceptance" || profile == "requirements" || profile == "application" || profile == "bindings" || profile == "consumer" {
+	if profile == "domain" || profile == "acceptance" || profile == "requirements" || profile == "application" || profile == "bindings" || profile == "consumer" || profile == "project" {
 		keys, err := checkNestedKeys(data, raw)
 		if err != nil {
 			return nil, err
@@ -217,6 +223,8 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 			out = &adoptionRequest{}
 		case "bundle":
 			out = &bundle{}
+		case "release":
+			out = &releaseIndex{}
 		case "changes":
 			out = &changeSet{}
 		case "workspace":
@@ -272,6 +280,11 @@ func projectWithComments(data []byte, out any, input inputKind, comments *[]stri
 	if b, ok := out.(*bundle); ok {
 		if err := b.validate(); err != nil {
 			return nil, err
+		}
+	}
+	if r, ok := out.(*releaseIndex); ok {
+		if err := r.validate(); err != nil {
+			return nil, fmt.Errorf("%s: %w", format, err)
 		}
 	}
 	if comments != nil {

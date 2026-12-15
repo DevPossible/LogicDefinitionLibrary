@@ -27,6 +27,15 @@ const usage = `Logic Definition Library · project skills and local function dra
   ldl create FILE.ldl --id ID --title TITLE [--tags TAG] [--background STEP] [--path PATH]
              [--workspace FILE] [--dry-run] [--if-sha256 HASH]
   ldl LibraryImport LIBRARY_DIRECTORY [--targetdir PROJECT_DIRECTORY]
+  ldl project feed add NAME (PATH | git+URL [--ref REF] [--subpath PATH]) [--user] [--apply]
+  ldl project feed list | remove NAME [--user] [--apply]
+  ldl project reference add FEED [--select PATH ...] [--all | --browse] [--ref REF] [--apply]
+  ldl project reference add LOCATION --feed NAME [--select PATH ...] [--all | --browse] [--apply]
+  ldl project reference list | remove ID [--apply] | outdated [--fail-on LEVEL]
+  ldl project reference update [ID [--to X.Y.Z | --ref REF]] [--apply] | verify
+  ldl release index FOLDER [--id OWNER/NAME --version X.Y.Z] [--apply]
+  ldl release check FOLDER [--previous LOCATION [--ref REF]]
+  ldl release publish FOLDER --to FOLDER [--apply]
   ldl gherkin FILE [--strict [--scenario ID] [--executor-tag TAG]] [--out NEW.feature]
   ldl gherkin --strict --workspace FILE --out DIR [--scenario ID] [--executor-tag TAG]
               [--revision LABEL] [--check | --prune]
@@ -72,6 +81,9 @@ for public IDs. With --out, strict export prints a JSON coverage report.
 For requirements use --given, --when, --then or free-form --text.
 mcp serves local HTTP in the foreground. --background prints details and exits.
 Use --stdio for an agent-managed process with details on stderr.
+project commands manage feeds and pinned references in project.ldl. They
+preview by default. Only reference add, outdated, update and verify read feeds.
+release index, check and publish prepare a release folder for a feed.
 resolve writes a lock and selected documents.
 translate writes those plus a brief and Gherkin to a fresh directory.
 check and verify compare a complete translation without changing any files.
@@ -202,6 +214,10 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 		return err
 	case "LibraryImport", "library-import", "libraryimport":
 		return libraryImport(stdin, stdout, params)
+	case "project":
+		return projectCommand(stdin, stdout, params)
+	case "release":
+		return releaseCommand(stdout, params)
 	case "read":
 		return readDocument(stdout, params)
 	case "markdown":
@@ -349,6 +365,13 @@ func runCLI(args []string, stdin io.Reader, stdout io.Writer, source fs.FS, vers
 	}
 	g, err := resolve(manifest, bundlePath)
 	if err != nil {
+		return err
+	}
+	if len(g.Roots) == 0 {
+		if cmd != "validate" {
+			return fmt.Errorf("add a target and roots to the manifest before %s", cmd)
+		}
+		_, err = fmt.Fprintf(stdout, "validate OK: %d references\n", g.References)
 		return err
 	}
 	switch cmd {

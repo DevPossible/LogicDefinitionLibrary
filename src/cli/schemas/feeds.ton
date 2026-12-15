@@ -1,0 +1,10 @@
+// The CLI supplies the parsed feed overrides before evaluating these paths.
+// Keep this file out of source control. Each entry replaces a project feed.
+{}
+#! {
+  /feeds = object(required),
+  /feeds/* = object,
+  /feeds/*/path = string(nonEmpty),
+  /feeds/*/git = string(nonEmpty),
+  /feeds/*/ref = string(nonEmpty)
+}

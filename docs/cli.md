@@ -41,6 +41,8 @@ required dependencies too. Import copies only your selection, preserves
 original bytes and relative paths, and leaves source files in place. For
 example, `pricing/round.ldl` goes to `project/pricing/round.ldl`.
 It does not resolve dependencies, rewrite pins or update a project manifest.
+To pin documents with their dependencies and check them for updates later,
+use `ldl project reference add FEED --browse`. See [distribution](distribution.md).
 
 LDL rechecks the selected source digests and all destinations before copying.
 Existing paths stop the import. New files are staged on the target filesystem,
@@ -208,6 +210,8 @@ examples and describe the limits of each operation.
 | `rename-workspace`, `recover` | [Preview and apply a cross-file rename](editing.md#review-a-cross-file-rename) or [restore an interrupted group save](editing.md#save-and-recover-multiple-files). |
 | `mcp` | Start an agent-managed or local HTTP server. See [client setup and tools](editing.md#mcp). |
 | `bundle`, `unbundle`, `merge` | [Transport exact documents or create a fresh draft](composition.md). |
+| `project feed`, `project reference` | [Name feeds, pin documents and check for updates](distribution.md). Changes preview until `--apply`. |
+| `release index`, `release check`, `release publish` | [Index a release folder, check its version bump and publish it to a folder feed](distribution.md#publish-a-release). |
 | `explain`, `plan`, `validate`, `resolve`, `translate`, `verify`, `check` | Follow pinned [function sources](#run-a-local-example), inspect [governance](#inspect-a-governance-set) or [adopt a domain operation](adoption.md). Supported flags depend on the input and command. |
 
 ## Give the agent the brief
@@ -318,7 +322,7 @@ ldl update --skills --workflow extract --agent claude --apply
 The first command previews all detected project skills offline. The second
 backs up and updates just the Claude extraction skill from the installed CLI.
 Omit both filters to apply all recognized updates. The CLI recognizes
-unedited skills from 0.5.0 through 0.9.0. Current copies stay in place.
+unedited skills from 0.5.0 through 0.10.0. Current copies stay in place.
 Missing skills require `ldl install`.
 The CLI prints each backup path under the agent's `.ldl-backup-*` directory.
 Keep backups out of source control. To undo an update, move the new skill aside
@@ -345,10 +349,11 @@ and a copy of the previous working skill for rollback.
 | F-007, F-008, F-010 | Agent and native adapters own UX, validation timing and ordered observations. Future translations must carry those IDs and reject partial evidence. |
 
 Next, compare native observations against locked cases across more consumers.
-A later receipt can cover managed native files and bindings. Remote library
-installation needs a trusted source policy. Publication
-needs release review and redistribution terms. Git handles rollback today.
-There is no automatic package installation, model call or registry resolver.
+A later receipt can cover managed native files and bindings. [Feeds and
+references](distribution.md) pin documents from folders, UNC shares and Git
+and report updates. Signature checks and redistribution terms remain open.
+Git handles rollback today. There is no registry service, model call or
+automatic installation during a build.
 
 ## Release and recovery
 
