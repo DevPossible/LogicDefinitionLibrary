@@ -78,8 +78,10 @@ These are logical records. One small [TON file](ton.md) can carry a whole releas
 can cite its digest without signing or hashing itself. Digest the original UTF-8 bytes before
 parsing, disallow duplicate keys, and retain those bytes for offline verification. A digest
 detects changes against a trusted pin. It does not authenticate a first download.
-For the pilot, review local snapshots and their source before pinning. No central registry
-or online model is required to read an LDL. See [decision 0002](decisions/0002-contract.md).
+Review snapshots and their source before pinning. No central registry or online
+model is required to read an LDL. See [decision 0002](decisions/0002-contract.md).
+[Feeds](distribution.md) pin documents from folders, UNC shares and Git and
+record their release. See [decision 0022](decisions/0022-distribution.md).
 
 The [discount example](examples/discount.ldl) calls [rounding](examples/round.ldl).
 The string signatures and prose are readable sketches. A future schema must define argument

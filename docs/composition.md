@@ -4,6 +4,8 @@
 
 Use a bundle to transport exact files, a merge to create a new editable
 library, or [resolution](selection.md) to select what a consumer adopts.
+To share a release that others pin and update, publish a plain folder to a
+[feed](distribution.md) instead.
 These examples run from the repository root with a fresh output directory
 or file for each command.
 
