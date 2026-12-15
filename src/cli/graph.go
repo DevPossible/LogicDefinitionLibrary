@@ -69,6 +69,16 @@ type graph struct {
 	Roots          []string `json:"roots"`
 	Sources        []source `json:"sources"`
 	Nodes          []node   `json:"nodes"`
+	References     int      `json:"-"`
+}
+
+// Read only the declared profile of a document that already parsed as TON.
+func documentFormat(data []byte) (string, error) {
+	raw, err := readTON(data)
+	if err != nil {
+		return "", err
+	}
+	return manifestFormat(raw)
 }
 
 var (
@@ -190,12 +200,37 @@ func resolve(path, bundlePath string) (graph, error) {
 		return g, err
 	}
 	var r request
-	if err := decode(raw, &r); err != nil {
+	if m, legacy, err := parseProject(raw); err != nil {
 		return g, err
+	} else if legacy {
+		if err := decode(raw, &r); err != nil {
+			return g, err
+		}
+	} else {
+		// Check every reference. Only function drafts join the graph.
+		r = request{Keys: m.Keys, SpecVersion: m.SpecVersion, Format: m.Format, Target: m.Target, Roots: m.Roots}
+		for _, ref := range m.References {
+			data, err := root.ReadFile(ref.Path)
+			if err != nil {
+				return g, err
+			}
+			if digest(data) != ref.SHA256 {
+				return g, fmt.Errorf("SHA-256 mismatch for %s", ref.Path)
+			}
+			if format, _ := documentFormat(data); format == "ldl-draft/1" && ref.ID != "" {
+				r.Sources = append(r.Sources, source{ID: ref.ID, Version: ref.Version, Path: ref.Path, SHA256: ref.SHA256})
+			}
+		}
+		g.References = len(m.References)
+		if len(r.Roots) == 0 {
+			g.SpecVersion, g.Format, g.ManifestSHA256 = r.SpecVersion, "ldl-lock-draft/1", digest(raw)
+			return g, nil
+		}
 	}
-	if r.Format != "ldl-consumer-draft/1" || !name.MatchString(r.Target) || len(r.Roots) == 0 || len(r.Sources) == 0 {
-		return g, fmt.Errorf("expected ldl-consumer-draft/1, target, roots and pinned sources")
+	if !name.MatchString(r.Target) || len(r.Roots) == 0 || len(r.Sources) == 0 {
+		return g, fmt.Errorf("expected a target, roots and pinned sources")
 	}
+	references := g.References
 	libs := map[string]library{}
 	used := map[string]string{}
 	for _, s := range r.Sources {
@@ -218,7 +253,7 @@ func resolve(path, bundlePath string) (graph, error) {
 	}
 	sort.Strings(r.Roots)
 	sort.Slice(r.Sources, func(i, j int) bool { return r.Sources[i].ID < r.Sources[j].ID })
-	g = graph{SpecVersion: r.SpecVersion, Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources}
+	g = graph{SpecVersion: r.SpecVersion, Format: "ldl-lock-draft/1", ManifestSHA256: digest(raw), Target: r.Target, Roots: r.Roots, Sources: r.Sources, References: references}
 	visited, active := map[string]bool{}, map[string]bool{}
 	var visit func(string) error
 	visit = func(key string) error {

@@ -1,0 +1,14 @@
+// The CLI supplies the parsed release index before evaluating these paths.
+// Members list every file in the release folder except this index.
+{}
+#! {
+  /id = string(required, pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
+  /version = string(required, pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
+  /sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /members = array:object(required, minCount(1)),
+  /members/*/path = string(required, nonEmpty),
+  /members/*/sha256 = string(required, pattern('^[0-9a-f]{64}$')),
+  /members/*/id = string(pattern('^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*$')),
+  /members/*/version = string(pattern('^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$')),
+  /members/*/dependencies = array:string(unique)
+}
