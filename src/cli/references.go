@@ -400,12 +400,14 @@ func (p *projectFile) applyPlan(out io.Writer, pl *plan, o projectOptions) error
 		for i := len(undos) - 1; i >= 0; i-- {
 			if undos[i].old == nil {
 				os.Remove(undos[i].file)
+				removeEmptyParents(p.dir, filepath.Dir(undos[i].file))
 			} else {
 				os.WriteFile(undos[i].file, undos[i].old, 0644)
 			}
 		}
 	}
 	// Check every destination before writing anything.
+	gone := map[string]bool{}
 	for _, c := range pl.Files {
 		file := filepath.Join(p.dir, filepath.FromSlash(c.Path))
 		if err := checkDirectory(filepath.Dir(file)); err != nil {
@@ -414,6 +416,10 @@ func (p *projectFile) applyPlan(out io.Writer, pl *plan, o projectOptions) error
 		current, err := os.ReadFile(file)
 		switch {
 		case errors.Is(err, fs.ErrNotExist):
+			if c.Action == "delete" {
+				gone[c.Path] = true
+				continue
+			}
 			if c.Action != "copy" {
 				return fmt.Errorf("%s is missing", c.Path)
 			}
@@ -454,7 +460,7 @@ func (p *projectFile) applyPlan(out io.Writer, pl *plan, o projectOptions) error
 		return err
 	}
 	for _, c := range pl.Files {
-		if c.Action != "delete" {
+		if c.Action != "delete" || gone[c.Path] {
 			continue
 		}
 		file := filepath.Join(p.dir, filepath.FromSlash(c.Path))
@@ -581,18 +587,21 @@ func referenceAdd(in io.Reader, out io.Writer, o projectOptions) error {
 		if err := loc.validate(o.feedName); err != nil {
 			return err
 		}
+		if loc.Git == "" && !filepath.IsAbs(loc.Path) {
+			loc.Path = filepath.ToSlash(loc.Path)
+		}
 		if existing, ok := p.m.Feeds[o.feedName]; ok && existing != loc {
 			return fmt.Errorf("feed %s already points to %s", o.feedName, existing.describe())
 		}
 		if p.m.Feeds == nil {
 			p.m.Feeds = map[string]feed{}
 		}
-		if loc.Git == "" && !filepath.IsAbs(loc.Path) {
-			loc.Path = filepath.ToSlash(loc.Path)
-		}
 		p.m.Feeds[o.feedName] = loc
 		if nf, err = p.feed(o.feedName); err != nil {
 			return err
+		}
+		if nf.override != "" {
+			return fmt.Errorf("%s overrides feed %s; remove the override or choose another name", nf.override, o.feedName)
 		}
 	} else {
 		if o.subpath != "" {
@@ -610,6 +619,8 @@ func referenceAdd(in io.Reader, out io.Writer, o projectOptions) error {
 	if err != nil {
 		return err
 	}
+	// A feed inside the project must not offer the manifest or earlier copies.
+	scan.entries = slices.DeleteFunc(scan.entries, func(e feedEntry) bool { return p.owns(opened.local(e.Path), o.dir) })
 	if len(scan.entries) == 0 {
 		return fmt.Errorf("no valid LDL documents in feed %s (%d invalid)", nf.name, scan.invalid)
 	}
@@ -686,6 +697,20 @@ func referenceAdd(in io.Reader, out io.Writer, o projectOptions) error {
 		if p.find(r.Path) >= 0 {
 			return fmt.Errorf("%s is already a reference", r.Path)
 		}
+		if copied {
+			// Never take ownership of a file the CLI did not create.
+			current, err := os.ReadFile(filepath.Join(p.dir, filepath.FromSlash(r.Path)))
+			switch {
+			case err == nil && bytes.Equal(current, e.data):
+				copied = false
+				pl.Warnings = append(pl.Warnings, r.Path+" already exists with the same bytes; it is pinned and will never be deleted by the CLI")
+			case err == nil:
+				return fmt.Errorf("%s already exists with different content", r.Path)
+			case !errors.Is(err, fs.ErrNotExist):
+				return err
+			}
+		}
+		r.Copied = copied
 		pl.References = append(pl.References, planned{Reference: r, Reason: reasons[e.key()], Copy: copied})
 		if copied {
 			pl.file(fileChange{Path: r.Path, Action: "copy", data: e.data})
@@ -761,6 +786,9 @@ func (p *projectFile) dependents() (map[string][]string, error) {
 	needs := map[string][]string{}
 	for _, r := range p.m.References {
 		data, err := os.ReadFile(filepath.Join(p.dir, filepath.FromSlash(r.Path)))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue // validate reports the missing file; it requires nothing
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -826,21 +854,17 @@ func referenceList(out io.Writer, o projectOptions) error {
 	return nil
 }
 
-// A copy is a file the CLI wrote from a feed. Pinned-in-place files stay.
-func (p *projectFile) copied(r reference) bool {
-	if r.Feed == "" {
+// The manifest and the copy folder belong to the project, not to a feed.
+func (p *projectFile) owns(local, dir string) bool {
+	if local == "" {
 		return false
 	}
-	nf, err := p.feed(r.Feed)
-	if err != nil || nf.feed.Git != "" {
-		return err == nil
+	for _, base := range []string{p.file, filepath.Join(p.dir, filepath.FromSlash(dir))} {
+		if rel, err := filepath.Rel(base, local); err == nil && (rel == "." || filepath.IsLocal(rel)) {
+			return true
+		}
 	}
-	opened, err := nf.open("")
-	if err != nil {
-		return strings.HasSuffix(r.Path, "/"+r.Source)
-	}
-	local := opened.local(r.Source)
-	return local == "" || filepath.Clean(local) != filepath.Join(p.dir, filepath.FromSlash(r.Path))
+	return false
 }
 
 func referenceRemove(out io.Writer, o projectOptions) error {
@@ -864,10 +888,10 @@ func referenceRemove(out io.Writer, o projectOptions) error {
 		return fmt.Errorf("%s is required by %s", r.label(), strings.Join(users, ", "))
 	}
 	pl := &plan{Manifest: p.file}
-	if p.copied(r) {
+	if r.Copied {
 		pl.Files = append(pl.Files, fileChange{Path: r.Path, Action: "delete", expect: r.SHA256})
 	} else {
-		pl.Warnings = append(pl.Warnings, r.Path+" stays in place because the project did not copy it")
+		pl.Warnings = append(pl.Warnings, r.Path+" stays in place because the CLI did not create it")
 	}
 	fmt.Fprintf(out, "Remove reference %s\n", r.label())
 	p.m.References = slices.Delete(p.m.References, i, i+1)

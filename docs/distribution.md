@@ -33,12 +33,14 @@ document identity or path, and fails when a version is too small.
 
 | Change in a function document | Minimum bump |
 | --- | --- |
-| A case changes its arguments, result or error. A case, rule or member is removed. The signature changes. | Major |
+| A case changes its arguments, result or error. A case, rule or member is removed. The signature, required resources or access change. | Major |
 | A case, rule, member or dependency is added. | Minor |
 | Only comments or metadata change. | Patch |
 
-A changed dependency pin requires the bump of that dependency. Rule wording
-and other profiles are listed for review because no tool can classify them.
+A changed dependency pin requires the bump of that dependency, and a
+downgrade requires the bump the upgrade would have needed. Rule wording,
+changed calls and other profiles are listed for review because no tool can
+classify them.
 Before 1.0.0 a minor increase satisfies a required major bump. Unchanged
 bytes must keep their version, and changed bytes need a higher one. For a
 Git release, pass `--previous git+URL --ref v2.0.0`, adding `--subpath` when
@@ -58,8 +60,9 @@ ldl project feed add acme git+https://git.example/acme-ldl.git --user --apply
 ldl project feed list
 ```
 
-The first two commands change `project.ldl`. A relative path is resolved
-from the manifest directory. `--user` stores a personal override instead,
+The first two commands change `project.ldl`. A relative path, including a
+relative `git+` repository path, is resolved from the manifest directory.
+`--user` stores a personal override instead,
 which replaces a project feed of the same name on this machine. Overrides
 live in `ldl/feeds.ldl` under the operating system's user configuration
 folder. Set `LDL_FEEDS` to another file, for example in CI where the UNC
@@ -85,7 +88,8 @@ Choose documents with repeated `--select PATH` (a file, a folder prefix or
 with `--browse`. A feed that names one file needs no selection. Give a
 location and `--feed NAME` to add the feed and its references together.
 For a Git feed, `--ref` picks a tag or branch. Without one the CLI uses the
-feed's `ref` or the highest `vX.Y.Z` tag.
+feed's `ref` or the highest `vX.Y.Z` tag. A location given with `--feed`
+fails when an override of that name would replace it.
 
 The CLI follows each selected document's pinned dependencies through the
 same feed revision and adds them, naming the document that needs each one.
@@ -94,7 +98,12 @@ project already pins at another version stops the command.
 
 A file inside the manifest directory is pinned where it is. Anything else
 is copied under `--dir` (default `ldl`) as `ldl/FEED/PATH`, so builds never
-read a feed. When the file belongs to a release, every member of that
+read a feed. Copies are marked `"copied": true`. The CLI replaces or
+deletes only those, so a file pinned in place stays the project's own even
+after an override points the feed elsewhere. A file already at the copy
+path with the same bytes is pinned without the mark, and different bytes
+stop the command. A feed inside the project never offers the manifest or
+the copy folder. When the file belongs to a release, every member of that
 release is checked against its index first, and the reference records the
 release and the index digest. A release index can sit above the feed root,
 for example when a feed points at one folder of a release. Compare the
@@ -131,7 +140,8 @@ everything else in the file. The CLI still reads unchanged `/1` manifests.
       "feed": "acme",
       "source": "acme/pricing/2.1.0/pricing/discount.ldl",
       "release": "acme/pricing@2.1.0",
-      "releaseSha256": "…"
+      "releaseSha256": "…",
+      "copied": true
     }
   ]
 }
@@ -156,28 +166,31 @@ ldl project reference verify
 
 `outdated` looks for a higher version of each document in its feed. For a
 Git feed it reads the newest tag after the pinned one with the same prefix.
+A pinned branch offers its new commit when the document changed there.
 Each row shows the bump from comparing the pinned bytes with the candidate,
 and whether a root selects the document. An unselected document cannot
 change generated code. A moved tag or a document the feed no longer serves
-is an error. `--fail-on` makes the command fail at that bump or above.
+is an error; name a new target with `--to` or `--ref` to move past it. `--fail-on` makes the command fail at that bump or above.
 
 `update` previews the change for one reference or all of them, listing
 added, removed and changed cases. `--to X.Y.Z` picks a document version in
-a path feed or a tag version in a Git feed, and `--ref` names a tag. Apply
-replaces the copy, updates matching roots and checks that the selection
-still resolves. It never regenerates code. Update the dependencies a new
-version needs in the same command, or add missing ones first.
+a path feed or a tag version in a Git feed, and `--ref` names a tag or
+branch in a Git feed. Apply replaces the copy, updates matching roots and
+checks that the selection still resolves. It never regenerates code. Update
+the dependencies a new version needs in the same command, or add missing
+ones first. A reference another reference still pins at its current
+version is refused until both move together.
 
 `verify` reads the feeds. It confirms each local file, that each tag still
-resolves to the pinned commit, that the feed serves the pinned bytes and
+resolves to the pinned commit (a branch may move on), that the feed serves the pinned bytes and
 that the release index is unchanged. `ldl validate` checks only local pins
 and never reads a feed. Neither does `plan`, `resolve`, `translate` or
 `verify --locked --offline`.
 
 `list` shows each reference with its source and what requires it.
 `remove` refuses a document another reference or a root still needs. It
-deletes a copy only when its bytes still match the pin and leaves files
-pinned in place. `feed remove` refuses a feed that references still use.
+deletes a copy only when its bytes still match the pin, skips a copy that
+is already gone and leaves files pinned in place. `feed remove` refuses a feed that references still use.
 
 ## Limits
 

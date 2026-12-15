@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -55,10 +56,7 @@ func readOverrides() (string, feedOverrides, error) {
 			return file, o, fmt.Errorf("%s: %w", file, err)
 		}
 		// Relative override paths follow the override file, not the project.
-		if f.Git == "" && !filepath.IsAbs(f.Path) && !strings.HasPrefix(f.Path, `\\`) {
-			f.Path = filepath.Join(filepath.Dir(file), f.Path)
-			o.Feeds[label] = f
-		}
+		o.Feeds[label] = f.anchored(filepath.Dir(file))
 	}
 	return file, o, nil
 }
@@ -82,10 +80,23 @@ func (p *projectFile) feed(label string) (namedFeed, error) {
 	if !ok {
 		return namedFeed{}, fmt.Errorf("unknown feed %q; add it with ldl project feed add", label)
 	}
-	if f.Git == "" && !filepath.IsAbs(f.Path) && !strings.HasPrefix(f.Path, `\\`) {
-		f.Path = filepath.Join(p.dir, filepath.FromSlash(f.Path))
+	return namedFeed{label, f.anchored(p.dir), ""}, nil
+}
+
+var scpLike = regexp.MustCompile(`^[A-Za-z0-9._@-]{2,}:`)
+
+// Resolve a relative folder or local repository against base. A relative
+// git path must never resolve against the cache or share another's mirror.
+func (f feed) anchored(base string) feed {
+	switch {
+	case f.Git == "":
+		if !filepath.IsAbs(f.Path) && !strings.HasPrefix(f.Path, `\\`) {
+			f.Path = filepath.Join(base, filepath.FromSlash(f.Path))
+		}
+	case !filepath.IsAbs(f.Git) && !strings.Contains(f.Git, "://") && !scpLike.MatchString(f.Git):
+		f.Git = filepath.Join(base, filepath.FromSlash(f.Git))
 	}
-	return namedFeed{label, f, ""}, nil
+	return f
 }
 
 // A view lists and reads the files of one feed location at one revision.

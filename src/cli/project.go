@@ -39,6 +39,9 @@ type reference struct {
 	Commit        string `json:"commit,omitempty"`
 	Release       string `json:"release,omitempty"`
 	ReleaseSHA256 string `json:"releaseSha256,omitempty"`
+	// Copied marks a file the CLI created. Only those are ever replaced
+	// or deleted; files pinned in place always belong to the user.
+	Copied bool `json:"copied,omitempty"`
 }
 
 type projectManifest struct {

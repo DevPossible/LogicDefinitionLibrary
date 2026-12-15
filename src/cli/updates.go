@@ -6,6 +6,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -95,24 +96,36 @@ func (p *projectFile) candidates(only, to, ref string) ([]outdatedRow, error) {
 			sel := selected[r.key()]
 			row.Selected = &sel
 		}
-		target := ""
+		if r.Commit == "" && ref != "" {
+			return nil, fmt.Errorf("--ref applies to git feeds only; %s comes from a path feed", r.label())
+		}
+		target, branch := "", false
 		if r.Commit != "" {
 			cur, err := cache.get(r.Feed, r.Ref)
 			if err != nil {
 				return nil, err
 			}
 			if cur.opened.commit != r.Commit {
-				row.Status, row.Problem = "moved", fmt.Sprintf("%s now resolves to %s, not the pinned %s", r.Ref, cur.opened.commit[:12], r.Commit[:12])
-				rows = append(rows, row)
-				continue
+				switch {
+				case ref != "" || to != "":
+					// An explicit target replaces the moved ref.
+				case !gitIsTag(cur.opened.view.(gitView).cache, r.Ref):
+					// A branch moves on. Its new commit is the candidate.
+					target, branch = r.Ref, true
+				default:
+					row.Status, row.Problem = "moved", fmt.Sprintf("%s now resolves to %s, not the pinned %s", r.Ref, cur.opened.commit[:12], r.Commit[:12])
+					rows = append(rows, row)
+					continue
+				}
 			}
-			target, err = p.newerTag(cur.opened, r.Ref, to, ref)
-			if err != nil {
-				return nil, err
-			}
-			if target == "" {
-				rows = append(rows, row)
-				continue
+			if !branch {
+				if target, err = p.newerTag(cur.opened, r.Ref, to, ref); err != nil {
+					return nil, err
+				}
+				if target == "" {
+					rows = append(rows, row)
+					continue
+				}
 			}
 		}
 		s, err := cache.get(r.Feed, target)
@@ -120,6 +133,7 @@ func (p *projectFile) candidates(only, to, ref string) ([]outdatedRow, error) {
 			return nil, err
 		}
 		row.opened, row.scan, row.LatestRef = s.opened, s.scan, s.opened.ref
+		// On a moved branch an unchanged document stays current at its commit.
 		best, ok := s.scan.newest(r, to, target != "")
 		if !ok {
 			if _, still := s.scan.lookup(r.key()); !still && r.ID != "" || r.ID == "" && !s.scan.files[r.Source] {
@@ -305,11 +319,14 @@ func referenceUpdate(out io.Writer, o projectOptions) error {
 			}
 		}
 	}
+	if err := p.checkDependents(picked, updated); err != nil {
+		return err
+	}
 	checked := map[string]bool{}
 	for _, row := range picked {
 		old := p.m.References[row.index]
 		next := reference{ID: row.entry.ID, Version: row.entry.Version, SHA256: row.entry.SHA256, Feed: old.Feed, Source: row.entry.Path, Ref: row.opened.ref, Commit: row.opened.commit}
-		copied := p.copied(old)
+		copied := old.Copied
 		if copied {
 			base := strings.TrimSuffix(old.Path, old.Source)
 			if base == old.Path {
@@ -319,6 +336,7 @@ func referenceUpdate(out io.Writer, o projectOptions) error {
 		} else if next.Path, copied, err = p.placement(row.opened, row.entry.Path, "ldl"); err != nil {
 			return err
 		}
+		next.Copied = copied
 		if err := attachRelease(&next, row.scan, row.opened, checked); err != nil {
 			return err
 		}
@@ -343,7 +361,7 @@ func referenceUpdate(out io.Writer, o projectOptions) error {
 			}
 			pl.file(fileChange{Path: next.Path, Action: action, expect: expect, data: row.entry.data})
 		}
-		if p.copied(old) && next.Path != old.Path {
+		if old.Copied && next.Path != old.Path {
 			pl.file(fileChange{Path: old.Path, Action: "delete", expect: old.SHA256})
 		}
 		p.m.References[row.index] = next
@@ -366,6 +384,46 @@ func referenceUpdate(out io.Writer, o projectOptions) error {
 	if o.apply && len(p.m.Roots) > 0 {
 		if _, err := resolve(p.file, ""); err != nil {
 			return fmt.Errorf("updated, but the selection no longer resolves: %w", err)
+		}
+	}
+	return nil
+}
+
+func gitIsTag(cache, ref string) bool {
+	_, err := runGit(cache, "rev-parse", "--verify", "--quiet", "--end-of-options", "refs/tags/"+ref)
+	return err == nil
+}
+
+// Refuse an update that leaves another reference pinned to a version
+// that is no longer present. Roots are rewritten with the update.
+func (p *projectFile) checkDependents(picked []outdatedRow, updated map[string]string) error {
+	next := map[int]feedEntry{}
+	for _, row := range picked {
+		next[row.index] = row.entry
+	}
+	for _, row := range picked {
+		old := p.m.References[row.index]
+		if old.ID == "" || updated[old.ID] == old.Version {
+			continue
+		}
+		for j, r := range p.m.References {
+			deps := []string(nil)
+			if e, ok := next[j]; ok {
+				deps = e.Dependencies
+			} else {
+				data, err := os.ReadFile(filepath.Join(p.dir, filepath.FromSlash(r.Path)))
+				if err != nil {
+					continue
+				}
+				e, err := describeDocument(r.Path, data)
+				if err != nil {
+					continue
+				}
+				deps = e.Dependencies
+			}
+			if slices.Contains(deps, old.key()) {
+				return fmt.Errorf("%s still needs %s; update both in one command or update %s first", r.label(), old.label(), r.label())
+			}
 		}
 	}
 	return nil
@@ -408,7 +466,8 @@ func referenceVerify(out io.Writer, o projectOptions) error {
 				if err != nil {
 					return err.Error()
 				}
-				if now.opened.commit != r.Commit {
+				// A release tag must not move. A branch may; its pinned commit still must serve the bytes.
+				if now.opened.commit != r.Commit && gitIsTag(now.opened.view.(gitView).cache, r.Ref) {
 					return fmt.Sprintf("%s moved from %s to %s", r.Ref, r.Commit[:12], now.opened.commit[:12])
 				}
 			}

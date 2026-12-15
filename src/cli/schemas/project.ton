@@ -21,5 +21,6 @@
   /references/*/ref = string(nonEmpty),
   /references/*/commit = string(pattern('^[0-9a-f]{40}([0-9a-f]{24})?$')),
   /references/*/release = string(nonEmpty),
-  /references/*/releaseSha256 = string(pattern('^[0-9a-f]{64}$'))
+  /references/*/releaseSha256 = string(pattern('^[0-9a-f]{64}$')),
+  /references/*/copied = bool
 }

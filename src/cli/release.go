@@ -228,16 +228,29 @@ func compareDocuments(old, new []byte) (c docChange) {
 		case !ok:
 			c.note(bumpMinor, "dependency "+d.ID+"@"+d.Version+" added")
 		case prev != d.Version:
-			level := max(declaredBump(prev, d.Version), bumpPatch)
-			c.note(level, fmt.Sprintf("dependency %s changed from %s to %s", d.ID, prev, d.Version))
+			level := declaredBump(prev, d.Version)
+			if level < 0 {
+				level = declaredBump(d.Version, prev) // a downgrade reverses that bump
+			}
+			c.note(max(level, bumpPatch), fmt.Sprintf("dependency %s changed from %s to %s", d.ID, prev, d.Version))
 		}
 		delete(deps, d.ID)
 	}
-	for id := range deps {
+	for _, id := range sortedKeys(deps) {
 		c.note(bumpMinor, "dependency "+id+" removed")
+	}
+	// New resource needs require new consumer grants.
+	if !sameJSON(encode(a.Requires), encode(b.Requires)) || !sameJSON(encode(a.Access), encode(b.Access)) {
+		c.note(bumpMajor, "required resources or access changed")
+	}
+	if !slices.Equal(a.Calls, b.Calls) {
+		c.level = max(c.level, bumpPatch)
+		c.Review = append(c.Review, fmt.Sprintf("calls changed from %v to %v", a.Calls, b.Calls))
 	}
 	if c.level == bumpNone {
 		c.note(bumpPatch, "comments or metadata changed")
+	} else if len(c.Changes) == 0 {
+		c.Changes = append(c.Changes, "review the listed changes")
 	}
 	return c
 }
@@ -487,7 +500,11 @@ func releaseCheckCommand(out io.Writer, dir, previous, ref, subpath string) erro
 	if loc.Git != "" && ref == "" {
 		return fmt.Errorf("give --ref for the previous release")
 	}
-	opened, err := namedFeed{name: "previous", feed: loc}.open(ref)
+	cwd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	opened, err := namedFeed{name: "previous", feed: loc.anchored(cwd)}.open(ref)
 	if err != nil {
 		return err
 	}

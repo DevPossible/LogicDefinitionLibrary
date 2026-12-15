@@ -348,4 +348,117 @@ func TestReferenceFromGitFeed(t *testing.T) {
 	if out := run(t, "1 of 2 references failed", "project", "reference", "verify"); !strings.Contains(out, "v1.1.0 moved from") {
 		t.Fatal(out)
 	}
+
+	// A branch moves on: its new commit is an update, not a moved pin.
+	branch := git(t, repo, "rev-parse", "--abbrev-ref", "HEAD")
+	t.Chdir(t.TempDir())
+	run(t, "", "project", "reference", "add", url, "--feed", "pricing", "--ref", branch, "--subpath", "pricing", "--select", "discount.ldl", "--apply")
+	write(t, discount, []byte(strings.Replace(string(read(t, discount)), "version = \"1.1.0\"", "version = \"1.2.0\"", 1)))
+	run(t, "", "release", "index", repo, "--version", "1.2.0", "--apply")
+	git(t, repo, "commit", "--quiet", "-am", "v1.2")
+	if out := run(t, "", "project", "reference", "outdated"); !strings.Contains(out, "1.2.0") || strings.Contains(out, "moved") {
+		t.Fatal(out)
+	}
+	run(t, "", "project", "reference", "update", "example/discount", "--apply")
+	if m := manifest(t, "project.ldl"); m.References[0].Ref != branch || m.References[0].Version != "1.2.0" || m.References[0].Commit != git(t, repo, "rev-parse", "HEAD") {
+		t.Fatalf("%+v", m.References[0])
+	}
+	run(t, "", "project", "reference", "verify")
+}
+
+// Only files the CLI created are ever replaced or deleted, whatever the feed
+// points to now.
+func TestReferenceOwnershipFollowsTheManifest(t *testing.T) {
+	isolateFeeds(t)
+	project := t.TempDir()
+	t.Chdir(project)
+	if err := os.Rename(releaseFolder(t, "1.0.0", nil), filepath.Join(project, "shared")); err != nil {
+		t.Fatal(err)
+	}
+	run(t, "", "project", "feed", "add", "shared", "shared", "--apply")
+	run(t, "", "project", "reference", "add", "shared", "--all", "--apply")
+	for _, r := range manifest(t, "project.ldl").References {
+		if r.Copied {
+			t.Fatalf("in-place reference marked as copied: %+v", r)
+		}
+	}
+	// An override elsewhere must not turn the user's own file into a copy.
+	run(t, "", "project", "feed", "add", "shared", releaseFolder(t, "1.0.0", nil), "--user", "--apply")
+	if out := run(t, "", "project", "reference", "remove", "example/discount", "--apply"); !strings.Contains(out, "stays in place") {
+		t.Fatal(out)
+	}
+	if _, err := os.Stat(filepath.Join("shared", "pricing", "discount.ldl")); err != nil {
+		t.Fatal(err)
+	}
+	run(t, "overrides feed shared", "project", "reference", "add", "shared", "--feed", "shared", "--all")
+
+	// A file already at the copy destination is pinned but never owned.
+	other := t.TempDir()
+	t.Chdir(other)
+	lib := releaseFolder(t, "1.0.0", nil)
+	dest := filepath.Join("ldl", "lib", "pricing", "round.ldl")
+	if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dest, read(t, filepath.Join(lib, "pricing", "round.ldl")))
+	out := run(t, "", "project", "reference", "add", lib, "--feed", "lib", "--all", "--apply")
+	if !strings.Contains(out, "already exists with the same bytes") {
+		t.Fatal(out)
+	}
+	run(t, "", "project", "reference", "add", lib, "--feed", "lib", "--all")
+	m := manifest(t, "project.ldl")
+	if len(m.References) != 2 || !m.References[0].Copied || m.References[1].Copied {
+		t.Fatalf("%+v", m.References)
+	}
+	// A reference whose copy has gone can still be removed.
+	if err := os.Remove(filepath.Join("ldl", "lib", "pricing", "discount.ldl")); err != nil {
+		t.Fatal(err)
+	}
+	run(t, "", "project", "reference", "remove", "example/discount", "--apply")
+	run(t, "", "project", "reference", "remove", "example/round", "--apply")
+	if _, err := os.Stat(dest); err != nil {
+		t.Fatal("removed a file the CLI did not create")
+	}
+}
+
+func TestReferenceUpdateKeepsDependentsWhole(t *testing.T) {
+	isolateFeeds(t)
+	feedDir := t.TempDir()
+	publishTo(t, feedDir, "1.0.0", nil)
+	t.Chdir(t.TempDir())
+	run(t, "", "project", "feed", "add", "pricing", feedDir, "--apply")
+	run(t, "", "project", "reference", "add", "pricing", "--all", "--apply")
+	round := strings.Replace(string(read(t, filepath.Join(examples, "round.ldl"))), `version = "1.0.0"`, `version = "1.1.0"`, 1)
+	if err := os.MkdirAll(filepath.Join(feedDir, "extra"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(feedDir, "extra", "round.ldl"), []byte(round))
+	before := read(t, "project.ldl")
+	run(t, "example/discount@1.0.0 still needs example/round@1.0.0", "project", "reference", "update", "example/round", "--apply")
+	if string(read(t, "project.ldl")) != string(before) {
+		t.Fatal("refused update changed the manifest")
+	}
+	run(t, "--ref applies to git feeds only", "project", "reference", "update", "example/discount", "--ref", "v2.0.0")
+}
+
+func TestDependencyDowngradeAndAnchoredGit(t *testing.T) {
+	base := string(read(t, filepath.Join(examples, "discount.ldl")))
+	down := strings.Replace(base, "id = \"example/round\",\n      version = \"1.0.0\"", "id = \"example/round\",\n      version = \"0.9.0\"", 1)
+	if down == base {
+		t.Fatal("fixture changed")
+	}
+	if got := compareDocuments([]byte(base), []byte(down)); got.Bump != "major" {
+		t.Fatalf("%+v", got)
+	}
+	calls := strings.Replace(base, `calls = ["round.nearest"]`, `calls = []`, 1)
+	if got := compareDocuments([]byte(base), []byte(calls)); len(got.Review) == 0 {
+		t.Fatalf("calls change not listed for review: %+v", got)
+	}
+	base2 := t.TempDir()
+	for loc, abs := range map[string]bool{"../rules": true, "https://example.com/r.git": false, "git@example.com:r.git": false} {
+		got := feed{Git: loc}.anchored(base2).Git
+		if (got != loc) != abs || abs && !filepath.IsAbs(got) {
+			t.Fatalf("%s -> %s", loc, got)
+		}
+	}
 }
